@@ -1,0 +1,8 @@
+.DS_Store
+DerivedData/
+build/
+output/
+xcuserdata/
+*.xcuserstate
+__pycache__/
+iOS/Resources/Racing/music-*.m4a

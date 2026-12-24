@@ -1,0 +1,1731 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		00494A2EEB34C91265DF9553 /* RaceStageAlpineRock.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92AF0E6567A5D6104EE7F853 /* RaceStageAlpineRock.swift */; };
+		00A4986B5B5318F2F765A257 /* RaceStageKitSurface.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E619181B480ECCC59D7B991 /* RaceStageKitSurface.swift */; };
+		0193A7BF1096A658DDE0FCD0 /* RaceHUD.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7ADD1D07A2C2B598A311A7F7 /* RaceHUD.swift */; };
+		01C2B5112A4B2A8CF2B5329B /* RaceEffectsSkids.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDE8AD7D385CB2A52C220EB8 /* RaceEffectsSkids.swift */; };
+		048502E78E10FBE28D7DF2CA /* kit_foliage.png in Resources */ = {isa = PBXBuildFile; fileRef = B604CEE67FE172D6B59E4EB4 /* kit_foliage.png */; };
+		048C326D30A41C67A37A8016 /* alpine_mirror.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 495A5F2BFAED68DD7670B250 /* alpine_mirror.jpg */; };
+		04AB5642001A7C306AB88B95 /* ground_sand_norm.jpg in Resources */ = {isa = PBXBuildFile; fileRef = B078B5299604D245B489748E /* ground_sand_norm.jpg */; };
+		07B1E9CE99CCD7040165B815 /* RaceRivals.swift in Sources */ = {isa = PBXBuildFile; fileRef = F075931C6847A615B77E6EAA /* RaceRivals.swift */; };
+		08AB802173A068BEE2C87B80 /* RaceStageCityRiver.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1ECDBCF9C979A7B16825BDDF /* RaceStageCityRiver.swift */; };
+		09009AA5FC89E4EAE14C83A2 /* wind-loop.wav in Resources */ = {isa = PBXBuildFile; fileRef = 3EB26AB9F470DC4C3141A9DC /* wind-loop.wav */; };
+		0A5A2F07BC58887A72CED67E /* coast_rock.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 7E1C5E3D1B8B9B329670FBC3 /* coast_rock.jpg */; };
+		0ABE6E8E9FAD7E1EC23FC841 /* ui-click.wav in Resources */ = {isa = PBXBuildFile; fileRef = 1980BC64559A66E5898CA8D2 /* ui-click.wav */; };
+		0D939EC70E0B20E82715B632 /* alpine_rock_norm.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 6D61C24E5653C5BC4EF32174 /* alpine_rock_norm.jpg */; };
+		0F184F9090D6A0254880CE85 /* alpine_snow_norm.jpg in Resources */ = {isa = PBXBuildFile; fileRef = B56EA1B32731DFC8332FF3BA /* alpine_snow_norm.jpg */; };
+		0F77113A76E7ED2B7D55585E /* RaceScreenEvents.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5EB9BBF7A2597FEF969E281 /* RaceScreenEvents.swift */; };
+		10040B5C34844B9E576D8233 /* RaceCameraRig.swift in Sources */ = {isa = PBXBuildFile; fileRef = E39B84A15B2D9E151600085F /* RaceCameraRig.swift */; };
+		12B6B7E4E2595448C163F466 /* race_studio.skybox in Resources */ = {isa = PBXBuildFile; fileRef = 592820EE9C382E78A64AB920 /* race_studio.skybox */; };
+		1586D968434DE14C3D393B3F /* road_asphalt_diff.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 544B0BFBFE8A27B0FA7A5204 /* road_asphalt_diff.jpg */; };
+		1602A8A981D338C905578AB4 /* harbor_glimmer.jpg in Resources */ = {isa = PBXBuildFile; fileRef = EAD059ABBBFAEFE2E496A2B5 /* harbor_glimmer.jpg */; };
+		161FB6A8A154EA3B63844C9D /* alpine_plants_shape.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 3C074FD71C57BE5EC85CCC60 /* alpine_plants_shape.jpg */; };
+		168082654356EF1A2387578C /* SmoothSUV.usdz in Resources */ = {isa = PBXBuildFile; fileRef = 06805FD110C81A1DF5A80A87 /* SmoothSUV.usdz */; };
+		16DA07B2EA47315A6FA05594 /* RaceTrack.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0A14055C494377617FD5798 /* RaceTrack.swift */; };
+		17F1432DCD4F1C123E97667B /* SmoothFastback.usdz in Resources */ = {isa = PBXBuildFile; fileRef = 6C44E8F63FEE2D773607E85A /* SmoothFastback.usdz */; };
+		180AC76F8F5842D9662074CC /* RaceStageDesertTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E114CA5C81C89E71D5CC834 /* RaceStageDesertTests.swift */; };
+		1814906A6839CD07A645558E /* SmoothHyper.usdz in Resources */ = {isa = PBXBuildFile; fileRef = 80B4871AC3B63C319387E325 /* SmoothHyper.usdz */; };
+		183CD1A306265E6C1332A667 /* SmoothSedan.usdz in Resources */ = {isa = PBXBuildFile; fileRef = D3B50F32403D05CF6676A823 /* SmoothSedan.usdz */; };
+		1883482C7D0EBCF2C898814D /* RaceScreenHome.swift in Sources */ = {isa = PBXBuildFile; fileRef = 34B40F157A310F6360E3CBA7 /* RaceScreenHome.swift */; };
+		1982E85E064CECB3FCE44625 /* city_screens.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 200E7EFD05EA61A4695EFC7A /* city_screens.jpg */; };
+		1A48412B6AFB0269DA73332C /* alpine_turf_norm.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 5F6A1338D86CCDBE153C0CDB /* alpine_turf_norm.jpg */; };
+		1ADAAFA38A108FEA5E451EEE /* RaceStageCoastRock.swift in Sources */ = {isa = PBXBuildFile; fileRef = 572C68810F00825AE0E25D9C /* RaceStageCoastRock.swift */; };
+		1AF3AD47806E15FCB95B1C8A /* RaceStageKitCoast.swift in Sources */ = {isa = PBXBuildFile; fileRef = D2F5CAAB6C2C0BFCA6B21490 /* RaceStageKitCoast.swift */; };
+		1D754D8972D5AB01AA74FB1E /* countdown-beep.wav in Resources */ = {isa = PBXBuildFile; fileRef = 73B0DD90057DC218B514FB3B /* countdown-beep.wav */; };
+		1D8A48A41E46D306A4056A7D /* RaceEffectsGlow.swift in Sources */ = {isa = PBXBuildFile; fileRef = EAA46161586759F4F1DDF63F /* RaceEffectsGlow.swift */; };
+		1F694B8C7FA42F11F03E6D41 /* RaceRenderLights.swift in Sources */ = {isa = PBXBuildFile; fileRef = 107B5B488A4D55C02DC63FAC /* RaceRenderLights.swift */; };
+		1FEF07050F5FE24B83E5B156 /* unlock.wav in Resources */ = {isa = PBXBuildFile; fileRef = BF0932E3B4AAD65DA360B4E6 /* unlock.wav */; };
+		214652ADEEB98574763857AE /* RaceStageKitCity.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFCF7EC52C430317664265EA /* RaceStageKitCity.swift */; };
+		21C866E4A7B9D525A3D71606 /* SmoothOffroad.usdz in Resources */ = {isa = PBXBuildFile; fileRef = 57C674BF00F10E525C0D48D3 /* SmoothOffroad.usdz */; };
+		21CE138E5F55D7053F8C9560 /* city_signs.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 04466983E5A0D3233277F52B /* city_signs.jpg */; };
+		2200AD0FCC09F33404AA68F3 /* RaceStageKitHarbor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 17801500C8AAAFE7FD070659 /* RaceStageKitHarbor.swift */; };
+		22C5C08E60A3576820232B3B /* RaceStageCoastSurfaces.swift in Sources */ = {isa = PBXBuildFile; fileRef = 523B92DC796DCD9C4E637F69 /* RaceStageCoastSurfaces.swift */; };
+		233BBEB09A477F2506F6E4EB /* alpine_timber_norm.jpg in Resources */ = {isa = PBXBuildFile; fileRef = A255D8F656892E1BFD35B8EE /* alpine_timber_norm.jpg */; };
+		24A4A3ADABC8764B489AF03B /* RaceSkillTracker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 70692281FF6E98ECCC851DFF /* RaceSkillTracker.swift */; };
+		26BE35B1C4899C246463F0CA /* RaceScreenGarage.swift in Sources */ = {isa = PBXBuildFile; fileRef = AFF2A6ED151AD64F4819A989 /* RaceScreenGarage.swift */; };
+		29DB7D5304E9385F3AC6C2EB /* alpine_near_2.heic in Resources */ = {isa = PBXBuildFile; fileRef = 44386BDAD22D44769609E445 /* alpine_near_2.heic */; };
+		29F66867625EFA679C975D9F /* nitro-release.wav in Resources */ = {isa = PBXBuildFile; fileRef = 2C329114A8D3959C23C5CE32 /* nitro-release.wav */; };
+		2A9477187E3A3D1D6A3E43AC /* coast_rock_norm.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 87E84F29198A3F5264B2F79A /* coast_rock_norm.jpg */; };
+		2EC1BBE31E6E9242DEEBD82B /* harbor_walls_norm.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 50B0E0643F9533D76ECB0FCF /* harbor_walls_norm.jpg */; };
+		2EE3E330028AE276F2298A04 /* RaceStageCoastTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7B00B788CA76D4A2638DD34 /* RaceStageCoastTests.swift */; };
+		3198C7D9C72D07DA38DCD553 /* city_cars.usdz in Resources */ = {isa = PBXBuildFile; fileRef = C48EE6AB5FB0EA128EF78872 /* city_cars.usdz */; };
+		31D776F714A878D938071851 /* final-lap.wav in Resources */ = {isa = PBXBuildFile; fileRef = 9A67A45E47107FCF3E59E757 /* final-lap.wav */; };
+		32220F61042F33D6360013D0 /* RaceStageCityTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42F26DAF11D4AA82A1B681D8 /* RaceStageCityTests.swift */; };
+		3318C5D15E6FB0DF00A71E85 /* RacePostProcess.swift in Sources */ = {isa = PBXBuildFile; fileRef = C8FFF07FCAABE98DEAF7346A /* RacePostProcess.swift */; };
+		33E682CB823881D17779F12A /* city_people.png in Resources */ = {isa = PBXBuildFile; fileRef = 8D196AA135DE86093230B66C /* city_people.png */; };
+		340A6EDE677EB379694AB88B /* desert_surfaces.usda in Resources */ = {isa = PBXBuildFile; fileRef = 23BC2CC35652912312CD71D1 /* desert_surfaces.usda */; };
+		36AE1532FE6401C6FDCA7783 /* coast_flora.png in Resources */ = {isa = PBXBuildFile; fileRef = B4E4466C280961DA1853D320 /* coast_flora.png */; };
+		36C1B6C0B4FB760F2D96267C /* alpine_snow_diff.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 50F7877822D26A8379AA192F /* alpine_snow_diff.jpg */; };
+		3764F6ED4D525A634367B9ED /* desert_soil_norm.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9C8CE0EB412772F082F00113 /* desert_soil_norm.jpg */; };
+		37CC31962BA6D3300DF5ABCE /* RaceCareerGoals.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0D97917404F789749E7CD274 /* RaceCareerGoals.swift */; };
+		37E0EDCB69AF28C1AAB5BCF9 /* RaceStageHarborSigns.swift in Sources */ = {isa = PBXBuildFile; fileRef = AFD472A362FAEF32C8F870F4 /* RaceStageHarborSigns.swift */; };
+		38033BA49A1C081D41309D4C /* harbor_sky.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9DC891718D4FE56BB39CB5EC /* harbor_sky.jpg */; };
+		380FFBF896F13BFEDE8203C9 /* RaceStageCoastTown.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4189560C2ED08CC7BB796250 /* RaceStageCoastTown.swift */; };
+		396E5217E9E00858E904A5C1 /* desert_foliage.bin in Resources */ = {isa = PBXBuildFile; fileRef = 150741BC451AF00361579721 /* desert_foliage.bin */; };
+		39A4011E108FAE7E26D5E115 /* RaceStageHarborCranes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 372C56BB511DCB67B83D9463 /* RaceStageHarborCranes.swift */; };
+		3B0913E11195D59923CFC853 /* alpine_rock_diff.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 4C452A4125738EC7F072504E /* alpine_rock_diff.jpg */; };
+		3B6328A8125F3069A37E17F7 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2F0D79064DE718D426C9B024 /* SceneDelegate.swift */; };
+		3C3C94373E704F46D77F2CBF /* fx_glow.png in Resources */ = {isa = PBXBuildFile; fileRef = 56152155D87984DD7759B366 /* fx_glow.png */; };
+		3D0C741F1DEE2A3D4DF5CEDC /* alpine_timber_diff.jpg in Resources */ = {isa = PBXBuildFile; fileRef = C27182B8924AB4BA155DB6E7 /* alpine_timber_diff.jpg */; };
+		40A6C42A716CA7351C0F1E9C /* ground_sand_diff.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 48BD63270E376DD6A79D0CF8 /* ground_sand_diff.jpg */; };
+		40B0F8BC3E709C1E7B99F974 /* coast_sky.jpg in Resources */ = {isa = PBXBuildFile; fileRef = D69892905908C4EA6E632872 /* coast_sky.jpg */; };
+		40BB2F25083C4424DA373CF3 /* alpine_far_3.heic in Resources */ = {isa = PBXBuildFile; fileRef = 42FF5295D5C8C4BD4E1F0894 /* alpine_far_3.heic */; };
+		40F0D34CDF464C1A9259C8F1 /* RaceEffectsSmoke.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC6C49992244D19B506DD553 /* RaceEffectsSmoke.swift */; };
+		4257F8E9DAF4D6A4F0EE7EDE /* SmoothConcept.usdz in Resources */ = {isa = PBXBuildFile; fileRef = 07C35B9AF2BC4B553CABEB48 /* SmoothConcept.usdz */; };
+		42A60056316C4A3F719E91F0 /* RaceStageKitShade.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFF5CE6904FB197830B44396 /* RaceStageKitShade.swift */; };
+		43FF512C2BE19FC4E7A47D96 /* RaceHUDParts.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE8F77602DE30B262539218A /* RaceHUDParts.swift */; };
+		442DD0467551BD76E6237031 /* harbor_walls_diff.jpg in Resources */ = {isa = PBXBuildFile; fileRef = BD5FB2B6CFD588685B07FAC6 /* harbor_walls_diff.jpg */; };
+		45084FF77D4E486D22DF4365 /* car_desert_canyon.skybox in Resources */ = {isa = PBXBuildFile; fileRef = 39A97D38DEFAA7B0D771CCDF /* car_desert_canyon.skybox */; };
+		492C1CCB60E122A7E2E4866F /* RaceStageKitLane.swift in Sources */ = {isa = PBXBuildFile; fileRef = 53EB3FCB85107869CB052ED8 /* RaceStageKitLane.swift */; };
+		4967EFF492B344BB9EF2B25C /* alpine_near_3.heic in Resources */ = {isa = PBXBuildFile; fileRef = B308B055FE024B618A3A94B0 /* alpine_near_3.heic */; };
+		4A5C0C74DEB86AEB68ACCDCE /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 09330FFEF1DE9E4A188F0DE5 /* Assets.xcassets */; };
+		4B78DC44CA1992B8767B8853 /* RaceStageAlpineVillage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 13DB0FFEFBD98A0D1879924D /* RaceStageAlpineVillage.swift */; };
+		4B905267B18E9A6F2EDFD32A /* RaceRenderShaders.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1D407836131A9A78AE5E0BD /* RaceRenderShaders.swift */; };
+		4DAA2BBBA65EFCB6583E55E3 /* SmoothPickup.usdz in Resources */ = {isa = PBXBuildFile; fileRef = AE10574E0B73AF94C778E81C /* SmoothPickup.usdz */; };
+		4EE6F2F6086348D754BAEB0C /* ground_rock_norm.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 867012A1D2B4C9AEAF7AA8F9 /* ground_rock_norm.jpg */; };
+		4F98110AC0858341A924AB9F /* RaceHaptics.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB8D0CB6F748B8A95FA22A09 /* RaceHaptics.swift */; };
+		50E761EE606D3F1B27D762A2 /* paint-change.wav in Resources */ = {isa = PBXBuildFile; fileRef = A0C40029A80DD4482158B6C6 /* paint-change.wav */; };
+		51351CD2CCDB19EB36B8268F /* harbor_skyline.png in Resources */ = {isa = PBXBuildFile; fileRef = 7AAF21A90CAE429C803B1065 /* harbor_skyline.png */; };
+		513E9B7E27B6B3F2B3AE9D0F /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = E1D2532181AFFEAF254FF7F7 /* PrivacyInfo.xcprivacy */; };
+		51FD1103E5665D9FD30C12F2 /* SmoothSport.usdz in Resources */ = {isa = PBXBuildFile; fileRef = 3E4A9DA0992A863C5E5AD7CE /* SmoothSport.usdz */; };
+		52DC3747320939DE0ED96FEF /* kit_crowd.png in Resources */ = {isa = PBXBuildFile; fileRef = 1B7D357A65AAEF8C31995691 /* kit_crowd.png */; };
+		53460E04B3AF0A76FD1A420E /* RaceShowroom.swift in Sources */ = {isa = PBXBuildFile; fileRef = 53B7A7E2E3F2AC85E161B62C /* RaceShowroom.swift */; };
+		53C3580E2CDFFA10DAEF126A /* ground_gravel_norm.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 06B933EE04A8C44CA3D4BAEA /* ground_gravel_norm.jpg */; };
+		5543D9AD25A7C7688D9BC03A /* city_cars_far.usdz in Resources */ = {isa = PBXBuildFile; fileRef = 5F3EB9348074C66E2C46E217 /* city_cars_far.usdz */; };
+		55AA6AB24CAC6093DF0E5088 /* RaceStageDesert.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8DF3CDACA0E4B0B99208D244 /* RaceStageDesert.swift */; };
+		58105295A71DFBF8EE8418F0 /* city_signs2.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 0D8F614E125EC52AAAFCB225 /* city_signs2.jpg */; };
+		5935684D931A0D7DC94C982E /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = A666E31F224AAF62DC0057A2 /* Localizable.strings */; };
+		5946B936EE5D1C871BC76D57 /* coast_sky_near.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 31B78C2508EEDB54F0550150 /* coast_sky_near.jpg */; };
+		59A2A95525063F796CCE20DF /* alpine_sky_1.heic in Resources */ = {isa = PBXBuildFile; fileRef = 9A401D3C17A664C00391118B /* alpine_sky_1.heic */; };
+		5A8384121D7F290E76FAC584 /* engine-eight.wav in Resources */ = {isa = PBXBuildFile; fileRef = A2B6A4F5A2A7354BCE676CEA /* engine-eight.wav */; };
+		5AC3D0227B0C6C185BFB2C0F /* RaceSimulationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 932A05BE1CC7C5DDB15E6758 /* RaceSimulationTests.swift */; };
+		5AF8222BC8B06D9548EB7BEB /* gear-shift.wav in Resources */ = {isa = PBXBuildFile; fileRef = 60F7044FEF0541D602C08C5E /* gear-shift.wav */; };
+		5C90550EB77541BAB724ADCA /* RacerAcceptanceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E7C80CD33E7013F17D982FF /* RacerAcceptanceTests.swift */; };
+		5CC62F6D1A508818B75F7859 /* kit_steel_diff.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 6095E46F91AC2639415664F5 /* kit_steel_diff.jpg */; };
+		5D842BD39EC9ECAA14C86B1B /* RaceRenderSimulator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7211CC160B6E14E39A71A2A9 /* RaceRenderSimulator.swift */; };
+		5E3C2D7E552F88B55B30B781 /* ui-purchase.wav in Resources */ = {isa = PBXBuildFile; fileRef = 91C1FB6B38AC01854F126466 /* ui-purchase.wav */; };
+		5E6FC2560E75C01ACFD7E1F8 /* RaceStageCityGoods.swift in Sources */ = {isa = PBXBuildFile; fileRef = C3195DD03EAF89A003FF9EE6 /* RaceStageCityGoods.swift */; };
+		5EA087AE5379FAE2CD4BF505 /* harbor_freight_diff.jpg in Resources */ = {isa = PBXBuildFile; fileRef = D7E996CCAB2B7C0F6D868C85 /* harbor_freight_diff.jpg */; };
+		5EE66C3CA84F8821360D0D01 /* RaceScreenRace.swift in Sources */ = {isa = PBXBuildFile; fileRef = 119ACE51C3048F9B30CB6F6D /* RaceScreenRace.swift */; };
+		60028461BCD6AE0063DC6881 /* coast_graphs.usda in Resources */ = {isa = PBXBuildFile; fileRef = AF2A861CADBABDB291845BC4 /* coast_graphs.usda */; };
+		60AF722ECBD41D1962EE0653 /* coast_waves.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9D94F6D2C9D03DC6B4A04141 /* coast_waves.jpg */; };
+		62C6D3ABFAB2A785E81DC85C /* engine-ten.wav in Resources */ = {isa = PBXBuildFile; fileRef = 69C2A1F691505AF560F7459A /* engine-ten.wav */; };
+		62E0F78F2E000DA8E203640F /* car_harbor_dusk.skybox in Resources */ = {isa = PBXBuildFile; fileRef = 7F5D451FD6C58DF1E45AB54E /* car_harbor_dusk.skybox */; };
+		64D5D91C39BB2EDDFD7353F3 /* desert_canyon.skybox in Resources */ = {isa = PBXBuildFile; fileRef = F7118BBDB996FF7978D0D737 /* desert_canyon.skybox */; };
+		65BD4E1089D94E1779523D14 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 210E4442B7E562CABD2A4554 /* AppDelegate.swift */; };
+		67363C1226F50F74CA7FCC21 /* impact-body.wav in Resources */ = {isa = PBXBuildFile; fileRef = C59C334115EA74703378D992 /* impact-body.wav */; };
+		6867CAFF2500E99E00B4AD1A /* harbor_boxes_norm.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9167C7A1CD3A007B395EEC17 /* harbor_boxes_norm.jpg */; };
+		69F9EF05FED0C6B22E41AEB5 /* coast_people.png in Resources */ = {isa = PBXBuildFile; fileRef = 676148F1247E24E561807819 /* coast_people.png */; };
+		6A4508B9DB311264C30371B0 /* city_halls.jpg in Resources */ = {isa = PBXBuildFile; fileRef = F33921F64222A96CB3062E7C /* city_halls.jpg */; };
+		6A4B0E0C46D211CF4AA0C4A7 /* RaceStageKitAlpine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 58369E993F0CD117365B946E /* RaceStageKitAlpine.swift */; };
+		6A82FFF7D405FC1E4D1FFBD5 /* alpine_masonry_diff.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 1586F82717A177080538D3EC /* alpine_masonry_diff.jpg */; };
+		6BDE054CD262202B1DB2D88C /* desert_canyon.bin in Resources */ = {isa = PBXBuildFile; fileRef = 5D37F1CE380DA3D4D2D31984 /* desert_canyon.bin */; };
+		6DBED93F48ABB4377CD2D5A8 /* RaceStageCityBuildings.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC71DE02860E55EF118C5B7B /* RaceStageCityBuildings.swift */; };
+		6ECB653CE9F01515B2AB6496 /* RaceStageKitStart.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0BC12AA1C5F88C054539D97 /* RaceStageKitStart.swift */; };
+		6EFD4BEC513349540E968F2D /* RaceChaseCamera.swift in Sources */ = {isa = PBXBuildFile; fileRef = 40AB11EADCA4F29F934F6EDA /* RaceChaseCamera.swift */; };
+		7164D64BF594EA1525532D2E /* RaceStageCityStreet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50E4D13F00658663258EE2C8 /* RaceStageCityStreet.swift */; };
+		71D5C038686EE5A7D06D4DCF /* RaceStageCoastPits.swift in Sources */ = {isa = PBXBuildFile; fileRef = 37F50783D81D3F0F08C16FBD /* RaceStageCoastPits.swift */; };
+		71E4F2830DC538B18AE6BF32 /* L10n.swift in Sources */ = {isa = PBXBuildFile; fileRef = E050123840E8130DD98DB69F /* L10n.swift */; };
+		725FF95CF4FEB8D81D21F174 /* coast_trim_diff.jpg in Resources */ = {isa = PBXBuildFile; fileRef = D9A9F9A3887EA345F4031D9B /* coast_trim_diff.jpg */; };
+		72EF452AD086C63867B9F0DB /* RaceVehicleModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E35CEAC664C390DC557481D /* RaceVehicleModel.swift */; };
+		73B127BADB38E41EF7F6C718 /* RaceStageKitPad.swift in Sources */ = {isa = PBXBuildFile; fileRef = 61F42DE6019A285504C12B70 /* RaceStageKitPad.swift */; };
+		73FD9AF919A0A6EDC8AE5228 /* coin.wav in Resources */ = {isa = PBXBuildFile; fileRef = 5E41578FB25A760431315BEC /* coin.wav */; };
+		75453EF0FBAAB6ED622F1024 /* RaceStageKitPickups.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4064D2963D42C0DCF9A31FF3 /* RaceStageKitPickups.swift */; };
+		7665DAB6698529A4B05621FB /* SmoothCoupe.usdz in Resources */ = {isa = PBXBuildFile; fileRef = E3E496FC4EAB3537B611F6C7 /* SmoothCoupe.usdz */; };
+		770009D3E57F59614F20FE77 /* fx_skid.png in Resources */ = {isa = PBXBuildFile; fileRef = D4AEFE020C1207B6938BA8E7 /* fx_skid.png */; };
+		774878EF4191056713744A1F /* city_dome.jpg in Resources */ = {isa = PBXBuildFile; fileRef = B4EC6E06D702B96C33856AB8 /* city_dome.jpg */; };
+		7778BB275A8E7C0BD620B080 /* ground_gravel_diff.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 1972F096DFF34B8C2056E04F /* ground_gravel_diff.jpg */; };
+		77C6FCFC786008DE717CCF88 /* RaceHarborStageTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE16F27E66F0D02F73AD453F /* RaceHarborStageTests.swift */; };
+		7938060DE7A57723235A1F96 /* concrete_diff.jpg in Resources */ = {isa = PBXBuildFile; fileRef = C48B4C2B792A41CD1736BD02 /* concrete_diff.jpg */; };
+		7A7E7B4D3F6562C331FCDDEA /* RaceStageKitRoad.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1EED7F25292E0598C0B694A /* RaceStageKitRoad.swift */; };
+		7B4E8FE87C51EC16C77120B9 /* RaceStageDesertPaddock.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3E9EDEF25B3498F8AD006AB0 /* RaceStageDesertPaddock.swift */; };
+		7BC9B17038F4E3A64AA7A1DA /* tire-screech-loop.wav in Resources */ = {isa = PBXBuildFile; fileRef = DA124067FD771422A917EEE7 /* tire-screech-loop.wav */; };
+		7C46327D4686647F17BEFC16 /* RaceUI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 284143D3BC21CCC08BB74FF9 /* RaceUI.swift */; };
+		7D12759784AF4F658CF3F0D0 /* RaceHandling.swift in Sources */ = {isa = PBXBuildFile; fileRef = 833A2C884E2D67AB3F9673E6 /* RaceHandling.swift */; };
+		7D569B607152F247DE85C27F /* car_alpine_morning.skybox in Resources */ = {isa = PBXBuildFile; fileRef = C802AB109EB05BEDAEA7441A /* car_alpine_morning.skybox */; };
+		7D5FB0617A2EE5F2DDCE8FE3 /* SmoothHatch.usdz in Resources */ = {isa = PBXBuildFile; fileRef = DF33F55B2852C8C775FCFF78 /* SmoothHatch.usdz */; };
+		7E01DE7ABD974A5F37D8665A /* ground_concrete_diff.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 8F2A93340477FAE4AF04F4A5 /* ground_concrete_diff.jpg */; };
+		7E6A8909DD7E7B6695B1B56A /* SmoothWedge.usdz in Resources */ = {isa = PBXBuildFile; fileRef = 95EBC46778F78759498075C1 /* SmoothWedge.usdz */; };
+		7E99C2C482446BB155C3ACD3 /* RacePresentationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9F483078BDA8A27163496E8 /* RacePresentationTests.swift */; };
+		7EF09FB772F7423E5A3CBED9 /* RaceScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = E711F88AE4282147B5289801 /* RaceScreen.swift */; };
+		7EF4DADE58C50A964275F5EF /* RaceStageCoastFlora.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E053FA77315E16973C46908 /* RaceStageCoastFlora.swift */; };
+		7FC9EB9B9CADC1514BF72D02 /* chime.wav in Resources */ = {isa = PBXBuildFile; fileRef = 01AF66F6F24218D2BF67CCE1 /* chime.wav */; };
+		80366CDDD2CE7F9699E5C7B4 /* RaceStageAlpineLand.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D99837B254F26CFF6F69BD7 /* RaceStageAlpineLand.swift */; };
+		80BE62F76137BEE607A15CC4 /* rock_diff.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 7DEB5CE5ADE11BF504D1E419 /* rock_diff.jpg */; };
+		8177DA362D6F38F20C5F34A1 /* alpine_plants.heic in Resources */ = {isa = PBXBuildFile; fileRef = FDDB6BE7A57AA182C5AE1B31 /* alpine_plants.heic */; };
+		8194F1291ADE217F5D2D2BA7 /* RaceStageCoastStreet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0633E98EFEB0B752CCC57DCD /* RaceStageCoastStreet.swift */; };
+		82439880601D299C01CAC69E /* engine-four.wav in Resources */ = {isa = PBXBuildFile; fileRef = EA7C158192B6A35664009153 /* engine-four.wav */; };
+		825F0C65CDF3C5AEF6F179F1 /* RaceStageAlpineScene.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19FF8EAA689FC383E99D2361 /* RaceStageAlpineScene.swift */; };
+		82BC0BA94EF258B46ABC0840 /* harbor_grime.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 6E342C1BCB1E725200D05E6C /* harbor_grime.jpg */; };
+		8332F4D2C92E1437622492E1 /* city_walls_mask.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 01CE52E9A4800DC5627E1A64 /* city_walls_mask.jpg */; };
+		845DCB71761F8201C102F11E /* RaceStageCityWeather.swift in Sources */ = {isa = PBXBuildFile; fileRef = EEF5567408B3EB09049F8315 /* RaceStageCityWeather.swift */; };
+		84C340AE1D0ECF5E19F8CD43 /* RaceCareerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9726D806F553FE6B9C3CE6B5 /* RaceCareerTests.swift */; };
+		8513FCF380531ECFDF2421FF /* AppConfigurationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EC1E80C7F0CAFC2F382F930A /* AppConfigurationTests.swift */; };
+		860244A309F8C28E91A76E33 /* ground_turf_diff.jpg in Resources */ = {isa = PBXBuildFile; fileRef = DC1F6A3485687E89695EB732 /* ground_turf_diff.jpg */; };
+		87025E31FDE306A82C0EE31F /* coast_parked.usdz in Resources */ = {isa = PBXBuildFile; fileRef = 6AC2ED1451DA038EF130EDB7 /* coast_parked.usdz */; };
+		8794451A8B3E872BB4F2F06F /* RaceStageKitMesh.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F6154D88B9A436B13878183 /* RaceStageKitMesh.swift */; };
+		88969A28857446BE3EA918D9 /* alpine_morning.skybox in Resources */ = {isa = PBXBuildFile; fileRef = F1BED6469325D366D29491D5 /* alpine_morning.skybox */; };
+		896506D5211336AAD21AB5F7 /* RaceSoundModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0B99E8161A9F1B004B6B35E8 /* RaceSoundModel.swift */; };
+		8A65552C747A08BDB345B25F /* kit_container_diff.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 4007B0C388B5175E8B8DDF39 /* kit_container_diff.jpg */; };
+		8B152559518A852F88B86DCE /* coast_sky.skybox in Resources */ = {isa = PBXBuildFile; fileRef = 14E999D0CC8511B542EB44A0 /* coast_sky.skybox */; };
+		8B79ECFF1A9080D94981EFAA /* alpine_shingle_diff.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 733A32569AB3DB29D405AA5D /* alpine_shingle_diff.jpg */; };
+		8C1A05F448820E212D8F163B /* RaceSoundOutput.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9630331CC43D9D2A92F9751A /* RaceSoundOutput.swift */; };
+		8D9380E237CA29F428E8DCAF /* city_graphs.usda in Resources */ = {isa = PBXBuildFile; fileRef = D7D1B92201EF1C66EA2AF7B4 /* city_graphs.usda */; };
+		8F2392020FE7890283C82D46 /* AlpineGraphs.usda in Resources */ = {isa = PBXBuildFile; fileRef = 5AE9538CD848AECF87709E0E /* AlpineGraphs.usda */; };
+		8FE5C0E217855C6FF025600D /* road_macro.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 6041A0BC4A39DA5C80501832 /* road_macro.jpg */; };
+		900FE762F5C20B50E7813DFB /* fx_detail.png in Resources */ = {isa = PBXBuildFile; fileRef = 4CDD6E826EDEAB2AAE41C608 /* fx_detail.png */; };
+		92001E2B57C6BAC594539E2D /* GamePersistenceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EBDBB5D4D40AA86C0D99516B /* GamePersistenceTests.swift */; };
+		929A16CC7544C5C00646FCD2 /* RaceStageCityWorld.swift in Sources */ = {isa = PBXBuildFile; fileRef = FDE8BC7B55BA53FED2ABB202 /* RaceStageCityWorld.swift */; };
+		934B1534370E0FCE7E99F6FF /* RaceStageAlpineWater.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB3E95C1CCD3D813B6873415 /* RaceStageAlpineWater.swift */; };
+		935747B2624FB4F2D56D6BAD /* RaceStageCoastShore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 903BDECD822ABA2BA295E669 /* RaceStageCoastShore.swift */; };
+		935B8A43B4E09B3127FE2964 /* city_night.skybox in Resources */ = {isa = PBXBuildFile; fileRef = 0FFE9817ACA22BC377048B33 /* city_night.skybox */; };
+		9374590D51A89E216FE9B9DA /* RaceStageCityBends.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2C78BBE550784751676D4DA0 /* RaceStageCityBends.swift */; };
+		945F491963E4D2BB627D5341 /* RaceStageKitDesert.swift in Sources */ = {isa = PBXBuildFile; fileRef = D61581B9524AC2688B32A998 /* RaceStageKitDesert.swift */; };
+		94DC3C8D9BBAD06051CCC938 /* RaceStageCoastLand.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3C863F9E233E10204E72D508 /* RaceStageCoastLand.swift */; };
+		967230C08EF0042274A33BEC /* desert_ground.bin in Resources */ = {isa = PBXBuildFile; fileRef = 600D9AA711C9FB1F6217F8D7 /* desert_ground.bin */; };
+		9878935FB2332951B8DDE426 /* RaceWorldQualityTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 77068CEBE3DA29C182F22A47 /* RaceWorldQualityTests.swift */; };
+		993E0D7DA54A8CCC0037B740 /* RaceStageKitProps.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB385A2DE1EA383C498E8F2A /* RaceStageKitProps.swift */; };
+		99E274495F90DE339446105F /* alpine_near_1.heic in Resources */ = {isa = PBXBuildFile; fileRef = A7BABBCB3176F72ADA1BD263 /* alpine_near_1.heic */; };
+		99EBA5E5F51D4B2D106C66FD /* SmoothGT.usdz in Resources */ = {isa = PBXBuildFile; fileRef = 612E5B9B95FD1C751D51CC56 /* SmoothGT.usdz */; };
+		99F955DFEE5EF630D4CE03D3 /* RacingFlowTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0B90A2BB3B5A2ACA4DE3EA2B /* RacingFlowTests.swift */; };
+		9B390E29E1EC2EB113FCEBF3 /* RaceStageDesertPlants.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA5CE0F2FEDF1926A27063CB /* RaceStageDesertPlants.swift */; };
+		9C678AC8AFCC0197CDCDBAB0 /* city_street.jpg in Resources */ = {isa = PBXBuildFile; fileRef = CDB6F5CB92CF193875F19C19 /* city_street.jpg */; };
+		9CBBF906A6A3186D8D3925BF /* RaceEffectsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 99915C63C54FE51F10BA1DE2 /* RaceEffectsTests.swift */; };
+		9E570099C098BF4D27ABF9F2 /* RaceEffectsDirector.swift in Sources */ = {isa = PBXBuildFile; fileRef = E208D65173CDD3ECF7891835 /* RaceEffectsDirector.swift */; };
+		9E8DC5AA5F630BE5533BEC40 /* gate-pass.wav in Resources */ = {isa = PBXBuildFile; fileRef = C1A2DDDEC415DF3095157F62 /* gate-pass.wav */; };
+		9EB1A7CCE2702F2CC31A3169 /* alpine_masonry_norm.jpg in Resources */ = {isa = PBXBuildFile; fileRef = DCD3CF653E62A787206609AA /* alpine_masonry_norm.jpg */; };
+		9F5EAC8C23744851DB1DC666 /* RaceDebugLaunch.swift in Sources */ = {isa = PBXBuildFile; fileRef = C503C7F73FC794BDE3892FEA /* RaceDebugLaunch.swift */; };
+		9FC41C3BA7B3CE459B04F62F /* RaceStageAlpineGallery.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B923345CD4FC36336E1BC25 /* RaceStageAlpineGallery.swift */; };
+		A052E30EDA282F51F733B902 /* alpine_shingle_norm.jpg in Resources */ = {isa = PBXBuildFile; fileRef = EA8CF5E99135EBD08E4E7FC0 /* alpine_shingle_norm.jpg */; };
+		A0D787C06C5FA0D2C79A68A5 /* RaceStageDesertCanyon.swift in Sources */ = {isa = PBXBuildFile; fileRef = 13547ABF5FAE58576B35582E /* RaceStageDesertCanyon.swift */; };
+		A31DB6320235399F72B45735 /* countdown-go.wav in Resources */ = {isa = PBXBuildFile; fileRef = CD45303D2CEFF43AAD6C2EA4 /* countdown-go.wav */; };
+		A38920EA98DC7E2D995DA1BE /* RaceEffectsBatch.swift in Sources */ = {isa = PBXBuildFile; fileRef = AFAA130AECF2FCDFF12F9465 /* RaceEffectsBatch.swift */; };
+		A64DC0B6337962DD7F0D70E3 /* coast_trim_mask.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 2FBC08A9270F0E9467FAC4A8 /* coast_trim_mask.jpg */; };
+		A75153ACE466B303D16A7853 /* city_mirror.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 10A5498627769BB66E8AF59E /* city_mirror.jpg */; };
+		A7D3BB69C3864DAB1CD2C279 /* RaceAutopilot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4285235100F37A3E4C7D440A /* RaceAutopilot.swift */; };
+		AB6335EFE91198D42F6BFB2B /* RaceStageCoast.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8964F419140F481BFE5A0BF /* RaceStageCoast.swift */; };
+		AB9BE6C8CD981C612122865B /* desert_strata.jpg in Resources */ = {isa = PBXBuildFile; fileRef = EDCDA15F7D58399851AE14EE /* desert_strata.jpg */; };
+		ABC6795FD2847229EE0C297F /* road_asphalt_norm.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 5303F23D54C36D06A54FA01C /* road_asphalt_norm.jpg */; };
+		AC1E090799F5A67330178C73 /* tire-scrub-loop.wav in Resources */ = {isa = PBXBuildFile; fileRef = 016C437AA48A512D1C6EEC9E /* tire-scrub-loop.wav */; };
+		ACECF134AC0847D9C3A61AC0 /* nitro.wav in Resources */ = {isa = PBXBuildFile; fileRef = 0658E96F236657C69B501449 /* nitro.wav */; };
+		AF2CBCF6C1C31D6464990C1C /* alpine_near_0.heic in Resources */ = {isa = PBXBuildFile; fileRef = FD27FBDBB855D3E34095DAB8 /* alpine_near_0.heic */; };
+		B03AB35170CFAAB76A4D1603 /* harbor_boxes_diff.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 7BD314DF38EB3EC1D8B18BE8 /* harbor_boxes_diff.jpg */; };
+		B0BEFD17850BECB1761A6EC7 /* RaceCareer.swift in Sources */ = {isa = PBXBuildFile; fileRef = B31A63E44BDEC3814E2FC052 /* RaceCareer.swift */; };
+		B223A97AA5A060BB5A96AF3F /* RaceStageAlpineTrees.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3ED7F780564DE488A5B458C5 /* RaceStageAlpineTrees.swift */; };
+		B2DE839123EA05D4D3F9D4C1 /* city_shops.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 1B12D16FD5063090CDFF6D3E /* city_shops.jpg */; };
+		B397F7128FAF1C15D7E7A741 /* RaceSoundTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 94954C1B4F6570C065451375 /* RaceSoundTests.swift */; };
+		B3E5759EE60BC9F867808C84 /* RaceSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 770E0A17E272C18A6DE12368 /* RaceSession.swift */; };
+		B447FAF96436BD0CED0A812F /* ground_turf_norm.jpg in Resources */ = {isa = PBXBuildFile; fileRef = E8FD10A45E1A465B5E1E2167 /* ground_turf_norm.jpg */; };
+		B44F806E7D10B11A0C63340F /* alpine_far_0.heic in Resources */ = {isa = PBXBuildFile; fileRef = 01616E0B5DF32CD416E3B0E7 /* alpine_far_0.heic */; };
+		B502900EA697E6CFE16C6A66 /* impact-heavy.wav in Resources */ = {isa = PBXBuildFile; fileRef = 4122857E050B1F97803E16D9 /* impact-heavy.wav */; };
+		B605E8D32F4039E869628A63 /* ui-confirm.wav in Resources */ = {isa = PBXBuildFile; fileRef = 7F66BA2C9C31A1171CCAB318 /* ui-confirm.wav */; };
+		B7DD32E10893C520DB8850A4 /* ground_concrete_norm.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 2F38182644C74CFAB59CFB63 /* ground_concrete_norm.jpg */; };
+		B8484E324759ED396D035CA3 /* alpine_turf_diff.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 0853D1A865C27185410EC2EB /* alpine_turf_diff.jpg */; };
+		B853A1421EA4E06ECD89E9BF /* RaceStageKitTerrain.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC783B06FE03E748E9137256 /* RaceStageKitTerrain.swift */; };
+		B8B15EC7B1C371283E48CE3A /* RaceStageCoastSea.swift in Sources */ = {isa = PBXBuildFile; fileRef = 09869690346BD704E4BEA809 /* RaceStageCoastSea.swift */; };
+		B8D66A7CD0BE95A9347DD96E /* city_rooms.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 3D27BB905AA7D72A239F13FC /* city_rooms.jpg */; };
+		B8E47434C171584CFDEBAF3B /* RaceStageHarborVehicles.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC753D59451DC0486E09AD39 /* RaceStageHarborVehicles.swift */; };
+		B90B3A55AE1B4A93BA966D33 /* SmoothTrack.usdz in Resources */ = {isa = PBXBuildFile; fileRef = 953F1BFB5F6D2D89CD379CA2 /* SmoothTrack.usdz */; };
+		B91C7CC7B9A6F88162F1E842 /* alpine_far_2.heic in Resources */ = {isa = PBXBuildFile; fileRef = 1B43A143A9744CB6FE0AE0E5 /* alpine_far_2.heic */; };
+		BAB7709B011299E2DF38308D /* city_shops_mask.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 11653168D815053660265FF5 /* city_shops_mask.jpg */; };
+		BB388D34607C1832A67C8DCD /* RaceScreenGoal.swift in Sources */ = {isa = PBXBuildFile; fileRef = C8E3D3E1B7FC8AA5BD8957CE /* RaceScreenGoal.swift */; };
+		BED7C5A97C297BDD6C4AED07 /* RaceScreenController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3DF10AD6EF0B76D0501DAF76 /* RaceScreenController.swift */; };
+		BEDFB9F2FC623DD9C7D1A4E2 /* RaceStageAlpineTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 97C473B0C5C7E6CCB8BD7A5A /* RaceStageAlpineTests.swift */; };
+		BF1AEF292D6194DB28AF86C5 /* RaceWorld.swift in Sources */ = {isa = PBXBuildFile; fileRef = 37667ACEF26C05B6E6989F81 /* RaceWorld.swift */; };
+		C365A484DD5F0C3B128313DD /* RaceCameraTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 945B47850D171AA8E3E7E177 /* RaceCameraTests.swift */; };
+		C3964BCA96CF7E0021DB6894 /* city_lights.png in Resources */ = {isa = PBXBuildFile; fileRef = E5803B123EE6136B21260AA1 /* city_lights.png */; };
+		C4147CFEACB6554D5834AF48 /* exhaust-pop.wav in Resources */ = {isa = PBXBuildFile; fileRef = E42E918B9F6AF089BC2D9C44 /* exhaust-pop.wav */; };
+		C440D823AA9DA23E60448535 /* RaceAtmosphere.swift in Sources */ = {isa = PBXBuildFile; fileRef = D38128AEF3D8B5177D819E85 /* RaceAtmosphere.swift */; };
+		C5CF8F76BB95CDA74123B3C7 /* pass-by.wav in Resources */ = {isa = PBXBuildFile; fileRef = 1385A0003C97814E279C1A73 /* pass-by.wav */; };
+		C6F59E3E92A781A8EBA93BF4 /* RaceScreenLaunch.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B674283AD6AC7F94914989B /* RaceScreenLaunch.swift */; };
+		C731A93CF44967759754B2B8 /* engine-six.wav in Resources */ = {isa = PBXBuildFile; fileRef = 63113038ACEA26080F356914 /* engine-six.wav */; };
+		C7507D2369C1CEFB3EC8162B /* road_kerb_norm.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 46030D576C929AFE2897CB5D /* road_kerb_norm.jpg */; };
+		C7FB126DD0F4CFA818B49AC8 /* road-loop.wav in Resources */ = {isa = PBXBuildFile; fileRef = 76371A06A639DA5C133658A3 /* road-loop.wav */; };
+		C816C5E13CA06C397F882F9E /* RaceStageKitStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E1B4FD859D954265DA91348 /* RaceStageKitStyle.swift */; };
+		C8EDA767A17771D5F014F9E7 /* RaceStageDesertProps.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB66F2C90A624674A09541E8 /* RaceStageDesertProps.swift */; };
+		C9E4F13705522CDCF15D7A55 /* RaceHandlingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EF21618DC6E4F68DA367F34A /* RaceHandlingTests.swift */; };
+		CBC65C65E50ADA40F5C590F9 /* finish-lose.wav in Resources */ = {isa = PBXBuildFile; fileRef = D3B5E46D1F72455CFBF36D08 /* finish-lose.wav */; };
+		CC33DB5A35249477FFE8A596 /* city_palette.png in Resources */ = {isa = PBXBuildFile; fileRef = 97CF2F224DFB83E0288DC255 /* city_palette.png */; };
+		CC401402074E4F7D54D67C2C /* RaceHUDMap.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B99D122340E5AA3774261B1 /* RaceHUDMap.swift */; };
+		CD65C79E3E8A2200865D76FF /* RaceStageHarborShips.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8BDCA0767C0F197E70150D8 /* RaceStageHarborShips.swift */; };
+		CE7E970FFADB418836B88E4F /* harbor_walls_glow.jpg in Resources */ = {isa = PBXBuildFile; fileRef = AE9D057E1AD29DD90265CE51 /* harbor_walls_glow.jpg */; };
+		D094D3788587509ACCA15719 /* RaceStageCoastCliff.swift in Sources */ = {isa = PBXBuildFile; fileRef = 469EF44464DF3F44B0ECD240 /* RaceStageCoastCliff.swift */; };
+		D20BB3D078783C21E155B08A /* AssetCredits.txt in Resources */ = {isa = PBXBuildFile; fileRef = EEED22BA93B28FD32CE71431 /* AssetCredits.txt */; };
+		D22B629CE865E70EC4C86003 /* GameInformationViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF6F986ED861A50B97E9B834 /* GameInformationViewController.swift */; };
+		D26B39C1DB7255761228A8F5 /* RaceTrackCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = E3AD6D5768A0DD10730ADF96 /* RaceTrackCatalog.swift */; };
+		D2A8CDD7CA909150E4C649A4 /* RaceScreenSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1F37034F29396DDD3C8B951 /* RaceScreenSettings.swift */; };
+		D520B7C8791428619CEDF492 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = 38688F6F00111609351A7416 /* InfoPlist.strings */; };
+		D5308AC8BE03F33DAC6952BF /* SurfaceGraphs.usda in Resources */ = {isa = PBXBuildFile; fileRef = 5D0FE6941B31E820F20B3B46 /* SurfaceGraphs.usda */; };
+		D55900783C6F4AD5206B2E15 /* RaceStageCityMoments.swift in Sources */ = {isa = PBXBuildFile; fileRef = C701BD970BFA347C418B61A1 /* RaceStageCityMoments.swift */; };
+		D68B79F67A423DA9186FFC3B /* RaceStageHarborBuildings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 227B2537AB1C828BDF2C25EF /* RaceStageHarborBuildings.swift */; };
+		D6C4776E55123698AE96388F /* alpine_sky_0.heic in Resources */ = {isa = PBXBuildFile; fileRef = 15FB75883583F71B2A3633DC /* alpine_sky_0.heic */; };
+		DAA512A32576739BD8C05310 /* RacingInterfaceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 583FDDB60D99617436FFD714 /* RacingInterfaceTests.swift */; };
+		DAA6CF3B8A668F3E8FE92CB3 /* RaceStageKit.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6B2C7960DFA2C1C0952075C5 /* RaceStageKit.swift */; };
+		DB8E4DD5C6313A8813C8513D /* fx_smoke.png in Resources */ = {isa = PBXBuildFile; fileRef = 70FEAB15A202AF671F988885 /* fx_smoke.png */; };
+		DBA08B0001BFE4F0E0204E1B /* RaceFrameMeter.swift in Sources */ = {isa = PBXBuildFile; fileRef = B43287F93E0DE5C950B414EE /* RaceFrameMeter.swift */; };
+		DBB2A962F50EEE07784D5363 /* RaceStageDesertAir.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1344B7DADC658E987662814A /* RaceStageDesertAir.swift */; };
+		DE69D78435324C529489C85C /* RaceStageDesertSurfaces.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1D586E648EE537507A4F20A /* RaceStageDesertSurfaces.swift */; };
+		E071C08C03A5D16AD7BCF832 /* RaceRenderBudget.swift in Sources */ = {isa = PBXBuildFile; fileRef = A988E52EC0A0881F3B44FCBF /* RaceRenderBudget.swift */; };
+		E075A8B6EC047C4DFBC48B6C /* harbor_waves_norm.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 33C4CD2310BEE29C9AD04C42 /* harbor_waves_norm.jpg */; };
+		E16D90FE9A89071A5C7131B3 /* SmoothMini.usdz in Resources */ = {isa = PBXBuildFile; fileRef = D21266C0A989ECD07BD10103 /* SmoothMini.usdz */; };
+		E4EE5B14451ECE7B9637F140 /* RaceRenderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF8B3C5CE0F52D7FDDA27442 /* RaceRenderTests.swift */; };
+		E5553E9A18EFBB2A6EE852D1 /* RaceHUDControls.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74931F2C409EF757D0826778 /* RaceHUDControls.swift */; };
+		E69F088033E8E685DAD8C443 /* RaceLine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 024AFB3E84AE6365DFDE0A14 /* RaceLine.swift */; };
+		E881C9A8F24133BB0582A97D /* alpine_land.bin in Resources */ = {isa = PBXBuildFile; fileRef = A63769D692C0729D3A755496 /* alpine_land.bin */; };
+		E9EFDB9680E9A8FA91253779 /* harbor_surfaces.usda in Resources */ = {isa = PBXBuildFile; fileRef = AC05ABAC3954D042AA8FA0DE /* harbor_surfaces.usda */; };
+		EA381B6EE3D5C052280A5F8E /* SmoothWagon.usdz in Resources */ = {isa = PBXBuildFile; fileRef = 18CFF189C3424F5A04EC9CE9 /* SmoothWagon.usdz */; };
+		EB2EF64E009437BB7E47B432 /* desert_sky.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 2D4E56A68DBBDAD9CBB2F475 /* desert_sky.jpg */; };
+		EB381CA98826F3F6D78DB17E /* RaceRules.swift in Sources */ = {isa = PBXBuildFile; fileRef = B9404EDF02FAEE4636249144 /* RaceRules.swift */; };
+		ED1478D7037BCA94D827A6DE /* RaceSoundMixer.swift in Sources */ = {isa = PBXBuildFile; fileRef = F498CC6EAEF8B20A73F1598E /* RaceSoundMixer.swift */; };
+		EE38E85669E70B5BDFEC1F84 /* RaceStageHarborYard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1774FF446C178BBBED5592CA /* RaceStageHarborYard.swift */; };
+		EF00FBE6521112836AB0BE50 /* harbor_dusk.skybox in Resources */ = {isa = PBXBuildFile; fileRef = AE4F28D451F90E65670BBF6F /* harbor_dusk.skybox */; };
+		F0AEA16E61104C8B8532F423 /* RaceStageCityFinishes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2FD81F3BA610A47A5A3D37A0 /* RaceStageCityFinishes.swift */; };
+		F103FD57086F6C3A9B51B473 /* RaceStageAlpineProps.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6586A3CEF3A6A1145E2D8C89 /* RaceStageAlpineProps.swift */; };
+		F2480E451D190A9755D7485B /* desert_dust.jpg in Resources */ = {isa = PBXBuildFile; fileRef = E806DA60A7EA106DFC6825DA /* desert_dust.jpg */; };
+		F26D0EA746E79C1F380F1615 /* rail-scrape-loop.wav in Resources */ = {isa = PBXBuildFile; fileRef = F821B607393E6D0F2D137290 /* rail-scrape-loop.wav */; };
+		F281D112FA769481C9DCC687 /* alpine_far_1.heic in Resources */ = {isa = PBXBuildFile; fileRef = A36E3F46C2CAABB407D82D78 /* alpine_far_1.heic */; };
+		F35644C85649CDDE60E8D00E /* kit_container_norm.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 14ADCEC90BD63F3F50F0B623 /* kit_container_norm.jpg */; };
+		F57B3227AC5A2508972114CE /* kerb-loop.wav in Resources */ = {isa = PBXBuildFile; fileRef = 8FAEF1D3A87F82508D2DE2BA /* kerb-loop.wav */; };
+		F6240D55594CED48964C999A /* finish-win.wav in Resources */ = {isa = PBXBuildFile; fileRef = AA9269745E68041E3B42B577 /* finish-win.wav */; };
+		F66A1EE9C10461E659E793A5 /* city_walls.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 86F2D674DF9BAE409B0E40FD /* city_walls.jpg */; };
+		F6E67FE1014680434BF3AE6C /* car_coast_sky.skybox in Resources */ = {isa = PBXBuildFile; fileRef = EE1451F08A1513DD4D680486 /* car_coast_sky.skybox */; };
+		F74DDED2487F6E863251A58A /* nitro-thump.wav in Resources */ = {isa = PBXBuildFile; fileRef = E2073AFB7BB4DCAEC5C62758 /* nitro-thump.wav */; };
+		F7E6E6B4F3681C23303FEE39 /* desert_soil_diff.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 0C9A22217E85D6A84FCD4244 /* desert_soil_diff.jpg */; };
+		F8167E287ABDD1B435E71091 /* RaceFeedback.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF90FAB0557CA05E0B8811C3 /* RaceFeedback.swift */; };
+		FA6111DC9A27AAC173747966 /* GamePersistence.swift in Sources */ = {isa = PBXBuildFile; fileRef = 76E346AAEE55B8C7CF5D256C /* GamePersistence.swift */; };
+		FC5786D1A491D3CCA72D04D5 /* RaceStageHarbor.swift in Sources */ = {isa = PBXBuildFile; fileRef = C08A5D72FF71C27A9828E694 /* RaceStageHarbor.swift */; };
+		FD0CACE4763C757E3EE86EDC /* nitro-loop.wav in Resources */ = {isa = PBXBuildFile; fileRef = AF57CF87AEAE4097B1A14272 /* nitro-loop.wav */; };
+		FE9141069E9ADBB21B9BE403 /* desert_dune_diff.jpg in Resources */ = {isa = PBXBuildFile; fileRef = D6229D26CFF7885423244F2D /* desert_dune_diff.jpg */; };
+		FFCC1AA038A610264A6E0B83 /* RacePaint.swift in Sources */ = {isa = PBXBuildFile; fileRef = BEAEF3564309BDD8A4E2774D /* RacePaint.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		26EEE63E89AEEB2BC1E98CB4 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 1DD6A906A5761B4F3523F0D0 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = E59D50324BB0287257EF0DC0;
+			remoteInfo = YunxinDrift;
+		};
+		EB24E564F80EE481131E0763 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 1DD6A906A5761B4F3523F0D0 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = E59D50324BB0287257EF0DC0;
+			remoteInfo = YunxinDrift;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		01616E0B5DF32CD416E3B0E7 /* alpine_far_0.heic */ = {isa = PBXFileReference; path = alpine_far_0.heic; sourceTree = "<group>"; };
+		016C437AA48A512D1C6EEC9E /* tire-scrub-loop.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = "tire-scrub-loop.wav"; sourceTree = "<group>"; };
+		01AF66F6F24218D2BF67CCE1 /* chime.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = chime.wav; sourceTree = "<group>"; };
+		01CE52E9A4800DC5627E1A64 /* city_walls_mask.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = city_walls_mask.jpg; sourceTree = "<group>"; };
+		024AFB3E84AE6365DFDE0A14 /* RaceLine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceLine.swift; sourceTree = "<group>"; };
+		04466983E5A0D3233277F52B /* city_signs.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = city_signs.jpg; sourceTree = "<group>"; };
+		0633E98EFEB0B752CCC57DCD /* RaceStageCoastStreet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceStageCoastStreet.swift; sourceTree = "<group>"; };
+		0658E96F236657C69B501449 /* nitro.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = nitro.wav; sourceTree = "<group>"; };
+		06805FD110C81A1DF5A80A87 /* SmoothSUV.usdz */ = {isa = PBXFileReference; lastKnownFileType = file.usdz; path = SmoothSUV.usdz; sourceTree = "<group>"; };
+		06B933EE04A8C44CA3D4BAEA /* ground_gravel_norm.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = ground_gravel_norm.jpg; sourceTree = "<group>"; };
+		07C35B9AF2BC4B553CABEB48 /* SmoothConcept.usdz */ = {isa = PBXFileReference; lastKnownFileType = file.usdz; path = SmoothConcept.usdz; sourceTree = "<group>"; };
+		0853D1A865C27185410EC2EB /* alpine_turf_diff.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = alpine_turf_diff.jpg; sourceTree = "<group>"; };
+		09330FFEF1DE9E4A188F0DE5 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		09869690346BD704E4BEA809 /* RaceStageCoastSea.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceStageCoastSea.swift; sourceTree = "<group>"; };
+		0B90A2BB3B5A2ACA4DE3EA2B /* RacingFlowTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RacingFlowTests.swift; sourceTree = "<group>"; };
+		0B99E8161A9F1B004B6B35E8 /* RaceSoundModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceSoundModel.swift; sourceTree = "<group>"; };
+		0C9A22217E85D6A84FCD4244 /* desert_soil_diff.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = desert_soil_diff.jpg; sourceTree = "<group>"; };
+		0D074FE486941A620B2B11B5 /* YunxinDriftTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = YunxinDriftTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		0D8F614E125EC52AAAFCB225 /* city_signs2.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = city_signs2.jpg; sourceTree = "<group>"; };
+		0D97917404F789749E7CD274 /* RaceCareerGoals.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceCareerGoals.swift; sourceTree = "<group>"; };
+		0FFE9817ACA22BC377048B33 /* city_night.skybox */ = {isa = PBXFileReference; lastKnownFileType = file.skybox; path = city_night.skybox; sourceTree = "<group>"; };
+		107B5B488A4D55C02DC63FAC /* RaceRenderLights.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceRenderLights.swift; sourceTree = "<group>"; };
+		10A5498627769BB66E8AF59E /* city_mirror.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = city_mirror.jpg; sourceTree = "<group>"; };
+		11653168D815053660265FF5 /* city_shops_mask.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = city_shops_mask.jpg; sourceTree = "<group>"; };
+		119ACE51C3048F9B30CB6F6D /* RaceScreenRace.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceScreenRace.swift; sourceTree = "<group>"; };
+		1344B7DADC658E987662814A /* RaceStageDesertAir.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceStageDesertAir.swift; sourceTree = "<group>"; };
+		13547ABF5FAE58576B35582E /* RaceStageDesertCanyon.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceStageDesertCanyon.swift; sourceTree = "<group>"; };
+		1385A0003C97814E279C1A73 /* pass-by.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = "pass-by.wav"; sourceTree = "<group>"; };
+		13DB0FFEFBD98A0D1879924D /* RaceStageAlpineVillage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceStageAlpineVillage.swift; sourceTree = "<group>"; };
+		14ADCEC90BD63F3F50F0B623 /* kit_container_norm.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = kit_container_norm.jpg; sourceTree = "<group>"; };
+		14E999D0CC8511B542EB44A0 /* coast_sky.skybox */ = {isa = PBXFileReference; lastKnownFileType = file.skybox; path = coast_sky.skybox; sourceTree = "<group>"; };
+		150741BC451AF00361579721 /* desert_foliage.bin */ = {isa = PBXFileReference; lastKnownFileType = archive.macbinary; path = desert_foliage.bin; sourceTree = "<group>"; };
+		1586F82717A177080538D3EC /* alpine_masonry_diff.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = alpine_masonry_diff.jpg; sourceTree = "<group>"; };
+		15FB75883583F71B2A3633DC /* alpine_sky_0.heic */ = {isa = PBXFileReference; path = alpine_sky_0.heic; sourceTree = "<group>"; };
+		1774FF446C178BBBED5592CA /* RaceStageHarborYard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceStageHarborYard.swift; sourceTree = "<group>"; };
+		17801500C8AAAFE7FD070659 /* RaceStageKitHarbor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceStageKitHarbor.swift; sourceTree = "<group>"; };
+		18CFF189C3424F5A04EC9CE9 /* SmoothWagon.usdz */ = {isa = PBXFileReference; lastKnownFileType = file.usdz; path = SmoothWagon.usdz; sourceTree = "<group>"; };
+		1972F096DFF34B8C2056E04F /* ground_gravel_diff.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = ground_gravel_diff.jpg; sourceTree = "<group>"; };
+		1980BC64559A66E5898CA8D2 /* ui-click.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = "ui-click.wav"; sourceTree = "<group>"; };
+		19FF8EAA689FC383E99D2361 /* RaceStageAlpineScene.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceStageAlpineScene.swift; sourceTree = "<group>"; };
+		1B12D16FD5063090CDFF6D3E /* city_shops.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = city_shops.jpg; sourceTree = "<group>"; };
+		1B43A143A9744CB6FE0AE0E5 /* alpine_far_2.heic */ = {isa = PBXFileReference; path = alpine_far_2.heic; sourceTree = "<group>"; };
+		1B7D357A65AAEF8C31995691 /* kit_crowd.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = kit_crowd.png; sourceTree = "<group>"; };
+		1B99D122340E5AA3774261B1 /* RaceHUDMap.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceHUDMap.swift; sourceTree = "<group>"; };
+		1EB6AA348791BE87568300D3 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		1ECDBCF9C979A7B16825BDDF /* RaceStageCityRiver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceStageCityRiver.swift; sourceTree = "<group>"; };
+		1F6154D88B9A436B13878183 /* RaceStageKitMesh.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceStageKitMesh.swift; sourceTree = "<group>"; };
+		200E7EFD05EA61A4695EFC7A /* city_screens.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = city_screens.jpg; sourceTree = "<group>"; };
+		210E4442B7E562CABD2A4554 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
+		227B2537AB1C828BDF2C25EF /* RaceStageHarborBuildings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceStageHarborBuildings.swift; sourceTree = "<group>"; };
+		23BC2CC35652912312CD71D1 /* desert_surfaces.usda */ = {isa = PBXFileReference; path = desert_surfaces.usda; sourceTree = "<group>"; };
+		284143D3BC21CCC08BB74FF9 /* RaceUI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceUI.swift; sourceTree = "<group>"; };
+		2C329114A8D3959C23C5CE32 /* nitro-release.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = "nitro-release.wav"; sourceTree = "<group>"; };
+		2C78BBE550784751676D4DA0 /* RaceStageCityBends.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceStageCityBends.swift; sourceTree = "<group>"; };
+		2D4E56A68DBBDAD9CBB2F475 /* desert_sky.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = desert_sky.jpg; sourceTree = "<group>"; };
+		2F0D79064DE718D426C9B024 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
+		2F38182644C74CFAB59CFB63 /* ground_concrete_norm.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = ground_concrete_norm.jpg; sourceTree = "<group>"; };
+		2FBC08A9270F0E9467FAC4A8 /* coast_trim_mask.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = coast_trim_mask.jpg; sourceTree = "<group>"; };
+		2FD81F3BA610A47A5A3D37A0 /* RaceStageCityFinishes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceStageCityFinishes.swift; sourceTree = "<group>"; };
+		313E831B3BC5F2CA1917BD80 /* YunxinDriftUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = YunxinDriftUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		31B78C2508EEDB54F0550150 /* coast_sky_near.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = coast_sky_near.jpg; sourceTree = "<group>"; };
+		33C4CD2310BEE29C9AD04C42 /* harbor_waves_norm.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = harbor_waves_norm.jpg; sourceTree = "<group>"; };
+		34B40F157A310F6360E3CBA7 /* RaceScreenHome.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceScreenHome.swift; sourceTree = "<group>"; };
+		372C56BB511DCB67B83D9463 /* RaceStageHarborCranes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceStageHarborCranes.swift; sourceTree = "<group>"; };
+		37667ACEF26C05B6E6989F81 /* RaceWorld.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceWorld.swift; sourceTree = "<group>"; };
+		37F50783D81D3F0F08C16FBD /* RaceStageCoastPits.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceStageCoastPits.swift; sourceTree = "<group>"; };
+		39A97D38DEFAA7B0D771CCDF /* car_desert_canyon.skybox */ = {isa = PBXFileReference; lastKnownFileType = file.skybox; path = car_desert_canyon.skybox; sourceTree = "<group>"; };
+		3C074FD71C57BE5EC85CCC60 /* alpine_plants_shape.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = alpine_plants_shape.jpg; sourceTree = "<group>"; };
+		3C863F9E233E10204E72D508 /* RaceStageCoastLand.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceStageCoastLand.swift; sourceTree = "<group>"; };
+		3D27BB905AA7D72A239F13FC /* city_rooms.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = city_rooms.jpg; sourceTree = "<group>"; };
+		3DF10AD6EF0B76D0501DAF76 /* RaceScreenController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceScreenController.swift; sourceTree = "<group>"; };
+		3E4A9DA0992A863C5E5AD7CE /* SmoothSport.usdz */ = {isa = PBXFileReference; lastKnownFileType = file.usdz; path = SmoothSport.usdz; sourceTree = "<group>"; };
+		3E9EDEF25B3498F8AD006AB0 /* RaceStageDesertPaddock.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceStageDesertPaddock.swift; sourceTree = "<group>"; };
+		3EB26AB9F470DC4C3141A9DC /* wind-loop.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = "wind-loop.wav"; sourceTree = "<group>"; };
+		3ED7F780564DE488A5B458C5 /* RaceStageAlpineTrees.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceStageAlpineTrees.swift; sourceTree = "<group>"; };
+		4007B0C388B5175E8B8DDF39 /* kit_container_diff.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = kit_container_diff.jpg; sourceTree = "<group>"; };
+		4064D2963D42C0DCF9A31FF3 /* RaceStageKitPickups.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceStageKitPickups.swift; sourceTree = "<group>"; };
+		40AB11EADCA4F29F934F6EDA /* RaceChaseCamera.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceChaseCamera.swift; sourceTree = "<group>"; };
+		4122857E050B1F97803E16D9 /* impact-heavy.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = "impact-heavy.wav"; sourceTree = "<group>"; };
+		4189560C2ED08CC7BB796250 /* RaceStageCoastTown.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceStageCoastTown.swift; sourceTree = "<group>"; };
+		4285235100F37A3E4C7D440A /* RaceAutopilot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceAutopilot.swift; sourceTree = "<group>"; };
+		42F26DAF11D4AA82A1B681D8 /* RaceStageCityTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceStageCityTests.swift; sourceTree = "<group>"; };
+		42FF5295D5C8C4BD4E1F0894 /* alpine_far_3.heic */ = {isa = PBXFileReference; path = alpine_far_3.heic; sourceTree = "<group>"; };
+		44386BDAD22D44769609E445 /* alpine_near_2.heic */ = {isa = PBXFileReference; path = alpine_near_2.heic; sourceTree = "<group>"; };
+		46030D576C929AFE2897CB5D /* road_kerb_norm.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = road_kerb_norm.jpg; sourceTree = "<group>"; };
+		469EF44464DF3F44B0ECD240 /* RaceStageCoastCliff.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceStageCoastCliff.swift; sourceTree = "<group>"; };
+		48BD63270E376DD6A79D0CF8 /* ground_sand_diff.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = ground_sand_diff.jpg; sourceTree = "<group>"; };
+		495A5F2BFAED68DD7670B250 /* alpine_mirror.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = alpine_mirror.jpg; sourceTree = "<group>"; };
+		4C452A4125738EC7F072504E /* alpine_rock_diff.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = alpine_rock_diff.jpg; sourceTree = "<group>"; };
+		4CDD6E826EDEAB2AAE41C608 /* fx_detail.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = fx_detail.png; sourceTree = "<group>"; };
+		50B0E0643F9533D76ECB0FCF /* harbor_walls_norm.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = harbor_walls_norm.jpg; sourceTree = "<group>"; };
+		50E4D13F00658663258EE2C8 /* RaceStageCityStreet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceStageCityStreet.swift; sourceTree = "<group>"; };
+		50F7877822D26A8379AA192F /* alpine_snow_diff.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = alpine_snow_diff.jpg; sourceTree = "<group>"; };
+		523B92DC796DCD9C4E637F69 /* RaceStageCoastSurfaces.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceStageCoastSurfaces.swift; sourceTree = "<group>"; };
+		5303F23D54C36D06A54FA01C /* road_asphalt_norm.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = road_asphalt_norm.jpg; sourceTree = "<group>"; };
+		53B7A7E2E3F2AC85E161B62C /* RaceShowroom.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceShowroom.swift; sourceTree = "<group>"; };
+		53EB3FCB85107869CB052ED8 /* RaceStageKitLane.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceStageKitLane.swift; sourceTree = "<group>"; };
+		544B0BFBFE8A27B0FA7A5204 /* road_asphalt_diff.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = road_asphalt_diff.jpg; sourceTree = "<group>"; };
+		56152155D87984DD7759B366 /* fx_glow.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = fx_glow.png; sourceTree = "<group>"; };
+		572C68810F00825AE0E25D9C /* RaceStageCoastRock.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceStageCoastRock.swift; sourceTree = "<group>"; };
+		57C674BF00F10E525C0D48D3 /* SmoothOffroad.usdz */ = {isa = PBXFileReference; lastKnownFileType = file.usdz; path = SmoothOffroad.usdz; sourceTree = "<group>"; };
+		58369E993F0CD117365B946E /* RaceStageKitAlpine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceStageKitAlpine.swift; sourceTree = "<group>"; };
+		583FDDB60D99617436FFD714 /* RacingInterfaceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RacingInterfaceTests.swift; sourceTree = "<group>"; };
+		592820EE9C382E78A64AB920 /* race_studio.skybox */ = {isa = PBXFileReference; lastKnownFileType = file.skybox; path = race_studio.skybox; sourceTree = "<group>"; };
+		5AE9538CD848AECF87709E0E /* AlpineGraphs.usda */ = {isa = PBXFileReference; path = AlpineGraphs.usda; sourceTree = "<group>"; };
+		5D0FE6941B31E820F20B3B46 /* SurfaceGraphs.usda */ = {isa = PBXFileReference; path = SurfaceGraphs.usda; sourceTree = "<group>"; };
+		5D37F1CE380DA3D4D2D31984 /* desert_canyon.bin */ = {isa = PBXFileReference; lastKnownFileType = archive.macbinary; path = desert_canyon.bin; sourceTree = "<group>"; };
+		5E41578FB25A760431315BEC /* coin.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = coin.wav; sourceTree = "<group>"; };
+		5F3EB9348074C66E2C46E217 /* city_cars_far.usdz */ = {isa = PBXFileReference; lastKnownFileType = file.usdz; path = city_cars_far.usdz; sourceTree = "<group>"; };
+		5F6A1338D86CCDBE153C0CDB /* alpine_turf_norm.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = alpine_turf_norm.jpg; sourceTree = "<group>"; };
+		600D9AA711C9FB1F6217F8D7 /* desert_ground.bin */ = {isa = PBXFileReference; lastKnownFileType = archive.macbinary; path = desert_ground.bin; sourceTree = "<group>"; };
+		6041A0BC4A39DA5C80501832 /* road_macro.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = road_macro.jpg; sourceTree = "<group>"; };
+		6095E46F91AC2639415664F5 /* kit_steel_diff.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = kit_steel_diff.jpg; sourceTree = "<group>"; };
+		60F7044FEF0541D602C08C5E /* gear-shift.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = "gear-shift.wav"; sourceTree = "<group>"; };
+		612E5B9B95FD1C751D51CC56 /* SmoothGT.usdz */ = {isa = PBXFileReference; lastKnownFileType = file.usdz; path = SmoothGT.usdz; sourceTree = "<group>"; };
+		61F42DE6019A285504C12B70 /* RaceStageKitPad.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceStageKitPad.swift; sourceTree = "<group>"; };
+		63113038ACEA26080F356914 /* engine-six.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = "engine-six.wav"; sourceTree = "<group>"; };
+		6586A3CEF3A6A1145E2D8C89 /* RaceStageAlpineProps.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceStageAlpineProps.swift; sourceTree = "<group>"; };
+		676148F1247E24E561807819 /* coast_people.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = coast_people.png; sourceTree = "<group>"; };
+		69C2A1F691505AF560F7459A /* engine-ten.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = "engine-ten.wav"; sourceTree = "<group>"; };
+		6AC2ED1451DA038EF130EDB7 /* coast_parked.usdz */ = {isa = PBXFileReference; lastKnownFileType = file.usdz; path = coast_parked.usdz; sourceTree = "<group>"; };
+		6B2C7960DFA2C1C0952075C5 /* RaceStageKit.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceStageKit.swift; sourceTree = "<group>"; };
+		6C44E8F63FEE2D773607E85A /* SmoothFastback.usdz */ = {isa = PBXFileReference; lastKnownFileType = file.usdz; path = SmoothFastback.usdz; sourceTree = "<group>"; };
+		6D61C24E5653C5BC4EF32174 /* alpine_rock_norm.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = alpine_rock_norm.jpg; sourceTree = "<group>"; };
+		6E342C1BCB1E725200D05E6C /* harbor_grime.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = harbor_grime.jpg; sourceTree = "<group>"; };
+		70692281FF6E98ECCC851DFF /* RaceSkillTracker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceSkillTracker.swift; sourceTree = "<group>"; };
+		70FEAB15A202AF671F988885 /* fx_smoke.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = fx_smoke.png; sourceTree = "<group>"; };
+		7211CC160B6E14E39A71A2A9 /* RaceRenderSimulator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceRenderSimulator.swift; sourceTree = "<group>"; };
+		733A32569AB3DB29D405AA5D /* alpine_shingle_diff.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = alpine_shingle_diff.jpg; sourceTree = "<group>"; };
+		73B0DD90057DC218B514FB3B /* countdown-beep.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = "countdown-beep.wav"; sourceTree = "<group>"; };
+		74931F2C409EF757D0826778 /* RaceHUDControls.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceHUDControls.swift; sourceTree = "<group>"; };
+		76371A06A639DA5C133658A3 /* road-loop.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = "road-loop.wav"; sourceTree = "<group>"; };
+		76E346AAEE55B8C7CF5D256C /* GamePersistence.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GamePersistence.swift; sourceTree = "<group>"; };
+		77068CEBE3DA29C182F22A47 /* RaceWorldQualityTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceWorldQualityTests.swift; sourceTree = "<group>"; };
+		770E0A17E272C18A6DE12368 /* RaceSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceSession.swift; sourceTree = "<group>"; };
+		7AAF21A90CAE429C803B1065 /* harbor_skyline.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = harbor_skyline.png; sourceTree = "<group>"; };
+		7ADD1D07A2C2B598A311A7F7 /* RaceHUD.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceHUD.swift; sourceTree = "<group>"; };
+		7B674283AD6AC7F94914989B /* RaceScreenLaunch.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceScreenLaunch.swift; sourceTree = "<group>"; };
+		7B923345CD4FC36336E1BC25 /* RaceStageAlpineGallery.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceStageAlpineGallery.swift; sourceTree = "<group>"; };
+		7BD314DF38EB3EC1D8B18BE8 /* harbor_boxes_diff.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = harbor_boxes_diff.jpg; sourceTree = "<group>"; };
+		7DEB5CE5ADE11BF504D1E419 /* rock_diff.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = rock_diff.jpg; sourceTree = "<group>"; };
+		7E1C5E3D1B8B9B329670FBC3 /* coast_rock.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = coast_rock.jpg; sourceTree = "<group>"; };
+		7E35CEAC664C390DC557481D /* RaceVehicleModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceVehicleModel.swift; sourceTree = "<group>"; };
+		7E619181B480ECCC59D7B991 /* RaceStageKitSurface.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceStageKitSurface.swift; sourceTree = "<group>"; };
+		7F5D451FD6C58DF1E45AB54E /* car_harbor_dusk.skybox */ = {isa = PBXFileReference; lastKnownFileType = file.skybox; path = car_harbor_dusk.skybox; sourceTree = "<group>"; };
+		7F66BA2C9C31A1171CCAB318 /* ui-confirm.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = "ui-confirm.wav"; sourceTree = "<group>"; };
+		80B4871AC3B63C319387E325 /* SmoothHyper.usdz */ = {isa = PBXFileReference; lastKnownFileType = file.usdz; path = SmoothHyper.usdz; sourceTree = "<group>"; };
+		833A2C884E2D67AB3F9673E6 /* RaceHandling.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceHandling.swift; sourceTree = "<group>"; };
+		867012A1D2B4C9AEAF7AA8F9 /* ground_rock_norm.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = ground_rock_norm.jpg; sourceTree = "<group>"; };
+		86F2D674DF9BAE409B0E40FD /* city_walls.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = city_walls.jpg; sourceTree = "<group>"; };
+		87E84F29198A3F5264B2F79A /* coast_rock_norm.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = coast_rock_norm.jpg; sourceTree = "<group>"; };
+		8D196AA135DE86093230B66C /* city_people.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = city_people.png; sourceTree = "<group>"; };
+		8DF3CDACA0E4B0B99208D244 /* RaceStageDesert.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceStageDesert.swift; sourceTree = "<group>"; };
+		8E053FA77315E16973C46908 /* RaceStageCoastFlora.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceStageCoastFlora.swift; sourceTree = "<group>"; };
+		8E7C80CD33E7013F17D982FF /* RacerAcceptanceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RacerAcceptanceTests.swift; sourceTree = "<group>"; };
+		8F2A93340477FAE4AF04F4A5 /* ground_concrete_diff.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = ground_concrete_diff.jpg; sourceTree = "<group>"; };
+		8FAEF1D3A87F82508D2DE2BA /* kerb-loop.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = "kerb-loop.wav"; sourceTree = "<group>"; };
+		903BDECD822ABA2BA295E669 /* RaceStageCoastShore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceStageCoastShore.swift; sourceTree = "<group>"; };
+		9167C7A1CD3A007B395EEC17 /* harbor_boxes_norm.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = harbor_boxes_norm.jpg; sourceTree = "<group>"; };
+		91C1FB6B38AC01854F126466 /* ui-purchase.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = "ui-purchase.wav"; sourceTree = "<group>"; };
+		92AF0E6567A5D6104EE7F853 /* RaceStageAlpineRock.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceStageAlpineRock.swift; sourceTree = "<group>"; };
+		932A05BE1CC7C5DDB15E6758 /* RaceSimulationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceSimulationTests.swift; sourceTree = "<group>"; };
+		945B47850D171AA8E3E7E177 /* RaceCameraTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceCameraTests.swift; sourceTree = "<group>"; };
+		94954C1B4F6570C065451375 /* RaceSoundTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceSoundTests.swift; sourceTree = "<group>"; };
+		953F1BFB5F6D2D89CD379CA2 /* SmoothTrack.usdz */ = {isa = PBXFileReference; lastKnownFileType = file.usdz; path = SmoothTrack.usdz; sourceTree = "<group>"; };
+		95EBC46778F78759498075C1 /* SmoothWedge.usdz */ = {isa = PBXFileReference; lastKnownFileType = file.usdz; path = SmoothWedge.usdz; sourceTree = "<group>"; };
+		9630331CC43D9D2A92F9751A /* RaceSoundOutput.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceSoundOutput.swift; sourceTree = "<group>"; };
+		9726D806F553FE6B9C3CE6B5 /* RaceCareerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceCareerTests.swift; sourceTree = "<group>"; };
+		97C473B0C5C7E6CCB8BD7A5A /* RaceStageAlpineTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceStageAlpineTests.swift; sourceTree = "<group>"; };
+		97CF2F224DFB83E0288DC255 /* city_palette.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = city_palette.png; sourceTree = "<group>"; };
+		99915C63C54FE51F10BA1DE2 /* RaceEffectsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceEffectsTests.swift; sourceTree = "<group>"; };
+		9A401D3C17A664C00391118B /* alpine_sky_1.heic */ = {isa = PBXFileReference; path = alpine_sky_1.heic; sourceTree = "<group>"; };
+		9A67A45E47107FCF3E59E757 /* final-lap.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = "final-lap.wav"; sourceTree = "<group>"; };
+		9C8CE0EB412772F082F00113 /* desert_soil_norm.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = desert_soil_norm.jpg; sourceTree = "<group>"; };
+		9D94F6D2C9D03DC6B4A04141 /* coast_waves.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = coast_waves.jpg; sourceTree = "<group>"; };
+		9D99837B254F26CFF6F69BD7 /* RaceStageAlpineLand.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceStageAlpineLand.swift; sourceTree = "<group>"; };
+		9DA956BA101F4B8167DEA5DC /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "zh-Hans.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
+		9DC891718D4FE56BB39CB5EC /* harbor_sky.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = harbor_sky.jpg; sourceTree = "<group>"; };
+		9E114CA5C81C89E71D5CC834 /* RaceStageDesertTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceStageDesertTests.swift; sourceTree = "<group>"; };
+		9E1B4FD859D954265DA91348 /* RaceStageKitStyle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceStageKitStyle.swift; sourceTree = "<group>"; };
+		A0A14055C494377617FD5798 /* RaceTrack.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceTrack.swift; sourceTree = "<group>"; };
+		A0C40029A80DD4482158B6C6 /* paint-change.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = "paint-change.wav"; sourceTree = "<group>"; };
+		A1F37034F29396DDD3C8B951 /* RaceScreenSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceScreenSettings.swift; sourceTree = "<group>"; };
+		A255D8F656892E1BFD35B8EE /* alpine_timber_norm.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = alpine_timber_norm.jpg; sourceTree = "<group>"; };
+		A2B6A4F5A2A7354BCE676CEA /* engine-eight.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = "engine-eight.wav"; sourceTree = "<group>"; };
+		A36E3F46C2CAABB407D82D78 /* alpine_far_1.heic */ = {isa = PBXFileReference; path = alpine_far_1.heic; sourceTree = "<group>"; };
+		A5EB9BBF7A2597FEF969E281 /* RaceScreenEvents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceScreenEvents.swift; sourceTree = "<group>"; };
+		A63769D692C0729D3A755496 /* alpine_land.bin */ = {isa = PBXFileReference; lastKnownFileType = archive.macbinary; path = alpine_land.bin; sourceTree = "<group>"; };
+		A7BABBCB3176F72ADA1BD263 /* alpine_near_1.heic */ = {isa = PBXFileReference; path = alpine_near_1.heic; sourceTree = "<group>"; };
+		A988E52EC0A0881F3B44FCBF /* RaceRenderBudget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceRenderBudget.swift; sourceTree = "<group>"; };
+		AA9269745E68041E3B42B577 /* finish-win.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = "finish-win.wav"; sourceTree = "<group>"; };
+		AC05ABAC3954D042AA8FA0DE /* harbor_surfaces.usda */ = {isa = PBXFileReference; path = harbor_surfaces.usda; sourceTree = "<group>"; };
+		AC71DE02860E55EF118C5B7B /* RaceStageCityBuildings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceStageCityBuildings.swift; sourceTree = "<group>"; };
+		AC783B06FE03E748E9137256 /* RaceStageKitTerrain.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceStageKitTerrain.swift; sourceTree = "<group>"; };
+		AE10574E0B73AF94C778E81C /* SmoothPickup.usdz */ = {isa = PBXFileReference; lastKnownFileType = file.usdz; path = SmoothPickup.usdz; sourceTree = "<group>"; };
+		AE4F28D451F90E65670BBF6F /* harbor_dusk.skybox */ = {isa = PBXFileReference; lastKnownFileType = file.skybox; path = harbor_dusk.skybox; sourceTree = "<group>"; };
+		AE9D057E1AD29DD90265CE51 /* harbor_walls_glow.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = harbor_walls_glow.jpg; sourceTree = "<group>"; };
+		AF2A861CADBABDB291845BC4 /* coast_graphs.usda */ = {isa = PBXFileReference; path = coast_graphs.usda; sourceTree = "<group>"; };
+		AF57CF87AEAE4097B1A14272 /* nitro-loop.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = "nitro-loop.wav"; sourceTree = "<group>"; };
+		AF6F986ED861A50B97E9B834 /* GameInformationViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameInformationViewController.swift; sourceTree = "<group>"; };
+		AFAA130AECF2FCDFF12F9465 /* RaceEffectsBatch.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceEffectsBatch.swift; sourceTree = "<group>"; };
+		AFD472A362FAEF32C8F870F4 /* RaceStageHarborSigns.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceStageHarborSigns.swift; sourceTree = "<group>"; };
+		AFF2A6ED151AD64F4819A989 /* RaceScreenGarage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceScreenGarage.swift; sourceTree = "<group>"; };
+		B078B5299604D245B489748E /* ground_sand_norm.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = ground_sand_norm.jpg; sourceTree = "<group>"; };
+		B0BC12AA1C5F88C054539D97 /* RaceStageKitStart.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceStageKitStart.swift; sourceTree = "<group>"; };
+		B1D407836131A9A78AE5E0BD /* RaceRenderShaders.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceRenderShaders.swift; sourceTree = "<group>"; };
+		B308B055FE024B618A3A94B0 /* alpine_near_3.heic */ = {isa = PBXFileReference; path = alpine_near_3.heic; sourceTree = "<group>"; };
+		B31A63E44BDEC3814E2FC052 /* RaceCareer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceCareer.swift; sourceTree = "<group>"; };
+		B43287F93E0DE5C950B414EE /* RaceFrameMeter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceFrameMeter.swift; sourceTree = "<group>"; };
+		B4E4466C280961DA1853D320 /* coast_flora.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = coast_flora.png; sourceTree = "<group>"; };
+		B4EC6E06D702B96C33856AB8 /* city_dome.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = city_dome.jpg; sourceTree = "<group>"; };
+		B56EA1B32731DFC8332FF3BA /* alpine_snow_norm.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = alpine_snow_norm.jpg; sourceTree = "<group>"; };
+		B604CEE67FE172D6B59E4EB4 /* kit_foliage.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = kit_foliage.png; sourceTree = "<group>"; };
+		B7B00B788CA76D4A2638DD34 /* RaceStageCoastTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceStageCoastTests.swift; sourceTree = "<group>"; };
+		B9404EDF02FAEE4636249144 /* RaceRules.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceRules.swift; sourceTree = "<group>"; };
+		BB3E95C1CCD3D813B6873415 /* RaceStageAlpineWater.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceStageAlpineWater.swift; sourceTree = "<group>"; };
+		BC6C49992244D19B506DD553 /* RaceEffectsSmoke.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceEffectsSmoke.swift; sourceTree = "<group>"; };
+		BD5FB2B6CFD588685B07FAC6 /* harbor_walls_diff.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = harbor_walls_diff.jpg; sourceTree = "<group>"; };
+		BEAEF3564309BDD8A4E2774D /* RacePaint.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RacePaint.swift; sourceTree = "<group>"; };
+		BF0932E3B4AAD65DA360B4E6 /* unlock.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = unlock.wav; sourceTree = "<group>"; };
+		BF90FAB0557CA05E0B8811C3 /* RaceFeedback.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceFeedback.swift; sourceTree = "<group>"; };
+		BFCF7EC52C430317664265EA /* RaceStageKitCity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceStageKitCity.swift; sourceTree = "<group>"; };
+		C08A5D72FF71C27A9828E694 /* RaceStageHarbor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceStageHarbor.swift; sourceTree = "<group>"; };
+		C1816F4261F3AB98E61BD927 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/Localizable.strings; sourceTree = "<group>"; };
+		C1A2DDDEC415DF3095157F62 /* gate-pass.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = "gate-pass.wav"; sourceTree = "<group>"; };
+		C27182B8924AB4BA155DB6E7 /* alpine_timber_diff.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = alpine_timber_diff.jpg; sourceTree = "<group>"; };
+		C3195DD03EAF89A003FF9EE6 /* RaceStageCityGoods.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceStageCityGoods.swift; sourceTree = "<group>"; };
+		C31C53AF4F1367097E847E74 /* YunxinDrift.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = YunxinDrift.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		C48B4C2B792A41CD1736BD02 /* concrete_diff.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = concrete_diff.jpg; sourceTree = "<group>"; };
+		C48EE6AB5FB0EA128EF78872 /* city_cars.usdz */ = {isa = PBXFileReference; lastKnownFileType = file.usdz; path = city_cars.usdz; sourceTree = "<group>"; };
+		C503C7F73FC794BDE3892FEA /* RaceDebugLaunch.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceDebugLaunch.swift; sourceTree = "<group>"; };
+		C59C334115EA74703378D992 /* impact-body.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = "impact-body.wav"; sourceTree = "<group>"; };
+		C701BD970BFA347C418B61A1 /* RaceStageCityMoments.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceStageCityMoments.swift; sourceTree = "<group>"; };
+		C802AB109EB05BEDAEA7441A /* car_alpine_morning.skybox */ = {isa = PBXFileReference; lastKnownFileType = file.skybox; path = car_alpine_morning.skybox; sourceTree = "<group>"; };
+		C8E3D3E1B7FC8AA5BD8957CE /* RaceScreenGoal.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceScreenGoal.swift; sourceTree = "<group>"; };
+		C8FFF07FCAABE98DEAF7346A /* RacePostProcess.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RacePostProcess.swift; sourceTree = "<group>"; };
+		CA5CE0F2FEDF1926A27063CB /* RaceStageDesertPlants.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceStageDesertPlants.swift; sourceTree = "<group>"; };
+		CB385A2DE1EA383C498E8F2A /* RaceStageKitProps.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceStageKitProps.swift; sourceTree = "<group>"; };
+		CB66F2C90A624674A09541E8 /* RaceStageDesertProps.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceStageDesertProps.swift; sourceTree = "<group>"; };
+		CB8D0CB6F748B8A95FA22A09 /* RaceHaptics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceHaptics.swift; sourceTree = "<group>"; };
+		CD45303D2CEFF43AAD6C2EA4 /* countdown-go.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = "countdown-go.wav"; sourceTree = "<group>"; };
+		CDB6F5CB92CF193875F19C19 /* city_street.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = city_street.jpg; sourceTree = "<group>"; };
+		CE8F77602DE30B262539218A /* RaceHUDParts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceHUDParts.swift; sourceTree = "<group>"; };
+		CF8B3C5CE0F52D7FDDA27442 /* RaceRenderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceRenderTests.swift; sourceTree = "<group>"; };
+		CFF5CE6904FB197830B44396 /* RaceStageKitShade.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceStageKitShade.swift; sourceTree = "<group>"; };
+		D21266C0A989ECD07BD10103 /* SmoothMini.usdz */ = {isa = PBXFileReference; lastKnownFileType = file.usdz; path = SmoothMini.usdz; sourceTree = "<group>"; };
+		D2F5CAAB6C2C0BFCA6B21490 /* RaceStageKitCoast.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceStageKitCoast.swift; sourceTree = "<group>"; };
+		D38128AEF3D8B5177D819E85 /* RaceAtmosphere.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceAtmosphere.swift; sourceTree = "<group>"; };
+		D3B50F32403D05CF6676A823 /* SmoothSedan.usdz */ = {isa = PBXFileReference; lastKnownFileType = file.usdz; path = SmoothSedan.usdz; sourceTree = "<group>"; };
+		D3B5E46D1F72455CFBF36D08 /* finish-lose.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = "finish-lose.wav"; sourceTree = "<group>"; };
+		D4AEFE020C1207B6938BA8E7 /* fx_skid.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = fx_skid.png; sourceTree = "<group>"; };
+		D5C2A02619E3994AD1EF54D0 /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "zh-Hans.lproj/Localizable.strings"; sourceTree = "<group>"; };
+		D61581B9524AC2688B32A998 /* RaceStageKitDesert.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceStageKitDesert.swift; sourceTree = "<group>"; };
+		D6229D26CFF7885423244F2D /* desert_dune_diff.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = desert_dune_diff.jpg; sourceTree = "<group>"; };
+		D69892905908C4EA6E632872 /* coast_sky.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = coast_sky.jpg; sourceTree = "<group>"; };
+		D7D1B92201EF1C66EA2AF7B4 /* city_graphs.usda */ = {isa = PBXFileReference; path = city_graphs.usda; sourceTree = "<group>"; };
+		D7E996CCAB2B7C0F6D868C85 /* harbor_freight_diff.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = harbor_freight_diff.jpg; sourceTree = "<group>"; };
+		D8964F419140F481BFE5A0BF /* RaceStageCoast.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceStageCoast.swift; sourceTree = "<group>"; };
+		D8BDCA0767C0F197E70150D8 /* RaceStageHarborShips.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceStageHarborShips.swift; sourceTree = "<group>"; };
+		D9A9F9A3887EA345F4031D9B /* coast_trim_diff.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = coast_trim_diff.jpg; sourceTree = "<group>"; };
+		D9F483078BDA8A27163496E8 /* RacePresentationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RacePresentationTests.swift; sourceTree = "<group>"; };
+		DA124067FD771422A917EEE7 /* tire-screech-loop.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = "tire-screech-loop.wav"; sourceTree = "<group>"; };
+		DC1F6A3485687E89695EB732 /* ground_turf_diff.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = ground_turf_diff.jpg; sourceTree = "<group>"; };
+		DCD3CF653E62A787206609AA /* alpine_masonry_norm.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = alpine_masonry_norm.jpg; sourceTree = "<group>"; };
+		DF33F55B2852C8C775FCFF78 /* SmoothHatch.usdz */ = {isa = PBXFileReference; lastKnownFileType = file.usdz; path = SmoothHatch.usdz; sourceTree = "<group>"; };
+		E050123840E8130DD98DB69F /* L10n.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = L10n.swift; sourceTree = "<group>"; };
+		E1D2532181AFFEAF254FF7F7 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		E2073AFB7BB4DCAEC5C62758 /* nitro-thump.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = "nitro-thump.wav"; sourceTree = "<group>"; };
+		E208D65173CDD3ECF7891835 /* RaceEffectsDirector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceEffectsDirector.swift; sourceTree = "<group>"; };
+		E39B84A15B2D9E151600085F /* RaceCameraRig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceCameraRig.swift; sourceTree = "<group>"; };
+		E3AD6D5768A0DD10730ADF96 /* RaceTrackCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceTrackCatalog.swift; sourceTree = "<group>"; };
+		E3E496FC4EAB3537B611F6C7 /* SmoothCoupe.usdz */ = {isa = PBXFileReference; lastKnownFileType = file.usdz; path = SmoothCoupe.usdz; sourceTree = "<group>"; };
+		E42E918B9F6AF089BC2D9C44 /* exhaust-pop.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = "exhaust-pop.wav"; sourceTree = "<group>"; };
+		E5803B123EE6136B21260AA1 /* city_lights.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = city_lights.png; sourceTree = "<group>"; };
+		E711F88AE4282147B5289801 /* RaceScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceScreen.swift; sourceTree = "<group>"; };
+		E806DA60A7EA106DFC6825DA /* desert_dust.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = desert_dust.jpg; sourceTree = "<group>"; };
+		E8FD10A45E1A465B5E1E2167 /* ground_turf_norm.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = ground_turf_norm.jpg; sourceTree = "<group>"; };
+		EA7C158192B6A35664009153 /* engine-four.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = "engine-four.wav"; sourceTree = "<group>"; };
+		EA8CF5E99135EBD08E4E7FC0 /* alpine_shingle_norm.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = alpine_shingle_norm.jpg; sourceTree = "<group>"; };
+		EAA46161586759F4F1DDF63F /* RaceEffectsGlow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceEffectsGlow.swift; sourceTree = "<group>"; };
+		EAD059ABBBFAEFE2E496A2B5 /* harbor_glimmer.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = harbor_glimmer.jpg; sourceTree = "<group>"; };
+		EBDBB5D4D40AA86C0D99516B /* GamePersistenceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GamePersistenceTests.swift; sourceTree = "<group>"; };
+		EC1E80C7F0CAFC2F382F930A /* AppConfigurationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppConfigurationTests.swift; sourceTree = "<group>"; };
+		EDCDA15F7D58399851AE14EE /* desert_strata.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = desert_strata.jpg; sourceTree = "<group>"; };
+		EDE8AD7D385CB2A52C220EB8 /* RaceEffectsSkids.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceEffectsSkids.swift; sourceTree = "<group>"; };
+		EE1451F08A1513DD4D680486 /* car_coast_sky.skybox */ = {isa = PBXFileReference; lastKnownFileType = file.skybox; path = car_coast_sky.skybox; sourceTree = "<group>"; };
+		EE16F27E66F0D02F73AD453F /* RaceHarborStageTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceHarborStageTests.swift; sourceTree = "<group>"; };
+		EEED22BA93B28FD32CE71431 /* AssetCredits.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = AssetCredits.txt; sourceTree = "<group>"; };
+		EEF5567408B3EB09049F8315 /* RaceStageCityWeather.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceStageCityWeather.swift; sourceTree = "<group>"; };
+		EF21618DC6E4F68DA367F34A /* RaceHandlingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceHandlingTests.swift; sourceTree = "<group>"; };
+		F075931C6847A615B77E6EAA /* RaceRivals.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceRivals.swift; sourceTree = "<group>"; };
+		F1BED6469325D366D29491D5 /* alpine_morning.skybox */ = {isa = PBXFileReference; lastKnownFileType = file.skybox; path = alpine_morning.skybox; sourceTree = "<group>"; };
+		F1D586E648EE537507A4F20A /* RaceStageDesertSurfaces.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceStageDesertSurfaces.swift; sourceTree = "<group>"; };
+		F1EED7F25292E0598C0B694A /* RaceStageKitRoad.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceStageKitRoad.swift; sourceTree = "<group>"; };
+		F33921F64222A96CB3062E7C /* city_halls.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = city_halls.jpg; sourceTree = "<group>"; };
+		F498CC6EAEF8B20A73F1598E /* RaceSoundMixer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceSoundMixer.swift; sourceTree = "<group>"; };
+		F7118BBDB996FF7978D0D737 /* desert_canyon.skybox */ = {isa = PBXFileReference; lastKnownFileType = file.skybox; path = desert_canyon.skybox; sourceTree = "<group>"; };
+		F821B607393E6D0F2D137290 /* rail-scrape-loop.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = "rail-scrape-loop.wav"; sourceTree = "<group>"; };
+		FC753D59451DC0486E09AD39 /* RaceStageHarborVehicles.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceStageHarborVehicles.swift; sourceTree = "<group>"; };
+		FD27FBDBB855D3E34095DAB8 /* alpine_near_0.heic */ = {isa = PBXFileReference; path = alpine_near_0.heic; sourceTree = "<group>"; };
+		FDDB6BE7A57AA182C5AE1B31 /* alpine_plants.heic */ = {isa = PBXFileReference; path = alpine_plants.heic; sourceTree = "<group>"; };
+		FDE8BC7B55BA53FED2ABB202 /* RaceStageCityWorld.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceStageCityWorld.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		09F8850C5960B73AAA8D4FCC = {
+			isa = PBXGroup;
+			children = (
+				762DEFB878AB6408BB69FAFF /* Resources */,
+				BB7E504E038E6B2AA252B18B /* Sources */,
+				771C5E0F568F3260A0D49916 /* Tests */,
+				3C9EAAFCDC52016AC21888CE /* UITests */,
+				BD5D131E49F411FA7FFE2AC2 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		3C9EAAFCDC52016AC21888CE /* UITests */ = {
+			isa = PBXGroup;
+			children = (
+				8E7C80CD33E7013F17D982FF /* RacerAcceptanceTests.swift */,
+			);
+			name = UITests;
+			path = iOS/UITests;
+			sourceTree = "<group>";
+		};
+		762DEFB878AB6408BB69FAFF /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				EEED22BA93B28FD32CE71431 /* AssetCredits.txt */,
+				09330FFEF1DE9E4A188F0DE5 /* Assets.xcassets */,
+				E1D2532181AFFEAF254FF7F7 /* PrivacyInfo.xcprivacy */,
+				38688F6F00111609351A7416 /* InfoPlist.strings */,
+				A666E31F224AAF62DC0057A2 /* Localizable.strings */,
+				BC7F6D43D49832FBCC549D27 /* Racing */,
+			);
+			name = Resources;
+			path = iOS/Resources;
+			sourceTree = "<group>";
+		};
+		771C5E0F568F3260A0D49916 /* Tests */ = {
+			isa = PBXGroup;
+			children = (
+				EC1E80C7F0CAFC2F382F930A /* AppConfigurationTests.swift */,
+				EBDBB5D4D40AA86C0D99516B /* GamePersistenceTests.swift */,
+				4285235100F37A3E4C7D440A /* RaceAutopilot.swift */,
+				945B47850D171AA8E3E7E177 /* RaceCameraTests.swift */,
+				9726D806F553FE6B9C3CE6B5 /* RaceCareerTests.swift */,
+				99915C63C54FE51F10BA1DE2 /* RaceEffectsTests.swift */,
+				EF21618DC6E4F68DA367F34A /* RaceHandlingTests.swift */,
+				EE16F27E66F0D02F73AD453F /* RaceHarborStageTests.swift */,
+				D9F483078BDA8A27163496E8 /* RacePresentationTests.swift */,
+				CF8B3C5CE0F52D7FDDA27442 /* RaceRenderTests.swift */,
+				932A05BE1CC7C5DDB15E6758 /* RaceSimulationTests.swift */,
+				94954C1B4F6570C065451375 /* RaceSoundTests.swift */,
+				97C473B0C5C7E6CCB8BD7A5A /* RaceStageAlpineTests.swift */,
+				42F26DAF11D4AA82A1B681D8 /* RaceStageCityTests.swift */,
+				B7B00B788CA76D4A2638DD34 /* RaceStageCoastTests.swift */,
+				9E114CA5C81C89E71D5CC834 /* RaceStageDesertTests.swift */,
+				77068CEBE3DA29C182F22A47 /* RaceWorldQualityTests.swift */,
+				0B90A2BB3B5A2ACA4DE3EA2B /* RacingFlowTests.swift */,
+				583FDDB60D99617436FFD714 /* RacingInterfaceTests.swift */,
+			);
+			name = Tests;
+			path = iOS/Tests;
+			sourceTree = "<group>";
+		};
+		BB7E504E038E6B2AA252B18B /* Sources */ = {
+			isa = PBXGroup;
+			children = (
+				210E4442B7E562CABD2A4554 /* AppDelegate.swift */,
+				AF6F986ED861A50B97E9B834 /* GameInformationViewController.swift */,
+				76E346AAEE55B8C7CF5D256C /* GamePersistence.swift */,
+				E050123840E8130DD98DB69F /* L10n.swift */,
+				D38128AEF3D8B5177D819E85 /* RaceAtmosphere.swift */,
+				E39B84A15B2D9E151600085F /* RaceCameraRig.swift */,
+				B31A63E44BDEC3814E2FC052 /* RaceCareer.swift */,
+				0D97917404F789749E7CD274 /* RaceCareerGoals.swift */,
+				40AB11EADCA4F29F934F6EDA /* RaceChaseCamera.swift */,
+				C503C7F73FC794BDE3892FEA /* RaceDebugLaunch.swift */,
+				AFAA130AECF2FCDFF12F9465 /* RaceEffectsBatch.swift */,
+				E208D65173CDD3ECF7891835 /* RaceEffectsDirector.swift */,
+				EAA46161586759F4F1DDF63F /* RaceEffectsGlow.swift */,
+				EDE8AD7D385CB2A52C220EB8 /* RaceEffectsSkids.swift */,
+				BC6C49992244D19B506DD553 /* RaceEffectsSmoke.swift */,
+				BF90FAB0557CA05E0B8811C3 /* RaceFeedback.swift */,
+				B43287F93E0DE5C950B414EE /* RaceFrameMeter.swift */,
+				833A2C884E2D67AB3F9673E6 /* RaceHandling.swift */,
+				CB8D0CB6F748B8A95FA22A09 /* RaceHaptics.swift */,
+				7ADD1D07A2C2B598A311A7F7 /* RaceHUD.swift */,
+				74931F2C409EF757D0826778 /* RaceHUDControls.swift */,
+				1B99D122340E5AA3774261B1 /* RaceHUDMap.swift */,
+				CE8F77602DE30B262539218A /* RaceHUDParts.swift */,
+				024AFB3E84AE6365DFDE0A14 /* RaceLine.swift */,
+				BEAEF3564309BDD8A4E2774D /* RacePaint.swift */,
+				C8FFF07FCAABE98DEAF7346A /* RacePostProcess.swift */,
+				A988E52EC0A0881F3B44FCBF /* RaceRenderBudget.swift */,
+				107B5B488A4D55C02DC63FAC /* RaceRenderLights.swift */,
+				B1D407836131A9A78AE5E0BD /* RaceRenderShaders.swift */,
+				7211CC160B6E14E39A71A2A9 /* RaceRenderSimulator.swift */,
+				F075931C6847A615B77E6EAA /* RaceRivals.swift */,
+				B9404EDF02FAEE4636249144 /* RaceRules.swift */,
+				E711F88AE4282147B5289801 /* RaceScreen.swift */,
+				3DF10AD6EF0B76D0501DAF76 /* RaceScreenController.swift */,
+				A5EB9BBF7A2597FEF969E281 /* RaceScreenEvents.swift */,
+				AFF2A6ED151AD64F4819A989 /* RaceScreenGarage.swift */,
+				C8E3D3E1B7FC8AA5BD8957CE /* RaceScreenGoal.swift */,
+				34B40F157A310F6360E3CBA7 /* RaceScreenHome.swift */,
+				7B674283AD6AC7F94914989B /* RaceScreenLaunch.swift */,
+				119ACE51C3048F9B30CB6F6D /* RaceScreenRace.swift */,
+				A1F37034F29396DDD3C8B951 /* RaceScreenSettings.swift */,
+				770E0A17E272C18A6DE12368 /* RaceSession.swift */,
+				53B7A7E2E3F2AC85E161B62C /* RaceShowroom.swift */,
+				70692281FF6E98ECCC851DFF /* RaceSkillTracker.swift */,
+				F498CC6EAEF8B20A73F1598E /* RaceSoundMixer.swift */,
+				0B99E8161A9F1B004B6B35E8 /* RaceSoundModel.swift */,
+				9630331CC43D9D2A92F9751A /* RaceSoundOutput.swift */,
+				7B923345CD4FC36336E1BC25 /* RaceStageAlpineGallery.swift */,
+				9D99837B254F26CFF6F69BD7 /* RaceStageAlpineLand.swift */,
+				6586A3CEF3A6A1145E2D8C89 /* RaceStageAlpineProps.swift */,
+				92AF0E6567A5D6104EE7F853 /* RaceStageAlpineRock.swift */,
+				19FF8EAA689FC383E99D2361 /* RaceStageAlpineScene.swift */,
+				3ED7F780564DE488A5B458C5 /* RaceStageAlpineTrees.swift */,
+				13DB0FFEFBD98A0D1879924D /* RaceStageAlpineVillage.swift */,
+				BB3E95C1CCD3D813B6873415 /* RaceStageAlpineWater.swift */,
+				2C78BBE550784751676D4DA0 /* RaceStageCityBends.swift */,
+				AC71DE02860E55EF118C5B7B /* RaceStageCityBuildings.swift */,
+				2FD81F3BA610A47A5A3D37A0 /* RaceStageCityFinishes.swift */,
+				C3195DD03EAF89A003FF9EE6 /* RaceStageCityGoods.swift */,
+				C701BD970BFA347C418B61A1 /* RaceStageCityMoments.swift */,
+				1ECDBCF9C979A7B16825BDDF /* RaceStageCityRiver.swift */,
+				50E4D13F00658663258EE2C8 /* RaceStageCityStreet.swift */,
+				EEF5567408B3EB09049F8315 /* RaceStageCityWeather.swift */,
+				FDE8BC7B55BA53FED2ABB202 /* RaceStageCityWorld.swift */,
+				D8964F419140F481BFE5A0BF /* RaceStageCoast.swift */,
+				469EF44464DF3F44B0ECD240 /* RaceStageCoastCliff.swift */,
+				8E053FA77315E16973C46908 /* RaceStageCoastFlora.swift */,
+				3C863F9E233E10204E72D508 /* RaceStageCoastLand.swift */,
+				37F50783D81D3F0F08C16FBD /* RaceStageCoastPits.swift */,
+				572C68810F00825AE0E25D9C /* RaceStageCoastRock.swift */,
+				09869690346BD704E4BEA809 /* RaceStageCoastSea.swift */,
+				903BDECD822ABA2BA295E669 /* RaceStageCoastShore.swift */,
+				0633E98EFEB0B752CCC57DCD /* RaceStageCoastStreet.swift */,
+				523B92DC796DCD9C4E637F69 /* RaceStageCoastSurfaces.swift */,
+				4189560C2ED08CC7BB796250 /* RaceStageCoastTown.swift */,
+				8DF3CDACA0E4B0B99208D244 /* RaceStageDesert.swift */,
+				1344B7DADC658E987662814A /* RaceStageDesertAir.swift */,
+				13547ABF5FAE58576B35582E /* RaceStageDesertCanyon.swift */,
+				3E9EDEF25B3498F8AD006AB0 /* RaceStageDesertPaddock.swift */,
+				CA5CE0F2FEDF1926A27063CB /* RaceStageDesertPlants.swift */,
+				CB66F2C90A624674A09541E8 /* RaceStageDesertProps.swift */,
+				F1D586E648EE537507A4F20A /* RaceStageDesertSurfaces.swift */,
+				C08A5D72FF71C27A9828E694 /* RaceStageHarbor.swift */,
+				227B2537AB1C828BDF2C25EF /* RaceStageHarborBuildings.swift */,
+				372C56BB511DCB67B83D9463 /* RaceStageHarborCranes.swift */,
+				D8BDCA0767C0F197E70150D8 /* RaceStageHarborShips.swift */,
+				AFD472A362FAEF32C8F870F4 /* RaceStageHarborSigns.swift */,
+				FC753D59451DC0486E09AD39 /* RaceStageHarborVehicles.swift */,
+				1774FF446C178BBBED5592CA /* RaceStageHarborYard.swift */,
+				6B2C7960DFA2C1C0952075C5 /* RaceStageKit.swift */,
+				58369E993F0CD117365B946E /* RaceStageKitAlpine.swift */,
+				BFCF7EC52C430317664265EA /* RaceStageKitCity.swift */,
+				D2F5CAAB6C2C0BFCA6B21490 /* RaceStageKitCoast.swift */,
+				D61581B9524AC2688B32A998 /* RaceStageKitDesert.swift */,
+				17801500C8AAAFE7FD070659 /* RaceStageKitHarbor.swift */,
+				53EB3FCB85107869CB052ED8 /* RaceStageKitLane.swift */,
+				1F6154D88B9A436B13878183 /* RaceStageKitMesh.swift */,
+				61F42DE6019A285504C12B70 /* RaceStageKitPad.swift */,
+				4064D2963D42C0DCF9A31FF3 /* RaceStageKitPickups.swift */,
+				CB385A2DE1EA383C498E8F2A /* RaceStageKitProps.swift */,
+				F1EED7F25292E0598C0B694A /* RaceStageKitRoad.swift */,
+				CFF5CE6904FB197830B44396 /* RaceStageKitShade.swift */,
+				B0BC12AA1C5F88C054539D97 /* RaceStageKitStart.swift */,
+				9E1B4FD859D954265DA91348 /* RaceStageKitStyle.swift */,
+				7E619181B480ECCC59D7B991 /* RaceStageKitSurface.swift */,
+				AC783B06FE03E748E9137256 /* RaceStageKitTerrain.swift */,
+				A0A14055C494377617FD5798 /* RaceTrack.swift */,
+				E3AD6D5768A0DD10730ADF96 /* RaceTrackCatalog.swift */,
+				284143D3BC21CCC08BB74FF9 /* RaceUI.swift */,
+				7E35CEAC664C390DC557481D /* RaceVehicleModel.swift */,
+				37667ACEF26C05B6E6989F81 /* RaceWorld.swift */,
+				2F0D79064DE718D426C9B024 /* SceneDelegate.swift */,
+			);
+			name = Sources;
+			path = iOS/Sources;
+			sourceTree = "<group>";
+		};
+		BC7F6D43D49832FBCC549D27 /* Racing */ = {
+			isa = PBXGroup;
+			children = (
+				01616E0B5DF32CD416E3B0E7 /* alpine_far_0.heic */,
+				A36E3F46C2CAABB407D82D78 /* alpine_far_1.heic */,
+				1B43A143A9744CB6FE0AE0E5 /* alpine_far_2.heic */,
+				42FF5295D5C8C4BD4E1F0894 /* alpine_far_3.heic */,
+				A63769D692C0729D3A755496 /* alpine_land.bin */,
+				1586F82717A177080538D3EC /* alpine_masonry_diff.jpg */,
+				DCD3CF653E62A787206609AA /* alpine_masonry_norm.jpg */,
+				495A5F2BFAED68DD7670B250 /* alpine_mirror.jpg */,
+				F1BED6469325D366D29491D5 /* alpine_morning.skybox */,
+				FD27FBDBB855D3E34095DAB8 /* alpine_near_0.heic */,
+				A7BABBCB3176F72ADA1BD263 /* alpine_near_1.heic */,
+				44386BDAD22D44769609E445 /* alpine_near_2.heic */,
+				B308B055FE024B618A3A94B0 /* alpine_near_3.heic */,
+				3C074FD71C57BE5EC85CCC60 /* alpine_plants_shape.jpg */,
+				FDDB6BE7A57AA182C5AE1B31 /* alpine_plants.heic */,
+				4C452A4125738EC7F072504E /* alpine_rock_diff.jpg */,
+				6D61C24E5653C5BC4EF32174 /* alpine_rock_norm.jpg */,
+				733A32569AB3DB29D405AA5D /* alpine_shingle_diff.jpg */,
+				EA8CF5E99135EBD08E4E7FC0 /* alpine_shingle_norm.jpg */,
+				15FB75883583F71B2A3633DC /* alpine_sky_0.heic */,
+				9A401D3C17A664C00391118B /* alpine_sky_1.heic */,
+				50F7877822D26A8379AA192F /* alpine_snow_diff.jpg */,
+				B56EA1B32731DFC8332FF3BA /* alpine_snow_norm.jpg */,
+				C27182B8924AB4BA155DB6E7 /* alpine_timber_diff.jpg */,
+				A255D8F656892E1BFD35B8EE /* alpine_timber_norm.jpg */,
+				0853D1A865C27185410EC2EB /* alpine_turf_diff.jpg */,
+				5F6A1338D86CCDBE153C0CDB /* alpine_turf_norm.jpg */,
+				5AE9538CD848AECF87709E0E /* AlpineGraphs.usda */,
+				C802AB109EB05BEDAEA7441A /* car_alpine_morning.skybox */,
+				EE1451F08A1513DD4D680486 /* car_coast_sky.skybox */,
+				39A97D38DEFAA7B0D771CCDF /* car_desert_canyon.skybox */,
+				7F5D451FD6C58DF1E45AB54E /* car_harbor_dusk.skybox */,
+				01AF66F6F24218D2BF67CCE1 /* chime.wav */,
+				5F3EB9348074C66E2C46E217 /* city_cars_far.usdz */,
+				C48EE6AB5FB0EA128EF78872 /* city_cars.usdz */,
+				B4EC6E06D702B96C33856AB8 /* city_dome.jpg */,
+				D7D1B92201EF1C66EA2AF7B4 /* city_graphs.usda */,
+				F33921F64222A96CB3062E7C /* city_halls.jpg */,
+				E5803B123EE6136B21260AA1 /* city_lights.png */,
+				10A5498627769BB66E8AF59E /* city_mirror.jpg */,
+				0FFE9817ACA22BC377048B33 /* city_night.skybox */,
+				97CF2F224DFB83E0288DC255 /* city_palette.png */,
+				8D196AA135DE86093230B66C /* city_people.png */,
+				3D27BB905AA7D72A239F13FC /* city_rooms.jpg */,
+				200E7EFD05EA61A4695EFC7A /* city_screens.jpg */,
+				11653168D815053660265FF5 /* city_shops_mask.jpg */,
+				1B12D16FD5063090CDFF6D3E /* city_shops.jpg */,
+				04466983E5A0D3233277F52B /* city_signs.jpg */,
+				0D8F614E125EC52AAAFCB225 /* city_signs2.jpg */,
+				CDB6F5CB92CF193875F19C19 /* city_street.jpg */,
+				01CE52E9A4800DC5627E1A64 /* city_walls_mask.jpg */,
+				86F2D674DF9BAE409B0E40FD /* city_walls.jpg */,
+				B4E4466C280961DA1853D320 /* coast_flora.png */,
+				AF2A861CADBABDB291845BC4 /* coast_graphs.usda */,
+				6AC2ED1451DA038EF130EDB7 /* coast_parked.usdz */,
+				676148F1247E24E561807819 /* coast_people.png */,
+				87E84F29198A3F5264B2F79A /* coast_rock_norm.jpg */,
+				7E1C5E3D1B8B9B329670FBC3 /* coast_rock.jpg */,
+				31B78C2508EEDB54F0550150 /* coast_sky_near.jpg */,
+				D69892905908C4EA6E632872 /* coast_sky.jpg */,
+				14E999D0CC8511B542EB44A0 /* coast_sky.skybox */,
+				D9A9F9A3887EA345F4031D9B /* coast_trim_diff.jpg */,
+				2FBC08A9270F0E9467FAC4A8 /* coast_trim_mask.jpg */,
+				9D94F6D2C9D03DC6B4A04141 /* coast_waves.jpg */,
+				5E41578FB25A760431315BEC /* coin.wav */,
+				C48B4C2B792A41CD1736BD02 /* concrete_diff.jpg */,
+				73B0DD90057DC218B514FB3B /* countdown-beep.wav */,
+				CD45303D2CEFF43AAD6C2EA4 /* countdown-go.wav */,
+				5D37F1CE380DA3D4D2D31984 /* desert_canyon.bin */,
+				F7118BBDB996FF7978D0D737 /* desert_canyon.skybox */,
+				D6229D26CFF7885423244F2D /* desert_dune_diff.jpg */,
+				E806DA60A7EA106DFC6825DA /* desert_dust.jpg */,
+				150741BC451AF00361579721 /* desert_foliage.bin */,
+				600D9AA711C9FB1F6217F8D7 /* desert_ground.bin */,
+				2D4E56A68DBBDAD9CBB2F475 /* desert_sky.jpg */,
+				0C9A22217E85D6A84FCD4244 /* desert_soil_diff.jpg */,
+				9C8CE0EB412772F082F00113 /* desert_soil_norm.jpg */,
+				EDCDA15F7D58399851AE14EE /* desert_strata.jpg */,
+				23BC2CC35652912312CD71D1 /* desert_surfaces.usda */,
+				A2B6A4F5A2A7354BCE676CEA /* engine-eight.wav */,
+				EA7C158192B6A35664009153 /* engine-four.wav */,
+				63113038ACEA26080F356914 /* engine-six.wav */,
+				69C2A1F691505AF560F7459A /* engine-ten.wav */,
+				E42E918B9F6AF089BC2D9C44 /* exhaust-pop.wav */,
+				9A67A45E47107FCF3E59E757 /* final-lap.wav */,
+				D3B5E46D1F72455CFBF36D08 /* finish-lose.wav */,
+				AA9269745E68041E3B42B577 /* finish-win.wav */,
+				4CDD6E826EDEAB2AAE41C608 /* fx_detail.png */,
+				56152155D87984DD7759B366 /* fx_glow.png */,
+				D4AEFE020C1207B6938BA8E7 /* fx_skid.png */,
+				70FEAB15A202AF671F988885 /* fx_smoke.png */,
+				C1A2DDDEC415DF3095157F62 /* gate-pass.wav */,
+				60F7044FEF0541D602C08C5E /* gear-shift.wav */,
+				8F2A93340477FAE4AF04F4A5 /* ground_concrete_diff.jpg */,
+				2F38182644C74CFAB59CFB63 /* ground_concrete_norm.jpg */,
+				1972F096DFF34B8C2056E04F /* ground_gravel_diff.jpg */,
+				06B933EE04A8C44CA3D4BAEA /* ground_gravel_norm.jpg */,
+				867012A1D2B4C9AEAF7AA8F9 /* ground_rock_norm.jpg */,
+				48BD63270E376DD6A79D0CF8 /* ground_sand_diff.jpg */,
+				B078B5299604D245B489748E /* ground_sand_norm.jpg */,
+				DC1F6A3485687E89695EB732 /* ground_turf_diff.jpg */,
+				E8FD10A45E1A465B5E1E2167 /* ground_turf_norm.jpg */,
+				7BD314DF38EB3EC1D8B18BE8 /* harbor_boxes_diff.jpg */,
+				9167C7A1CD3A007B395EEC17 /* harbor_boxes_norm.jpg */,
+				AE4F28D451F90E65670BBF6F /* harbor_dusk.skybox */,
+				D7E996CCAB2B7C0F6D868C85 /* harbor_freight_diff.jpg */,
+				EAD059ABBBFAEFE2E496A2B5 /* harbor_glimmer.jpg */,
+				6E342C1BCB1E725200D05E6C /* harbor_grime.jpg */,
+				9DC891718D4FE56BB39CB5EC /* harbor_sky.jpg */,
+				7AAF21A90CAE429C803B1065 /* harbor_skyline.png */,
+				AC05ABAC3954D042AA8FA0DE /* harbor_surfaces.usda */,
+				BD5FB2B6CFD588685B07FAC6 /* harbor_walls_diff.jpg */,
+				AE9D057E1AD29DD90265CE51 /* harbor_walls_glow.jpg */,
+				50B0E0643F9533D76ECB0FCF /* harbor_walls_norm.jpg */,
+				33C4CD2310BEE29C9AD04C42 /* harbor_waves_norm.jpg */,
+				C59C334115EA74703378D992 /* impact-body.wav */,
+				4122857E050B1F97803E16D9 /* impact-heavy.wav */,
+				8FAEF1D3A87F82508D2DE2BA /* kerb-loop.wav */,
+				4007B0C388B5175E8B8DDF39 /* kit_container_diff.jpg */,
+				14ADCEC90BD63F3F50F0B623 /* kit_container_norm.jpg */,
+				1B7D357A65AAEF8C31995691 /* kit_crowd.png */,
+				B604CEE67FE172D6B59E4EB4 /* kit_foliage.png */,
+				6095E46F91AC2639415664F5 /* kit_steel_diff.jpg */,
+				AF57CF87AEAE4097B1A14272 /* nitro-loop.wav */,
+				2C329114A8D3959C23C5CE32 /* nitro-release.wav */,
+				E2073AFB7BB4DCAEC5C62758 /* nitro-thump.wav */,
+				0658E96F236657C69B501449 /* nitro.wav */,
+				A0C40029A80DD4482158B6C6 /* paint-change.wav */,
+				1385A0003C97814E279C1A73 /* pass-by.wav */,
+				592820EE9C382E78A64AB920 /* race_studio.skybox */,
+				F821B607393E6D0F2D137290 /* rail-scrape-loop.wav */,
+				544B0BFBFE8A27B0FA7A5204 /* road_asphalt_diff.jpg */,
+				5303F23D54C36D06A54FA01C /* road_asphalt_norm.jpg */,
+				46030D576C929AFE2897CB5D /* road_kerb_norm.jpg */,
+				6041A0BC4A39DA5C80501832 /* road_macro.jpg */,
+				76371A06A639DA5C133658A3 /* road-loop.wav */,
+				7DEB5CE5ADE11BF504D1E419 /* rock_diff.jpg */,
+				07C35B9AF2BC4B553CABEB48 /* SmoothConcept.usdz */,
+				E3E496FC4EAB3537B611F6C7 /* SmoothCoupe.usdz */,
+				6C44E8F63FEE2D773607E85A /* SmoothFastback.usdz */,
+				612E5B9B95FD1C751D51CC56 /* SmoothGT.usdz */,
+				DF33F55B2852C8C775FCFF78 /* SmoothHatch.usdz */,
+				80B4871AC3B63C319387E325 /* SmoothHyper.usdz */,
+				D21266C0A989ECD07BD10103 /* SmoothMini.usdz */,
+				57C674BF00F10E525C0D48D3 /* SmoothOffroad.usdz */,
+				AE10574E0B73AF94C778E81C /* SmoothPickup.usdz */,
+				D3B50F32403D05CF6676A823 /* SmoothSedan.usdz */,
+				3E4A9DA0992A863C5E5AD7CE /* SmoothSport.usdz */,
+				06805FD110C81A1DF5A80A87 /* SmoothSUV.usdz */,
+				953F1BFB5F6D2D89CD379CA2 /* SmoothTrack.usdz */,
+				18CFF189C3424F5A04EC9CE9 /* SmoothWagon.usdz */,
+				95EBC46778F78759498075C1 /* SmoothWedge.usdz */,
+				5D0FE6941B31E820F20B3B46 /* SurfaceGraphs.usda */,
+				DA124067FD771422A917EEE7 /* tire-screech-loop.wav */,
+				016C437AA48A512D1C6EEC9E /* tire-scrub-loop.wav */,
+				1980BC64559A66E5898CA8D2 /* ui-click.wav */,
+				7F66BA2C9C31A1171CCAB318 /* ui-confirm.wav */,
+				91C1FB6B38AC01854F126466 /* ui-purchase.wav */,
+				BF0932E3B4AAD65DA360B4E6 /* unlock.wav */,
+				3EB26AB9F470DC4C3141A9DC /* wind-loop.wav */,
+			);
+			path = Racing;
+			sourceTree = "<group>";
+		};
+		BD5D131E49F411FA7FFE2AC2 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				C31C53AF4F1367097E847E74 /* YunxinDrift.app */,
+				0D074FE486941A620B2B11B5 /* YunxinDriftTests.xctest */,
+				313E831B3BC5F2CA1917BD80 /* YunxinDriftUITests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		861C6C825FDAF56987E4FA88 /* YunxinDriftTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 58FD51EF9BB5A231D79EDF3D /* Build configuration list for PBXNativeTarget "YunxinDriftTests" */;
+			buildPhases = (
+				10A395F82295ACB7C007CEF3 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				2E9A9939974FA2C34DF27A4F /* PBXTargetDependency */,
+			);
+			name = YunxinDriftTests;
+			packageProductDependencies = (
+			);
+			productName = YunxinDriftTests;
+			productReference = 0D074FE486941A620B2B11B5 /* YunxinDriftTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		A431F0EA6C00C9E181111BC6 /* YunxinDriftUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 09E12C2884AC32F8A4978215 /* Build configuration list for PBXNativeTarget "YunxinDriftUITests" */;
+			buildPhases = (
+				30B651E18B9ED62F6486F26E /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				B2473119175E10323C3EE4FE /* PBXTargetDependency */,
+			);
+			name = YunxinDriftUITests;
+			packageProductDependencies = (
+			);
+			productName = YunxinDriftUITests;
+			productReference = 313E831B3BC5F2CA1917BD80 /* YunxinDriftUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+		E59D50324BB0287257EF0DC0 /* YunxinDrift */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = EF735D9993A473410B1FBA99 /* Build configuration list for PBXNativeTarget "YunxinDrift" */;
+			buildPhases = (
+				DD5308CD9891765C8DC01431 /* Sources */,
+				303FE290431BA9FC6320B68F /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = YunxinDrift;
+			packageProductDependencies = (
+			);
+			productName = YunxinDrift;
+			productReference = C31C53AF4F1367097E847E74 /* YunxinDrift.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		1DD6A906A5761B4F3523F0D0 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+					A431F0EA6C00C9E181111BC6 = {
+						TestTargetID = E59D50324BB0287257EF0DC0;
+					};
+				};
+			};
+			buildConfigurationList = D8DDFAD23D1D8371605F370E /* Build configuration list for PBXProject "YunxinDrift" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+				"zh-Hans",
+			);
+			mainGroup = 09F8850C5960B73AAA8D4FCC;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = BD5D131E49F411FA7FFE2AC2 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				E59D50324BB0287257EF0DC0 /* YunxinDrift */,
+				861C6C825FDAF56987E4FA88 /* YunxinDriftTests */,
+				A431F0EA6C00C9E181111BC6 /* YunxinDriftUITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		303FE290431BA9FC6320B68F /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				8F2392020FE7890283C82D46 /* AlpineGraphs.usda in Resources */,
+				D20BB3D078783C21E155B08A /* AssetCredits.txt in Resources */,
+				4A5C0C74DEB86AEB68ACCDCE /* Assets.xcassets in Resources */,
+				D520B7C8791428619CEDF492 /* InfoPlist.strings in Resources */,
+				5935684D931A0D7DC94C982E /* Localizable.strings in Resources */,
+				513E9B7E27B6B3F2B3AE9D0F /* PrivacyInfo.xcprivacy in Resources */,
+				4257F8E9DAF4D6A4F0EE7EDE /* SmoothConcept.usdz in Resources */,
+				7665DAB6698529A4B05621FB /* SmoothCoupe.usdz in Resources */,
+				17F1432DCD4F1C123E97667B /* SmoothFastback.usdz in Resources */,
+				99EBA5E5F51D4B2D106C66FD /* SmoothGT.usdz in Resources */,
+				7D5FB0617A2EE5F2DDCE8FE3 /* SmoothHatch.usdz in Resources */,
+				1814906A6839CD07A645558E /* SmoothHyper.usdz in Resources */,
+				E16D90FE9A89071A5C7131B3 /* SmoothMini.usdz in Resources */,
+				21C866E4A7B9D525A3D71606 /* SmoothOffroad.usdz in Resources */,
+				4DAA2BBBA65EFCB6583E55E3 /* SmoothPickup.usdz in Resources */,
+				168082654356EF1A2387578C /* SmoothSUV.usdz in Resources */,
+				183CD1A306265E6C1332A667 /* SmoothSedan.usdz in Resources */,
+				51FD1103E5665D9FD30C12F2 /* SmoothSport.usdz in Resources */,
+				B90B3A55AE1B4A93BA966D33 /* SmoothTrack.usdz in Resources */,
+				EA381B6EE3D5C052280A5F8E /* SmoothWagon.usdz in Resources */,
+				7E6A8909DD7E7B6695B1B56A /* SmoothWedge.usdz in Resources */,
+				D5308AC8BE03F33DAC6952BF /* SurfaceGraphs.usda in Resources */,
+				B44F806E7D10B11A0C63340F /* alpine_far_0.heic in Resources */,
+				F281D112FA769481C9DCC687 /* alpine_far_1.heic in Resources */,
+				B91C7CC7B9A6F88162F1E842 /* alpine_far_2.heic in Resources */,
+				40BB2F25083C4424DA373CF3 /* alpine_far_3.heic in Resources */,
+				E881C9A8F24133BB0582A97D /* alpine_land.bin in Resources */,
+				6A82FFF7D405FC1E4D1FFBD5 /* alpine_masonry_diff.jpg in Resources */,
+				9EB1A7CCE2702F2CC31A3169 /* alpine_masonry_norm.jpg in Resources */,
+				048C326D30A41C67A37A8016 /* alpine_mirror.jpg in Resources */,
+				88969A28857446BE3EA918D9 /* alpine_morning.skybox in Resources */,
+				AF2CBCF6C1C31D6464990C1C /* alpine_near_0.heic in Resources */,
+				99E274495F90DE339446105F /* alpine_near_1.heic in Resources */,
+				29DB7D5304E9385F3AC6C2EB /* alpine_near_2.heic in Resources */,
+				4967EFF492B344BB9EF2B25C /* alpine_near_3.heic in Resources */,
+				8177DA362D6F38F20C5F34A1 /* alpine_plants.heic in Resources */,
+				161FB6A8A154EA3B63844C9D /* alpine_plants_shape.jpg in Resources */,
+				3B0913E11195D59923CFC853 /* alpine_rock_diff.jpg in Resources */,
+				0D939EC70E0B20E82715B632 /* alpine_rock_norm.jpg in Resources */,
+				8B79ECFF1A9080D94981EFAA /* alpine_shingle_diff.jpg in Resources */,
+				A052E30EDA282F51F733B902 /* alpine_shingle_norm.jpg in Resources */,
+				D6C4776E55123698AE96388F /* alpine_sky_0.heic in Resources */,
+				59A2A95525063F796CCE20DF /* alpine_sky_1.heic in Resources */,
+				36C1B6C0B4FB760F2D96267C /* alpine_snow_diff.jpg in Resources */,
+				0F184F9090D6A0254880CE85 /* alpine_snow_norm.jpg in Resources */,
+				3D0C741F1DEE2A3D4DF5CEDC /* alpine_timber_diff.jpg in Resources */,
+				233BBEB09A477F2506F6E4EB /* alpine_timber_norm.jpg in Resources */,
+				B8484E324759ED396D035CA3 /* alpine_turf_diff.jpg in Resources */,
+				1A48412B6AFB0269DA73332C /* alpine_turf_norm.jpg in Resources */,
+				7D569B607152F247DE85C27F /* car_alpine_morning.skybox in Resources */,
+				F6E67FE1014680434BF3AE6C /* car_coast_sky.skybox in Resources */,
+				45084FF77D4E486D22DF4365 /* car_desert_canyon.skybox in Resources */,
+				62E0F78F2E000DA8E203640F /* car_harbor_dusk.skybox in Resources */,
+				7FC9EB9B9CADC1514BF72D02 /* chime.wav in Resources */,
+				3198C7D9C72D07DA38DCD553 /* city_cars.usdz in Resources */,
+				5543D9AD25A7C7688D9BC03A /* city_cars_far.usdz in Resources */,
+				774878EF4191056713744A1F /* city_dome.jpg in Resources */,
+				8D9380E237CA29F428E8DCAF /* city_graphs.usda in Resources */,
+				6A4508B9DB311264C30371B0 /* city_halls.jpg in Resources */,
+				C3964BCA96CF7E0021DB6894 /* city_lights.png in Resources */,
+				A75153ACE466B303D16A7853 /* city_mirror.jpg in Resources */,
+				935B8A43B4E09B3127FE2964 /* city_night.skybox in Resources */,
+				CC33DB5A35249477FFE8A596 /* city_palette.png in Resources */,
+				33E682CB823881D17779F12A /* city_people.png in Resources */,
+				B8D66A7CD0BE95A9347DD96E /* city_rooms.jpg in Resources */,
+				1982E85E064CECB3FCE44625 /* city_screens.jpg in Resources */,
+				B2DE839123EA05D4D3F9D4C1 /* city_shops.jpg in Resources */,
+				BAB7709B011299E2DF38308D /* city_shops_mask.jpg in Resources */,
+				21CE138E5F55D7053F8C9560 /* city_signs.jpg in Resources */,
+				58105295A71DFBF8EE8418F0 /* city_signs2.jpg in Resources */,
+				9C678AC8AFCC0197CDCDBAB0 /* city_street.jpg in Resources */,
+				F66A1EE9C10461E659E793A5 /* city_walls.jpg in Resources */,
+				8332F4D2C92E1437622492E1 /* city_walls_mask.jpg in Resources */,
+				36AE1532FE6401C6FDCA7783 /* coast_flora.png in Resources */,
+				60028461BCD6AE0063DC6881 /* coast_graphs.usda in Resources */,
+				87025E31FDE306A82C0EE31F /* coast_parked.usdz in Resources */,
+				69F9EF05FED0C6B22E41AEB5 /* coast_people.png in Resources */,
+				0A5A2F07BC58887A72CED67E /* coast_rock.jpg in Resources */,
+				2A9477187E3A3D1D6A3E43AC /* coast_rock_norm.jpg in Resources */,
+				40B0F8BC3E709C1E7B99F974 /* coast_sky.jpg in Resources */,
+				8B152559518A852F88B86DCE /* coast_sky.skybox in Resources */,
+				5946B936EE5D1C871BC76D57 /* coast_sky_near.jpg in Resources */,
+				725FF95CF4FEB8D81D21F174 /* coast_trim_diff.jpg in Resources */,
+				A64DC0B6337962DD7F0D70E3 /* coast_trim_mask.jpg in Resources */,
+				60AF722ECBD41D1962EE0653 /* coast_waves.jpg in Resources */,
+				73FD9AF919A0A6EDC8AE5228 /* coin.wav in Resources */,
+				7938060DE7A57723235A1F96 /* concrete_diff.jpg in Resources */,
+				1D754D8972D5AB01AA74FB1E /* countdown-beep.wav in Resources */,
+				A31DB6320235399F72B45735 /* countdown-go.wav in Resources */,
+				6BDE054CD262202B1DB2D88C /* desert_canyon.bin in Resources */,
+				64D5D91C39BB2EDDFD7353F3 /* desert_canyon.skybox in Resources */,
+				FE9141069E9ADBB21B9BE403 /* desert_dune_diff.jpg in Resources */,
+				F2480E451D190A9755D7485B /* desert_dust.jpg in Resources */,
+				396E5217E9E00858E904A5C1 /* desert_foliage.bin in Resources */,
+				967230C08EF0042274A33BEC /* desert_ground.bin in Resources */,
+				EB2EF64E009437BB7E47B432 /* desert_sky.jpg in Resources */,
+				F7E6E6B4F3681C23303FEE39 /* desert_soil_diff.jpg in Resources */,
+				3764F6ED4D525A634367B9ED /* desert_soil_norm.jpg in Resources */,
+				AB9BE6C8CD981C612122865B /* desert_strata.jpg in Resources */,
+				340A6EDE677EB379694AB88B /* desert_surfaces.usda in Resources */,
+				5A8384121D7F290E76FAC584 /* engine-eight.wav in Resources */,
+				82439880601D299C01CAC69E /* engine-four.wav in Resources */,
+				C731A93CF44967759754B2B8 /* engine-six.wav in Resources */,
+				62C6D3ABFAB2A785E81DC85C /* engine-ten.wav in Resources */,
+				C4147CFEACB6554D5834AF48 /* exhaust-pop.wav in Resources */,
+				31D776F714A878D938071851 /* final-lap.wav in Resources */,
+				CBC65C65E50ADA40F5C590F9 /* finish-lose.wav in Resources */,
+				F6240D55594CED48964C999A /* finish-win.wav in Resources */,
+				900FE762F5C20B50E7813DFB /* fx_detail.png in Resources */,
+				3C3C94373E704F46D77F2CBF /* fx_glow.png in Resources */,
+				770009D3E57F59614F20FE77 /* fx_skid.png in Resources */,
+				DB8E4DD5C6313A8813C8513D /* fx_smoke.png in Resources */,
+				9E8DC5AA5F630BE5533BEC40 /* gate-pass.wav in Resources */,
+				5AF8222BC8B06D9548EB7BEB /* gear-shift.wav in Resources */,
+				7E01DE7ABD974A5F37D8665A /* ground_concrete_diff.jpg in Resources */,
+				B7DD32E10893C520DB8850A4 /* ground_concrete_norm.jpg in Resources */,
+				7778BB275A8E7C0BD620B080 /* ground_gravel_diff.jpg in Resources */,
+				53C3580E2CDFFA10DAEF126A /* ground_gravel_norm.jpg in Resources */,
+				4EE6F2F6086348D754BAEB0C /* ground_rock_norm.jpg in Resources */,
+				40A6C42A716CA7351C0F1E9C /* ground_sand_diff.jpg in Resources */,
+				04AB5642001A7C306AB88B95 /* ground_sand_norm.jpg in Resources */,
+				860244A309F8C28E91A76E33 /* ground_turf_diff.jpg in Resources */,
+				B447FAF96436BD0CED0A812F /* ground_turf_norm.jpg in Resources */,
+				B03AB35170CFAAB76A4D1603 /* harbor_boxes_diff.jpg in Resources */,
+				6867CAFF2500E99E00B4AD1A /* harbor_boxes_norm.jpg in Resources */,
+				EF00FBE6521112836AB0BE50 /* harbor_dusk.skybox in Resources */,
+				5EA087AE5379FAE2CD4BF505 /* harbor_freight_diff.jpg in Resources */,
+				1602A8A981D338C905578AB4 /* harbor_glimmer.jpg in Resources */,
+				82BC0BA94EF258B46ABC0840 /* harbor_grime.jpg in Resources */,
+				38033BA49A1C081D41309D4C /* harbor_sky.jpg in Resources */,
+				51351CD2CCDB19EB36B8268F /* harbor_skyline.png in Resources */,
+				E9EFDB9680E9A8FA91253779 /* harbor_surfaces.usda in Resources */,
+				442DD0467551BD76E6237031 /* harbor_walls_diff.jpg in Resources */,
+				CE7E970FFADB418836B88E4F /* harbor_walls_glow.jpg in Resources */,
+				2EC1BBE31E6E9242DEEBD82B /* harbor_walls_norm.jpg in Resources */,
+				E075A8B6EC047C4DFBC48B6C /* harbor_waves_norm.jpg in Resources */,
+				67363C1226F50F74CA7FCC21 /* impact-body.wav in Resources */,
+				B502900EA697E6CFE16C6A66 /* impact-heavy.wav in Resources */,
+				F57B3227AC5A2508972114CE /* kerb-loop.wav in Resources */,
+				8A65552C747A08BDB345B25F /* kit_container_diff.jpg in Resources */,
+				F35644C85649CDDE60E8D00E /* kit_container_norm.jpg in Resources */,
+				52DC3747320939DE0ED96FEF /* kit_crowd.png in Resources */,
+				048502E78E10FBE28D7DF2CA /* kit_foliage.png in Resources */,
+				5CC62F6D1A508818B75F7859 /* kit_steel_diff.jpg in Resources */,
+				FD0CACE4763C757E3EE86EDC /* nitro-loop.wav in Resources */,
+				29F66867625EFA679C975D9F /* nitro-release.wav in Resources */,
+				F74DDED2487F6E863251A58A /* nitro-thump.wav in Resources */,
+				ACECF134AC0847D9C3A61AC0 /* nitro.wav in Resources */,
+				50E761EE606D3F1B27D762A2 /* paint-change.wav in Resources */,
+				C5CF8F76BB95CDA74123B3C7 /* pass-by.wav in Resources */,
+				12B6B7E4E2595448C163F466 /* race_studio.skybox in Resources */,
+				F26D0EA746E79C1F380F1615 /* rail-scrape-loop.wav in Resources */,
+				C7FB126DD0F4CFA818B49AC8 /* road-loop.wav in Resources */,
+				1586D968434DE14C3D393B3F /* road_asphalt_diff.jpg in Resources */,
+				ABC6795FD2847229EE0C297F /* road_asphalt_norm.jpg in Resources */,
+				C7507D2369C1CEFB3EC8162B /* road_kerb_norm.jpg in Resources */,
+				8FE5C0E217855C6FF025600D /* road_macro.jpg in Resources */,
+				80BE62F76137BEE607A15CC4 /* rock_diff.jpg in Resources */,
+				7BC9B17038F4E3A64AA7A1DA /* tire-screech-loop.wav in Resources */,
+				AC1E090799F5A67330178C73 /* tire-scrub-loop.wav in Resources */,
+				0ABE6E8E9FAD7E1EC23FC841 /* ui-click.wav in Resources */,
+				B605E8D32F4039E869628A63 /* ui-confirm.wav in Resources */,
+				5E3C2D7E552F88B55B30B781 /* ui-purchase.wav in Resources */,
+				1FEF07050F5FE24B83E5B156 /* unlock.wav in Resources */,
+				09009AA5FC89E4EAE14C83A2 /* wind-loop.wav in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		10A395F82295ACB7C007CEF3 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				8513FCF380531ECFDF2421FF /* AppConfigurationTests.swift in Sources */,
+				92001E2B57C6BAC594539E2D /* GamePersistenceTests.swift in Sources */,
+				A7D3BB69C3864DAB1CD2C279 /* RaceAutopilot.swift in Sources */,
+				C365A484DD5F0C3B128313DD /* RaceCameraTests.swift in Sources */,
+				84C340AE1D0ECF5E19F8CD43 /* RaceCareerTests.swift in Sources */,
+				9CBBF906A6A3186D8D3925BF /* RaceEffectsTests.swift in Sources */,
+				C9E4F13705522CDCF15D7A55 /* RaceHandlingTests.swift in Sources */,
+				77C6FCFC786008DE717CCF88 /* RaceHarborStageTests.swift in Sources */,
+				7E99C2C482446BB155C3ACD3 /* RacePresentationTests.swift in Sources */,
+				E4EE5B14451ECE7B9637F140 /* RaceRenderTests.swift in Sources */,
+				5AC3D0227B0C6C185BFB2C0F /* RaceSimulationTests.swift in Sources */,
+				B397F7128FAF1C15D7E7A741 /* RaceSoundTests.swift in Sources */,
+				BEDFB9F2FC623DD9C7D1A4E2 /* RaceStageAlpineTests.swift in Sources */,
+				32220F61042F33D6360013D0 /* RaceStageCityTests.swift in Sources */,
+				2EE3E330028AE276F2298A04 /* RaceStageCoastTests.swift in Sources */,
+				180AC76F8F5842D9662074CC /* RaceStageDesertTests.swift in Sources */,
+				9878935FB2332951B8DDE426 /* RaceWorldQualityTests.swift in Sources */,
+				99F955DFEE5EF630D4CE03D3 /* RacingFlowTests.swift in Sources */,
+				DAA512A32576739BD8C05310 /* RacingInterfaceTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		30B651E18B9ED62F6486F26E /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				5C90550EB77541BAB724ADCA /* RacerAcceptanceTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		DD5308CD9891765C8DC01431 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				65BD4E1089D94E1779523D14 /* AppDelegate.swift in Sources */,
+				D22B629CE865E70EC4C86003 /* GameInformationViewController.swift in Sources */,
+				FA6111DC9A27AAC173747966 /* GamePersistence.swift in Sources */,
+				71E4F2830DC538B18AE6BF32 /* L10n.swift in Sources */,
+				C440D823AA9DA23E60448535 /* RaceAtmosphere.swift in Sources */,
+				10040B5C34844B9E576D8233 /* RaceCameraRig.swift in Sources */,
+				B0BEFD17850BECB1761A6EC7 /* RaceCareer.swift in Sources */,
+				37CC31962BA6D3300DF5ABCE /* RaceCareerGoals.swift in Sources */,
+				6EFD4BEC513349540E968F2D /* RaceChaseCamera.swift in Sources */,
+				9F5EAC8C23744851DB1DC666 /* RaceDebugLaunch.swift in Sources */,
+				A38920EA98DC7E2D995DA1BE /* RaceEffectsBatch.swift in Sources */,
+				9E570099C098BF4D27ABF9F2 /* RaceEffectsDirector.swift in Sources */,
+				1D8A48A41E46D306A4056A7D /* RaceEffectsGlow.swift in Sources */,
+				01C2B5112A4B2A8CF2B5329B /* RaceEffectsSkids.swift in Sources */,
+				40F0D34CDF464C1A9259C8F1 /* RaceEffectsSmoke.swift in Sources */,
+				F8167E287ABDD1B435E71091 /* RaceFeedback.swift in Sources */,
+				DBA08B0001BFE4F0E0204E1B /* RaceFrameMeter.swift in Sources */,
+				0193A7BF1096A658DDE0FCD0 /* RaceHUD.swift in Sources */,
+				E5553E9A18EFBB2A6EE852D1 /* RaceHUDControls.swift in Sources */,
+				CC401402074E4F7D54D67C2C /* RaceHUDMap.swift in Sources */,
+				43FF512C2BE19FC4E7A47D96 /* RaceHUDParts.swift in Sources */,
+				7D12759784AF4F658CF3F0D0 /* RaceHandling.swift in Sources */,
+				4F98110AC0858341A924AB9F /* RaceHaptics.swift in Sources */,
+				E69F088033E8E685DAD8C443 /* RaceLine.swift in Sources */,
+				FFCC1AA038A610264A6E0B83 /* RacePaint.swift in Sources */,
+				3318C5D15E6FB0DF00A71E85 /* RacePostProcess.swift in Sources */,
+				E071C08C03A5D16AD7BCF832 /* RaceRenderBudget.swift in Sources */,
+				1F694B8C7FA42F11F03E6D41 /* RaceRenderLights.swift in Sources */,
+				4B905267B18E9A6F2EDFD32A /* RaceRenderShaders.swift in Sources */,
+				5D842BD39EC9ECAA14C86B1B /* RaceRenderSimulator.swift in Sources */,
+				07B1E9CE99CCD7040165B815 /* RaceRivals.swift in Sources */,
+				EB381CA98826F3F6D78DB17E /* RaceRules.swift in Sources */,
+				7EF09FB772F7423E5A3CBED9 /* RaceScreen.swift in Sources */,
+				BED7C5A97C297BDD6C4AED07 /* RaceScreenController.swift in Sources */,
+				0F77113A76E7ED2B7D55585E /* RaceScreenEvents.swift in Sources */,
+				26BE35B1C4899C246463F0CA /* RaceScreenGarage.swift in Sources */,
+				BB388D34607C1832A67C8DCD /* RaceScreenGoal.swift in Sources */,
+				1883482C7D0EBCF2C898814D /* RaceScreenHome.swift in Sources */,
+				C6F59E3E92A781A8EBA93BF4 /* RaceScreenLaunch.swift in Sources */,
+				5EE66C3CA84F8821360D0D01 /* RaceScreenRace.swift in Sources */,
+				D2A8CDD7CA909150E4C649A4 /* RaceScreenSettings.swift in Sources */,
+				B3E5759EE60BC9F867808C84 /* RaceSession.swift in Sources */,
+				53460E04B3AF0A76FD1A420E /* RaceShowroom.swift in Sources */,
+				24A4A3ADABC8764B489AF03B /* RaceSkillTracker.swift in Sources */,
+				ED1478D7037BCA94D827A6DE /* RaceSoundMixer.swift in Sources */,
+				896506D5211336AAD21AB5F7 /* RaceSoundModel.swift in Sources */,
+				8C1A05F448820E212D8F163B /* RaceSoundOutput.swift in Sources */,
+				9FC41C3BA7B3CE459B04F62F /* RaceStageAlpineGallery.swift in Sources */,
+				80366CDDD2CE7F9699E5C7B4 /* RaceStageAlpineLand.swift in Sources */,
+				F103FD57086F6C3A9B51B473 /* RaceStageAlpineProps.swift in Sources */,
+				00494A2EEB34C91265DF9553 /* RaceStageAlpineRock.swift in Sources */,
+				825F0C65CDF3C5AEF6F179F1 /* RaceStageAlpineScene.swift in Sources */,
+				B223A97AA5A060BB5A96AF3F /* RaceStageAlpineTrees.swift in Sources */,
+				4B78DC44CA1992B8767B8853 /* RaceStageAlpineVillage.swift in Sources */,
+				934B1534370E0FCE7E99F6FF /* RaceStageAlpineWater.swift in Sources */,
+				9374590D51A89E216FE9B9DA /* RaceStageCityBends.swift in Sources */,
+				6DBED93F48ABB4377CD2D5A8 /* RaceStageCityBuildings.swift in Sources */,
+				F0AEA16E61104C8B8532F423 /* RaceStageCityFinishes.swift in Sources */,
+				5E6FC2560E75C01ACFD7E1F8 /* RaceStageCityGoods.swift in Sources */,
+				D55900783C6F4AD5206B2E15 /* RaceStageCityMoments.swift in Sources */,
+				08AB802173A068BEE2C87B80 /* RaceStageCityRiver.swift in Sources */,
+				7164D64BF594EA1525532D2E /* RaceStageCityStreet.swift in Sources */,
+				845DCB71761F8201C102F11E /* RaceStageCityWeather.swift in Sources */,
+				929A16CC7544C5C00646FCD2 /* RaceStageCityWorld.swift in Sources */,
+				AB6335EFE91198D42F6BFB2B /* RaceStageCoast.swift in Sources */,
+				D094D3788587509ACCA15719 /* RaceStageCoastCliff.swift in Sources */,
+				7EF4DADE58C50A964275F5EF /* RaceStageCoastFlora.swift in Sources */,
+				94DC3C8D9BBAD06051CCC938 /* RaceStageCoastLand.swift in Sources */,
+				71D5C038686EE5A7D06D4DCF /* RaceStageCoastPits.swift in Sources */,
+				1ADAAFA38A108FEA5E451EEE /* RaceStageCoastRock.swift in Sources */,
+				B8B15EC7B1C371283E48CE3A /* RaceStageCoastSea.swift in Sources */,
+				935747B2624FB4F2D56D6BAD /* RaceStageCoastShore.swift in Sources */,
+				8194F1291ADE217F5D2D2BA7 /* RaceStageCoastStreet.swift in Sources */,
+				22C5C08E60A3576820232B3B /* RaceStageCoastSurfaces.swift in Sources */,
+				380FFBF896F13BFEDE8203C9 /* RaceStageCoastTown.swift in Sources */,
+				55AA6AB24CAC6093DF0E5088 /* RaceStageDesert.swift in Sources */,
+				DBB2A962F50EEE07784D5363 /* RaceStageDesertAir.swift in Sources */,
+				A0D787C06C5FA0D2C79A68A5 /* RaceStageDesertCanyon.swift in Sources */,
+				7B4E8FE87C51EC16C77120B9 /* RaceStageDesertPaddock.swift in Sources */,
+				9B390E29E1EC2EB113FCEBF3 /* RaceStageDesertPlants.swift in Sources */,
+				C8EDA767A17771D5F014F9E7 /* RaceStageDesertProps.swift in Sources */,
+				DE69D78435324C529489C85C /* RaceStageDesertSurfaces.swift in Sources */,
+				FC5786D1A491D3CCA72D04D5 /* RaceStageHarbor.swift in Sources */,
+				D68B79F67A423DA9186FFC3B /* RaceStageHarborBuildings.swift in Sources */,
+				39A4011E108FAE7E26D5E115 /* RaceStageHarborCranes.swift in Sources */,
+				CD65C79E3E8A2200865D76FF /* RaceStageHarborShips.swift in Sources */,
+				37E0EDCB69AF28C1AAB5BCF9 /* RaceStageHarborSigns.swift in Sources */,
+				B8E47434C171584CFDEBAF3B /* RaceStageHarborVehicles.swift in Sources */,
+				EE38E85669E70B5BDFEC1F84 /* RaceStageHarborYard.swift in Sources */,
+				DAA6CF3B8A668F3E8FE92CB3 /* RaceStageKit.swift in Sources */,
+				6A4B0E0C46D211CF4AA0C4A7 /* RaceStageKitAlpine.swift in Sources */,
+				214652ADEEB98574763857AE /* RaceStageKitCity.swift in Sources */,
+				1AF3AD47806E15FCB95B1C8A /* RaceStageKitCoast.swift in Sources */,
+				945F491963E4D2BB627D5341 /* RaceStageKitDesert.swift in Sources */,
+				2200AD0FCC09F33404AA68F3 /* RaceStageKitHarbor.swift in Sources */,
+				492C1CCB60E122A7E2E4866F /* RaceStageKitLane.swift in Sources */,
+				8794451A8B3E872BB4F2F06F /* RaceStageKitMesh.swift in Sources */,
+				73B127BADB38E41EF7F6C718 /* RaceStageKitPad.swift in Sources */,
+				75453EF0FBAAB6ED622F1024 /* RaceStageKitPickups.swift in Sources */,
+				993E0D7DA54A8CCC0037B740 /* RaceStageKitProps.swift in Sources */,
+				7A7E7B4D3F6562C331FCDDEA /* RaceStageKitRoad.swift in Sources */,
+				42A60056316C4A3F719E91F0 /* RaceStageKitShade.swift in Sources */,
+				6ECB653CE9F01515B2AB6496 /* RaceStageKitStart.swift in Sources */,
+				C816C5E13CA06C397F882F9E /* RaceStageKitStyle.swift in Sources */,
+				00A4986B5B5318F2F765A257 /* RaceStageKitSurface.swift in Sources */,
+				B853A1421EA4E06ECD89E9BF /* RaceStageKitTerrain.swift in Sources */,
+				16DA07B2EA47315A6FA05594 /* RaceTrack.swift in Sources */,
+				D26B39C1DB7255761228A8F5 /* RaceTrackCatalog.swift in Sources */,
+				7C46327D4686647F17BEFC16 /* RaceUI.swift in Sources */,
+				72EF452AD086C63867B9F0DB /* RaceVehicleModel.swift in Sources */,
+				BF1AEF292D6194DB28AF86C5 /* RaceWorld.swift in Sources */,
+				3B6328A8125F3069A37E17F7 /* SceneDelegate.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		2E9A9939974FA2C34DF27A4F /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = E59D50324BB0287257EF0DC0 /* YunxinDrift */;
+			targetProxy = 26EEE63E89AEEB2BC1E98CB4 /* PBXContainerItemProxy */;
+		};
+		B2473119175E10323C3EE4FE /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = E59D50324BB0287257EF0DC0 /* YunxinDrift */;
+			targetProxy = EB24E564F80EE481131E0763 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin PBXVariantGroup section */
+		38688F6F00111609351A7416 /* InfoPlist.strings */ = {
+			isa = PBXVariantGroup;
+			children = (
+				1EB6AA348791BE87568300D3 /* en */,
+				9DA956BA101F4B8167DEA5DC /* zh-Hans */,
+			);
+			name = InfoPlist.strings;
+			sourceTree = "<group>";
+		};
+		A666E31F224AAF62DC0057A2 /* Localizable.strings */ = {
+			isa = PBXVariantGroup;
+			children = (
+				C1816F4261F3AB98E61BD927 /* en */,
+				D5C2A02619E3994AD1EF54D0 /* zh-Hans */,
+			);
+			name = Localizable.strings;
+			sourceTree = "<group>";
+		};
+/* End PBXVariantGroup section */
+
+/* Begin XCBuildConfiguration section */
+		069F86439EEB6DB3A14FBBB0 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.yunxin.drift.tests;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/YunxinDrift.app/YunxinDrift";
+			};
+			name = Debug;
+		};
+		10D3B1BED1BB5CB5E01FEE21 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CURRENT_PROJECT_VERSION = 18;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = iOS/Resources/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.2.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.yunxin.drift;
+				SDKROOT = iphoneos;
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		46CC8187B92725102E372D36 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.yunxin.drift.uitests;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = YunxinDrift;
+			};
+			name = Release;
+		};
+		7FA012A164AB72BC5130FD40 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.yunxin.drift.tests;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/YunxinDrift.app/YunxinDrift";
+			};
+			name = Release;
+		};
+		89AD9C9DEF4284E30A40BD01 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CURRENT_PROJECT_VERSION = 18;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = iOS/Resources/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.2.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.yunxin.drift;
+				SDKROOT = iphoneos;
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		9FF237E8B96CCA678E7FE7F2 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.yunxin.drift.uitests;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = YunxinDrift;
+			};
+			name = Debug;
+		};
+		A79C899F4F8B7ED9CF2FAA16 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		EA9DB56C4F798C6BFB32C1D0 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		09E12C2884AC32F8A4978215 /* Build configuration list for PBXNativeTarget "YunxinDriftUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				9FF237E8B96CCA678E7FE7F2 /* Debug */,
+				46CC8187B92725102E372D36 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		58FD51EF9BB5A231D79EDF3D /* Build configuration list for PBXNativeTarget "YunxinDriftTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				069F86439EEB6DB3A14FBBB0 /* Debug */,
+				7FA012A164AB72BC5130FD40 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		D8DDFAD23D1D8371605F370E /* Build configuration list for PBXProject "YunxinDrift" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				EA9DB56C4F798C6BFB32C1D0 /* Debug */,
+				A79C899F4F8B7ED9CF2FAA16 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		EF735D9993A473410B1FBA99 /* Build configuration list for PBXNativeTarget "YunxinDrift" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				10D3B1BED1BB5CB5E01FEE21 /* Debug */,
+				89AD9C9DEF4284E30A40BD01 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 1DD6A906A5761B4F3523F0D0 /* Project object */;
+}

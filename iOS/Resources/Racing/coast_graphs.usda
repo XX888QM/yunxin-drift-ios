@@ -1,0 +1,4550 @@
+#usda 1.0
+(
+    defaultPrim = "Root"
+    metersPerUnit = 1
+    upAxis = "Y"
+)
+
+def Xform "Root"
+{
+    def Material "Dome"
+    {
+        asset inputs:Sky = @@
+        asset inputs:Band = @@
+        float inputs:Gain = 1
+        float3 inputs:Sun = (0.75, 0.16, -0.63)
+        color3f inputs:Disc = (9, 6.6, 3.6)
+        token outputs:mtlx:surface.connect = </Root/Dome/N31.outputs:out>
+        token outputs:realitykit:vertex.connect = </Root/Dome/N33.outputs:out>
+        def Shader "N1"
+        {
+            uniform token info:id = "ND_position_vector3"
+            string inputs:space = "world"
+            float3 outputs:out
+        }
+        def Shader "N2"
+        {
+            uniform token info:id = "ND_realitykit_cameraposition_vector3"
+            float3 outputs:out
+        }
+        def Shader "N3"
+        {
+            uniform token info:id = "ND_subtract_vector3"
+            float3 inputs:in1.connect = </Root/Dome/N1.outputs:out>
+            float3 inputs:in2.connect = </Root/Dome/N2.outputs:out>
+            float3 outputs:out
+        }
+        def Shader "N4"
+        {
+            uniform token info:id = "ND_normalize_vector3"
+            float3 inputs:in.connect = </Root/Dome/N3.outputs:out>
+            float3 outputs:out
+        }
+        def Shader "N5"
+        {
+            uniform token info:id = "ND_separate3_vector3"
+            float3 inputs:in.connect = </Root/Dome/N4.outputs:out>
+            float outputs:outx
+            float outputs:outy
+            float outputs:outz
+        }
+        def Shader "N6"
+        {
+            uniform token info:id = "ND_texcoord_vector2"
+            int inputs:index = 1
+            float2 outputs:out
+        }
+        def Shader "N7"
+        {
+            uniform token info:id = "ND_RealityKitTexture2D_color3"
+            asset inputs:file.connect = </Root/Dome.inputs:Band>
+            float2 inputs:texcoord.connect = </Root/Dome/N6.outputs:out>
+            bool inputs:no_flip_v = 1
+            string inputs:u_wrap_mode = "clamp_to_edge"
+            string inputs:v_wrap_mode = "clamp_to_edge"
+            string inputs:mag_filter = "linear"
+            string inputs:min_filter = "linear"
+            string inputs:mip_filter = "linear"
+            int inputs:max_anisotropy = 1
+            color3f outputs:out
+        }
+        def Shader "N8"
+        {
+            uniform token info:id = "ND_texcoord_vector2"
+            int inputs:index = 0
+            float2 outputs:out
+        }
+        def Shader "N9"
+        {
+            uniform token info:id = "ND_RealityKitTexture2D_color3"
+            asset inputs:file.connect = </Root/Dome.inputs:Sky>
+            float2 inputs:texcoord.connect = </Root/Dome/N8.outputs:out>
+            bool inputs:no_flip_v = 1
+            string inputs:u_wrap_mode = "clamp_to_edge"
+            string inputs:v_wrap_mode = "clamp_to_edge"
+            string inputs:mag_filter = "linear"
+            string inputs:min_filter = "linear"
+            string inputs:mip_filter = "linear"
+            int inputs:max_anisotropy = 1
+            color3f outputs:out
+        }
+        def Shader "N10"
+        {
+            uniform token info:id = "ND_smoothstep_float"
+            float inputs:in.connect = </Root/Dome/N5.outputs:outy>
+            float inputs:low = 0.3
+            float inputs:high = 0.355
+            float outputs:out
+        }
+        def Shader "N11"
+        {
+            uniform token info:id = "ND_mix_color3"
+            color3f inputs:fg.connect = </Root/Dome/N9.outputs:out>
+            color3f inputs:bg.connect = </Root/Dome/N7.outputs:out>
+            float inputs:mix.connect = </Root/Dome/N10.outputs:out>
+            color3f outputs:out
+        }
+        def Shader "N12"
+        {
+            uniform token info:id = "ND_separate3_color3"
+            color3f inputs:in.connect = </Root/Dome/N11.outputs:out>
+            float outputs:outr
+            float outputs:outg
+            float outputs:outb
+        }
+        def Shader "N13"
+        {
+            uniform token info:id = "ND_max_float"
+            float inputs:in1.connect = </Root/Dome/N12.outputs:outr>
+            float inputs:in2.connect = </Root/Dome/N12.outputs:outg>
+            float outputs:out
+        }
+        def Shader "N14"
+        {
+            uniform token info:id = "ND_max_float"
+            float inputs:in1.connect = </Root/Dome/N13.outputs:out>
+            float inputs:in2.connect = </Root/Dome/N12.outputs:outb>
+            float outputs:out
+        }
+        def Shader "N15"
+        {
+            uniform token info:id = "ND_divide_float"
+            float inputs:in1.connect = </Root/Dome/N14.outputs:out>
+            float inputs:in2 = 0.32
+            float outputs:out
+        }
+        def Shader "N16"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Dome/N15.outputs:out>
+            float inputs:in2 = 0.16
+            float outputs:out
+        }
+        def Shader "N17"
+        {
+            uniform token info:id = "ND_constant_float"
+            float inputs:value = 1
+            float outputs:out
+        }
+        def Shader "N18"
+        {
+            uniform token info:id = "ND_subtract_float"
+            float inputs:in1.connect = </Root/Dome/N17.outputs:out>
+            float inputs:in2.connect = </Root/Dome/N16.outputs:out>
+            float outputs:out
+        }
+        def Shader "N19"
+        {
+            uniform token info:id = "ND_max_float"
+            float inputs:in1.connect = </Root/Dome/N18.outputs:out>
+            float inputs:in2 = 0.05
+            float outputs:out
+        }
+        def Shader "N20"
+        {
+            uniform token info:id = "ND_divide_float"
+            float inputs:in1 = 1
+            float inputs:in2.connect = </Root/Dome/N19.outputs:out>
+            float outputs:out
+        }
+        def Shader "N21"
+        {
+            uniform token info:id = "ND_subtract_vector3"
+            float3 inputs:in1.connect = </Root/Dome/N4.outputs:out>
+            float3 inputs:in2.connect = </Root/Dome.inputs:Sun>
+            float3 outputs:out
+        }
+        def Shader "N22"
+        {
+            uniform token info:id = "ND_magnitude_vector3"
+            float3 inputs:in.connect = </Root/Dome/N21.outputs:out>
+            float outputs:out
+        }
+        def Shader "N23"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Dome/N20.outputs:out>
+            float inputs:in2.connect = </Root/Dome.inputs:Gain>
+            float outputs:out
+        }
+        def Shader "N24"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Dome/N23.outputs:out>
+            float inputs:in2 = 3.125
+            float outputs:out
+        }
+        def Shader "N25"
+        {
+            uniform token info:id = "ND_multiply_color3FA"
+            color3f inputs:in1.connect = </Root/Dome/N11.outputs:out>
+            float inputs:in2.connect = </Root/Dome/N24.outputs:out>
+            color3f outputs:out
+        }
+        def Shader "N26"
+        {
+            uniform token info:id = "ND_smoothstep_float"
+            float inputs:in.connect = </Root/Dome/N22.outputs:out>
+            float inputs:low = 0.0112
+            float inputs:high = 0.0142
+            float outputs:out
+        }
+        def Shader "N27"
+        {
+            uniform token info:id = "ND_constant_float"
+            float inputs:value = 1
+            float outputs:out
+        }
+        def Shader "N28"
+        {
+            uniform token info:id = "ND_subtract_float"
+            float inputs:in1.connect = </Root/Dome/N27.outputs:out>
+            float inputs:in2.connect = </Root/Dome/N26.outputs:out>
+            float outputs:out
+        }
+        def Shader "N29"
+        {
+            uniform token info:id = "ND_multiply_color3FA"
+            color3f inputs:in1.connect = </Root/Dome.inputs:Disc>
+            float inputs:in2.connect = </Root/Dome/N28.outputs:out>
+            color3f outputs:out
+        }
+        def Shader "N30"
+        {
+            uniform token info:id = "ND_add_color3"
+            color3f inputs:in1.connect = </Root/Dome/N25.outputs:out>
+            color3f inputs:in2.connect = </Root/Dome/N29.outputs:out>
+            color3f outputs:out
+        }
+        def Shader "N31"
+        {
+            uniform token info:id = "ND_realitykit_unlit_surfaceshader"
+            color3f inputs:color.connect = </Root/Dome/N30.outputs:out>
+            float inputs:opacity = 1
+            bool inputs:applyPostProcessToneMap = 1
+            bool inputs:hasPremultipliedAlpha = 0
+            token outputs:out
+        }
+        def Shader "N32"
+        {
+            uniform token info:id = "ND_realitykit_cameraposition_vector3"
+            float3 outputs:out
+        }
+        def Shader "N33"
+        {
+            uniform token info:id = "ND_realitykit_geometrymodifier_vertexshader"
+            float3 inputs:modelPositionOffset.connect = </Root/Dome/N32.outputs:out>
+            token outputs:out
+        }
+    }
+    def Material "Sea"
+    {
+        asset inputs:Waves = @@
+        float3 inputs:Sun = (0.75, 0.16, -0.63)
+        color3f inputs:Glint = (6.6, 3.8, 1.6)
+        color3f inputs:High = (0.15, 0.235, 0.37)
+        color3f inputs:Cool = (0.56, 0.41, 0.42)
+        color3f inputs:Warm = (1.55, 0.84, 0.38)
+        color3f inputs:Deep = (0.008, 0.062, 0.082)
+        color3f inputs:Clear = (0.022, 0.15, 0.142)
+        color3f inputs:Sand = (0.26, 0.185, 0.11)
+        color3f inputs:Foam = (0.98, 0.78, 0.62)
+        token outputs:mtlx:surface.connect = </Root/Sea/N236.outputs:out>
+        def Shader "N1"
+        {
+            uniform token info:id = "ND_position_vector3"
+            string inputs:space = "world"
+            float3 outputs:out
+        }
+        def Shader "N2"
+        {
+            uniform token info:id = "ND_separate3_vector3"
+            float3 inputs:in.connect = </Root/Sea/N1.outputs:out>
+            float outputs:outx
+            float outputs:outy
+            float outputs:outz
+        }
+        def Shader "N3"
+        {
+            uniform token info:id = "ND_position_vector3"
+            string inputs:space = "world"
+            float3 outputs:out
+        }
+        def Shader "N4"
+        {
+            uniform token info:id = "ND_realitykit_cameraposition_vector3"
+            float3 outputs:out
+        }
+        def Shader "N5"
+        {
+            uniform token info:id = "ND_subtract_vector3"
+            float3 inputs:in1.connect = </Root/Sea/N3.outputs:out>
+            float3 inputs:in2.connect = </Root/Sea/N4.outputs:out>
+            float3 outputs:out
+        }
+        def Shader "N6"
+        {
+            uniform token info:id = "ND_magnitude_vector3"
+            float3 inputs:in.connect = </Root/Sea/N5.outputs:out>
+            float outputs:out
+        }
+        def Shader "N7"
+        {
+            uniform token info:id = "ND_time_float"
+            float outputs:out
+        }
+        def Shader "N8"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Sea/N2.outputs:outx>
+            float inputs:in2 = 0.0137
+            float outputs:out
+        }
+        def Shader "N9"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Sea/N7.outputs:out>
+            float inputs:in2 = 0.0042
+            float outputs:out
+        }
+        def Shader "N10"
+        {
+            uniform token info:id = "ND_add_float"
+            float inputs:in1.connect = </Root/Sea/N8.outputs:out>
+            float inputs:in2.connect = </Root/Sea/N9.outputs:out>
+            float outputs:out
+        }
+        def Shader "N11"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Sea/N2.outputs:outz>
+            float inputs:in2 = 0.0137
+            float outputs:out
+        }
+        def Shader "N12"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Sea/N7.outputs:out>
+            float inputs:in2 = 0.0026
+            float outputs:out
+        }
+        def Shader "N13"
+        {
+            uniform token info:id = "ND_add_float"
+            float inputs:in1.connect = </Root/Sea/N11.outputs:out>
+            float inputs:in2.connect = </Root/Sea/N12.outputs:out>
+            float outputs:out
+        }
+        def Shader "N14"
+        {
+            uniform token info:id = "ND_combine2_vector2"
+            float inputs:in1.connect = </Root/Sea/N10.outputs:out>
+            float inputs:in2.connect = </Root/Sea/N13.outputs:out>
+            float2 outputs:out
+        }
+        def Shader "N15"
+        {
+            uniform token info:id = "ND_RealityKitTexture2D_vector4"
+            asset inputs:file.connect = </Root/Sea.inputs:Waves>
+            float2 inputs:texcoord.connect = </Root/Sea/N14.outputs:out>
+            bool inputs:no_flip_v = 1
+            string inputs:u_wrap_mode = "repeat"
+            string inputs:v_wrap_mode = "repeat"
+            string inputs:mag_filter = "linear"
+            string inputs:min_filter = "linear"
+            string inputs:mip_filter = "linear"
+            int inputs:max_anisotropy = 6
+            float4 outputs:out
+        }
+        def Shader "N16"
+        {
+            uniform token info:id = "ND_separate4_vector4"
+            float4 inputs:in.connect = </Root/Sea/N15.outputs:out>
+            float outputs:outx
+            float outputs:outy
+            float outputs:outz
+            float outputs:outw
+        }
+        def Shader "N17"
+        {
+            uniform token info:id = "ND_combine3_vector3"
+            float inputs:in1.connect = </Root/Sea/N16.outputs:outx>
+            float inputs:in2.connect = </Root/Sea/N16.outputs:outy>
+            float inputs:in3.connect = </Root/Sea/N16.outputs:outz>
+            float3 outputs:out
+        }
+        def Shader "N18"
+        {
+            uniform token info:id = "ND_separate3_vector3"
+            float3 inputs:in.connect = </Root/Sea/N17.outputs:out>
+            float outputs:outx
+            float outputs:outy
+            float outputs:outz
+        }
+        def Shader "N19"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Sea/N2.outputs:outz>
+            float inputs:in2 = 0.051
+            float outputs:out
+        }
+        def Shader "N20"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Sea/N7.outputs:out>
+            float inputs:in2 = -0.0098
+            float outputs:out
+        }
+        def Shader "N21"
+        {
+            uniform token info:id = "ND_add_float"
+            float inputs:in1.connect = </Root/Sea/N19.outputs:out>
+            float inputs:in2.connect = </Root/Sea/N20.outputs:out>
+            float outputs:out
+        }
+        def Shader "N22"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Sea/N2.outputs:outx>
+            float inputs:in2 = 0.051
+            float outputs:out
+        }
+        def Shader "N23"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Sea/N7.outputs:out>
+            float inputs:in2 = 0.0076
+            float outputs:out
+        }
+        def Shader "N24"
+        {
+            uniform token info:id = "ND_add_float"
+            float inputs:in1.connect = </Root/Sea/N22.outputs:out>
+            float inputs:in2.connect = </Root/Sea/N23.outputs:out>
+            float outputs:out
+        }
+        def Shader "N25"
+        {
+            uniform token info:id = "ND_combine2_vector2"
+            float inputs:in1.connect = </Root/Sea/N21.outputs:out>
+            float inputs:in2.connect = </Root/Sea/N24.outputs:out>
+            float2 outputs:out
+        }
+        def Shader "N26"
+        {
+            uniform token info:id = "ND_RealityKitTexture2D_vector4"
+            asset inputs:file.connect = </Root/Sea.inputs:Waves>
+            float2 inputs:texcoord.connect = </Root/Sea/N25.outputs:out>
+            bool inputs:no_flip_v = 1
+            string inputs:u_wrap_mode = "repeat"
+            string inputs:v_wrap_mode = "repeat"
+            string inputs:mag_filter = "linear"
+            string inputs:min_filter = "linear"
+            string inputs:mip_filter = "linear"
+            int inputs:max_anisotropy = 6
+            float4 outputs:out
+        }
+        def Shader "N27"
+        {
+            uniform token info:id = "ND_separate4_vector4"
+            float4 inputs:in.connect = </Root/Sea/N26.outputs:out>
+            float outputs:outx
+            float outputs:outy
+            float outputs:outz
+            float outputs:outw
+        }
+        def Shader "N28"
+        {
+            uniform token info:id = "ND_combine3_vector3"
+            float inputs:in1.connect = </Root/Sea/N27.outputs:outx>
+            float inputs:in2.connect = </Root/Sea/N27.outputs:outy>
+            float inputs:in3.connect = </Root/Sea/N27.outputs:outz>
+            float3 outputs:out
+        }
+        def Shader "N29"
+        {
+            uniform token info:id = "ND_separate3_vector3"
+            float3 inputs:in.connect = </Root/Sea/N28.outputs:out>
+            float outputs:outx
+            float outputs:outy
+            float outputs:outz
+        }
+        def Shader "N30"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Sea/N2.outputs:outx>
+            float inputs:in2 = 0.19
+            float outputs:out
+        }
+        def Shader "N31"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Sea/N7.outputs:out>
+            float inputs:in2 = 0.027
+            float outputs:out
+        }
+        def Shader "N32"
+        {
+            uniform token info:id = "ND_add_float"
+            float inputs:in1.connect = </Root/Sea/N30.outputs:out>
+            float inputs:in2.connect = </Root/Sea/N31.outputs:out>
+            float outputs:out
+        }
+        def Shader "N33"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Sea/N2.outputs:outz>
+            float inputs:in2 = 0.19
+            float outputs:out
+        }
+        def Shader "N34"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Sea/N7.outputs:out>
+            float inputs:in2 = -0.021
+            float outputs:out
+        }
+        def Shader "N35"
+        {
+            uniform token info:id = "ND_add_float"
+            float inputs:in1.connect = </Root/Sea/N33.outputs:out>
+            float inputs:in2.connect = </Root/Sea/N34.outputs:out>
+            float outputs:out
+        }
+        def Shader "N36"
+        {
+            uniform token info:id = "ND_combine2_vector2"
+            float inputs:in1.connect = </Root/Sea/N32.outputs:out>
+            float inputs:in2.connect = </Root/Sea/N35.outputs:out>
+            float2 outputs:out
+        }
+        def Shader "N37"
+        {
+            uniform token info:id = "ND_RealityKitTexture2D_vector4"
+            asset inputs:file.connect = </Root/Sea.inputs:Waves>
+            float2 inputs:texcoord.connect = </Root/Sea/N36.outputs:out>
+            bool inputs:no_flip_v = 1
+            string inputs:u_wrap_mode = "repeat"
+            string inputs:v_wrap_mode = "repeat"
+            string inputs:mag_filter = "linear"
+            string inputs:min_filter = "linear"
+            string inputs:mip_filter = "linear"
+            int inputs:max_anisotropy = 2
+            float4 outputs:out
+        }
+        def Shader "N38"
+        {
+            uniform token info:id = "ND_separate4_vector4"
+            float4 inputs:in.connect = </Root/Sea/N37.outputs:out>
+            float outputs:outx
+            float outputs:outy
+            float outputs:outz
+            float outputs:outw
+        }
+        def Shader "N39"
+        {
+            uniform token info:id = "ND_combine3_vector3"
+            float inputs:in1.connect = </Root/Sea/N38.outputs:outx>
+            float inputs:in2.connect = </Root/Sea/N38.outputs:outy>
+            float inputs:in3.connect = </Root/Sea/N38.outputs:outz>
+            float3 outputs:out
+        }
+        def Shader "N40"
+        {
+            uniform token info:id = "ND_separate3_vector3"
+            float3 inputs:in.connect = </Root/Sea/N39.outputs:out>
+            float outputs:outx
+            float outputs:outy
+            float outputs:outz
+        }
+        def Shader "N41"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Sea/N7.outputs:out>
+            float inputs:in2 = 0.62
+            float outputs:out
+        }
+        def Shader "N42"
+        {
+            uniform token info:id = "ND_add_float"
+            float inputs:in1.connect = </Root/Sea/N18.outputs:outz>
+            float inputs:in2.connect = </Root/Sea/N29.outputs:outz>
+            float outputs:out
+        }
+        def Shader "N43"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Sea/N42.outputs:out>
+            float inputs:in2 = 3.2
+            float outputs:out
+        }
+        def Shader "N44"
+        {
+            uniform token info:id = "ND_add_float"
+            float inputs:in1.connect = </Root/Sea/N41.outputs:out>
+            float inputs:in2.connect = </Root/Sea/N43.outputs:out>
+            float outputs:out
+        }
+        def Shader "N45"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Sea/N2.outputs:outx>
+            float inputs:in2 = 0.045
+            float outputs:out
+        }
+        def Shader "N46"
+        {
+            uniform token info:id = "ND_add_float"
+            float inputs:in1.connect = </Root/Sea/N44.outputs:out>
+            float inputs:in2.connect = </Root/Sea/N45.outputs:out>
+            float outputs:out
+        }
+        def Shader "N47"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Sea/N2.outputs:outz>
+            float inputs:in2 = 0.038
+            float outputs:out
+        }
+        def Shader "N48"
+        {
+            uniform token info:id = "ND_add_float"
+            float inputs:in1.connect = </Root/Sea/N46.outputs:out>
+            float inputs:in2.connect = </Root/Sea/N47.outputs:out>
+            float outputs:out
+        }
+        def Shader "N49"
+        {
+            uniform token info:id = "ND_sin_float"
+            float inputs:in.connect = </Root/Sea/N48.outputs:out>
+            float outputs:out
+        }
+        def Shader "N50"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Sea/N49.outputs:out>
+            float inputs:in2 = 0.115
+            float outputs:out
+        }
+        def Shader "N51"
+        {
+            uniform token info:id = "ND_add_float"
+            float inputs:in1.connect = </Root/Sea/N50.outputs:out>
+            float inputs:in2 = 0.135
+            float outputs:out
+        }
+        def Shader "N52"
+        {
+            uniform token info:id = "ND_realitykit_cameraposition_vector3"
+            float3 outputs:out
+        }
+        def Shader "N53"
+        {
+            uniform token info:id = "ND_position_vector3"
+            string inputs:space = "world"
+            float3 outputs:out
+        }
+        def Shader "N54"
+        {
+            uniform token info:id = "ND_subtract_vector3"
+            float3 inputs:in1.connect = </Root/Sea/N52.outputs:out>
+            float3 inputs:in2.connect = </Root/Sea/N53.outputs:out>
+            float3 outputs:out
+        }
+        def Shader "N55"
+        {
+            uniform token info:id = "ND_normalize_vector3"
+            float3 inputs:in.connect = </Root/Sea/N54.outputs:out>
+            float3 outputs:out
+        }
+        def Shader "N56"
+        {
+            uniform token info:id = "ND_texcoord_vector2"
+            int inputs:index = 1
+            float2 outputs:out
+        }
+        def Shader "N57"
+        {
+            uniform token info:id = "ND_separate2_vector2"
+            float2 inputs:in.connect = </Root/Sea/N56.outputs:out>
+            float outputs:outx
+            float outputs:outy
+        }
+        def Shader "N58"
+        {
+            uniform token info:id = "ND_smoothstep_float"
+            float inputs:in.connect = </Root/Sea/N57.outputs:outx>
+            float inputs:low = 0.02
+            float inputs:high = 1.6
+            float outputs:out
+        }
+        def Shader "N59"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Sea/N58.outputs:out>
+            float inputs:in2 = 0.85
+            float outputs:out
+        }
+        def Shader "N60"
+        {
+            uniform token info:id = "ND_add_float"
+            float inputs:in1.connect = </Root/Sea/N59.outputs:out>
+            float inputs:in2 = 0.15
+            float outputs:out
+        }
+        def Shader "N61"
+        {
+            uniform token info:id = "ND_smoothstep_float"
+            float inputs:in.connect = </Root/Sea/N6.outputs:out>
+            float inputs:low = 10
+            float inputs:high = 90
+            float outputs:out
+        }
+        def Shader "N62"
+        {
+            uniform token info:id = "ND_constant_float"
+            float inputs:value = 1
+            float outputs:out
+        }
+        def Shader "N63"
+        {
+            uniform token info:id = "ND_subtract_float"
+            float inputs:in1.connect = </Root/Sea/N62.outputs:out>
+            float inputs:in2.connect = </Root/Sea/N61.outputs:out>
+            float outputs:out
+        }
+        def Shader "N64"
+        {
+            uniform token info:id = "ND_subtract_float"
+            float inputs:in1.connect = </Root/Sea/N18.outputs:outx>
+            float inputs:in2 = 0.5
+            float outputs:out
+        }
+        def Shader "N65"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Sea/N64.outputs:out>
+            float inputs:in2 = 0.52
+            float outputs:out
+        }
+        def Shader "N66"
+        {
+            uniform token info:id = "ND_subtract_float"
+            float inputs:in1.connect = </Root/Sea/N29.outputs:outy>
+            float inputs:in2 = 0.5
+            float outputs:out
+        }
+        def Shader "N67"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Sea/N66.outputs:out>
+            float inputs:in2 = 0.6
+            float outputs:out
+        }
+        def Shader "N68"
+        {
+            uniform token info:id = "ND_add_float"
+            float inputs:in1.connect = </Root/Sea/N65.outputs:out>
+            float inputs:in2.connect = </Root/Sea/N67.outputs:out>
+            float outputs:out
+        }
+        def Shader "N69"
+        {
+            uniform token info:id = "ND_subtract_float"
+            float inputs:in1.connect = </Root/Sea/N40.outputs:outx>
+            float inputs:in2 = 0.5
+            float outputs:out
+        }
+        def Shader "N70"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Sea/N69.outputs:out>
+            float inputs:in2.connect = </Root/Sea/N63.outputs:out>
+            float outputs:out
+        }
+        def Shader "N71"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Sea/N70.outputs:out>
+            float inputs:in2 = 0.55
+            float outputs:out
+        }
+        def Shader "N72"
+        {
+            uniform token info:id = "ND_add_float"
+            float inputs:in1.connect = </Root/Sea/N68.outputs:out>
+            float inputs:in2.connect = </Root/Sea/N71.outputs:out>
+            float outputs:out
+        }
+        def Shader "N73"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Sea/N72.outputs:out>
+            float inputs:in2.connect = </Root/Sea/N60.outputs:out>
+            float outputs:out
+        }
+        def Shader "N74"
+        {
+            uniform token info:id = "ND_subtract_float"
+            float inputs:in1.connect = </Root/Sea/N18.outputs:outy>
+            float inputs:in2 = 0.5
+            float outputs:out
+        }
+        def Shader "N75"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Sea/N74.outputs:out>
+            float inputs:in2 = 0.52
+            float outputs:out
+        }
+        def Shader "N76"
+        {
+            uniform token info:id = "ND_subtract_float"
+            float inputs:in1.connect = </Root/Sea/N29.outputs:outx>
+            float inputs:in2 = 0.5
+            float outputs:out
+        }
+        def Shader "N77"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Sea/N76.outputs:out>
+            float inputs:in2 = 0.6
+            float outputs:out
+        }
+        def Shader "N78"
+        {
+            uniform token info:id = "ND_add_float"
+            float inputs:in1.connect = </Root/Sea/N75.outputs:out>
+            float inputs:in2.connect = </Root/Sea/N77.outputs:out>
+            float outputs:out
+        }
+        def Shader "N79"
+        {
+            uniform token info:id = "ND_subtract_float"
+            float inputs:in1.connect = </Root/Sea/N40.outputs:outy>
+            float inputs:in2 = 0.5
+            float outputs:out
+        }
+        def Shader "N80"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Sea/N79.outputs:out>
+            float inputs:in2.connect = </Root/Sea/N63.outputs:out>
+            float outputs:out
+        }
+        def Shader "N81"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Sea/N80.outputs:out>
+            float inputs:in2 = 0.55
+            float outputs:out
+        }
+        def Shader "N82"
+        {
+            uniform token info:id = "ND_add_float"
+            float inputs:in1.connect = </Root/Sea/N78.outputs:out>
+            float inputs:in2.connect = </Root/Sea/N81.outputs:out>
+            float outputs:out
+        }
+        def Shader "N83"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Sea/N82.outputs:out>
+            float inputs:in2.connect = </Root/Sea/N60.outputs:out>
+            float outputs:out
+        }
+        def Shader "N84"
+        {
+            uniform token info:id = "ND_smoothstep_float"
+            float inputs:in.connect = </Root/Sea/N6.outputs:out>
+            float inputs:low = 20
+            float inputs:high = 420
+            float outputs:out
+        }
+        def Shader "N85"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Sea/N84.outputs:out>
+            float inputs:in2 = 0.15
+            float outputs:out
+        }
+        def Shader "N86"
+        {
+            uniform token info:id = "ND_add_float"
+            float inputs:in1.connect = </Root/Sea/N85.outputs:out>
+            float inputs:in2 = 0.1
+            float outputs:out
+        }
+        def Shader "N87"
+        {
+            uniform token info:id = "ND_separate3_vector3"
+            float3 inputs:in.connect = </Root/Sea/N55.outputs:out>
+            float outputs:outx
+            float outputs:outy
+            float outputs:outz
+        }
+        def Shader "N88"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Sea/N87.outputs:outx>
+            float inputs:in2.connect = </Root/Sea/N86.outputs:out>
+            float outputs:out
+        }
+        def Shader "N89"
+        {
+            uniform token info:id = "ND_subtract_float"
+            float inputs:in1.connect = </Root/Sea/N88.outputs:out>
+            float inputs:in2.connect = </Root/Sea/N73.outputs:out>
+            float outputs:out
+        }
+        def Shader "N90"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Sea/N87.outputs:outz>
+            float inputs:in2.connect = </Root/Sea/N86.outputs:out>
+            float outputs:out
+        }
+        def Shader "N91"
+        {
+            uniform token info:id = "ND_subtract_float"
+            float inputs:in1.connect = </Root/Sea/N90.outputs:out>
+            float inputs:in2.connect = </Root/Sea/N83.outputs:out>
+            float outputs:out
+        }
+        def Shader "N92"
+        {
+            uniform token info:id = "ND_combine3_vector3"
+            float inputs:in1.connect = </Root/Sea/N89.outputs:out>
+            float inputs:in2 = 1
+            float inputs:in3.connect = </Root/Sea/N91.outputs:out>
+            float3 outputs:out
+        }
+        def Shader "N93"
+        {
+            uniform token info:id = "ND_normalize_vector3"
+            float3 inputs:in.connect = </Root/Sea/N92.outputs:out>
+            float3 outputs:out
+        }
+        def Shader "N94"
+        {
+            uniform token info:id = "ND_dotproduct_vector3"
+            float3 inputs:in1.connect = </Root/Sea/N93.outputs:out>
+            float3 inputs:in2.connect = </Root/Sea/N55.outputs:out>
+            float outputs:out
+        }
+        def Shader "N95"
+        {
+            uniform token info:id = "ND_clamp_float"
+            float inputs:in.connect = </Root/Sea/N94.outputs:out>
+            float inputs:low = 0.02
+            float inputs:high = 1
+            float outputs:out
+        }
+        def Shader "N96"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Sea/N95.outputs:out>
+            float inputs:in2 = 2
+            float outputs:out
+        }
+        def Shader "N97"
+        {
+            uniform token info:id = "ND_multiply_vector3FA"
+            float3 inputs:in1.connect = </Root/Sea/N93.outputs:out>
+            float inputs:in2.connect = </Root/Sea/N96.outputs:out>
+            float3 outputs:out
+        }
+        def Shader "N98"
+        {
+            uniform token info:id = "ND_subtract_vector3"
+            float3 inputs:in1.connect = </Root/Sea/N97.outputs:out>
+            float3 inputs:in2.connect = </Root/Sea/N55.outputs:out>
+            float3 outputs:out
+        }
+        def Shader "N99"
+        {
+            uniform token info:id = "ND_separate3_vector3"
+            float3 inputs:in.connect = </Root/Sea/N98.outputs:out>
+            float outputs:outx
+            float outputs:outy
+            float outputs:outz
+        }
+        def Shader "N100"
+        {
+            uniform token info:id = "ND_separate3_vector3"
+            float3 inputs:in.connect = </Root/Sea.inputs:Sun>
+            float outputs:outx
+            float outputs:outy
+            float outputs:outz
+        }
+        def Shader "N101"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Sea/N99.outputs:outx>
+            float inputs:in2.connect = </Root/Sea/N100.outputs:outx>
+            float outputs:out
+        }
+        def Shader "N102"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Sea/N99.outputs:outz>
+            float inputs:in2.connect = </Root/Sea/N100.outputs:outz>
+            float outputs:out
+        }
+        def Shader "N103"
+        {
+            uniform token info:id = "ND_add_float"
+            float inputs:in1.connect = </Root/Sea/N101.outputs:out>
+            float inputs:in2.connect = </Root/Sea/N102.outputs:out>
+            float outputs:out
+        }
+        def Shader "N104"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Sea/N103.outputs:out>
+            float inputs:in2 = 0.5
+            float outputs:out
+        }
+        def Shader "N105"
+        {
+            uniform token info:id = "ND_add_float"
+            float inputs:in1.connect = </Root/Sea/N104.outputs:out>
+            float inputs:in2 = 0.5
+            float outputs:out
+        }
+        def Shader "N106"
+        {
+            uniform token info:id = "ND_clamp_float"
+            float inputs:in.connect = </Root/Sea/N105.outputs:out>
+            float inputs:low = 0
+            float inputs:high = 1
+            float outputs:out
+        }
+        def Shader "N107"
+        {
+            uniform token info:id = "ND_power_float"
+            float inputs:in1.connect = </Root/Sea/N106.outputs:out>
+            float inputs:in2 = 5
+            float outputs:out
+        }
+        def Shader "N108"
+        {
+            uniform token info:id = "ND_mix_color3"
+            color3f inputs:fg.connect = </Root/Sea.inputs:Warm>
+            color3f inputs:bg.connect = </Root/Sea.inputs:Cool>
+            float inputs:mix.connect = </Root/Sea/N107.outputs:out>
+            color3f outputs:out
+        }
+        def Shader "N109"
+        {
+            uniform token info:id = "ND_smoothstep_float"
+            float inputs:in.connect = </Root/Sea/N99.outputs:outy>
+            float inputs:low = 0.03
+            float inputs:high = 0.52
+            float outputs:out
+        }
+        def Shader "N110"
+        {
+            uniform token info:id = "ND_mix_color3"
+            color3f inputs:fg.connect = </Root/Sea.inputs:High>
+            color3f inputs:bg.connect = </Root/Sea/N108.outputs:out>
+            float inputs:mix.connect = </Root/Sea/N109.outputs:out>
+            color3f outputs:out
+        }
+        def Shader "N111"
+        {
+            uniform token info:id = "ND_constant_float"
+            float inputs:value = 1
+            float outputs:out
+        }
+        def Shader "N112"
+        {
+            uniform token info:id = "ND_subtract_float"
+            float inputs:in1.connect = </Root/Sea/N111.outputs:out>
+            float inputs:in2.connect = </Root/Sea/N95.outputs:out>
+            float outputs:out
+        }
+        def Shader "N113"
+        {
+            uniform token info:id = "ND_power_float"
+            float inputs:in1.connect = </Root/Sea/N112.outputs:out>
+            float inputs:in2 = 5
+            float outputs:out
+        }
+        def Shader "N114"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Sea/N113.outputs:out>
+            float inputs:in2 = 0.98
+            float outputs:out
+        }
+        def Shader "N115"
+        {
+            uniform token info:id = "ND_add_float"
+            float inputs:in1.connect = </Root/Sea/N114.outputs:out>
+            float inputs:in2 = 0.02
+            float outputs:out
+        }
+        def Shader "N116"
+        {
+            uniform token info:id = "ND_subtract_float"
+            float inputs:in1.connect = </Root/Sea/N18.outputs:outz>
+            float inputs:in2 = 0.5
+            float outputs:out
+        }
+        def Shader "N117"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Sea/N116.outputs:out>
+            float inputs:in2 = 0.9
+            float outputs:out
+        }
+        def Shader "N118"
+        {
+            uniform token info:id = "ND_add_float"
+            float inputs:in1.connect = </Root/Sea/N57.outputs:outx>
+            float inputs:in2.connect = </Root/Sea/N117.outputs:out>
+            float outputs:out
+        }
+        def Shader "N119"
+        {
+            uniform token info:id = "ND_smoothstep_float"
+            float inputs:in.connect = </Root/Sea/N118.outputs:out>
+            float inputs:low = 0.35
+            float inputs:high = 3
+            float outputs:out
+        }
+        def Shader "N120"
+        {
+            uniform token info:id = "ND_mix_color3"
+            color3f inputs:fg.connect = </Root/Sea.inputs:Deep>
+            color3f inputs:bg.connect = </Root/Sea.inputs:Clear>
+            float inputs:mix.connect = </Root/Sea/N119.outputs:out>
+            color3f outputs:out
+        }
+        def Shader "N121"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Sea/N29.outputs:outz>
+            float inputs:in2 = 0.5
+            float outputs:out
+        }
+        def Shader "N122"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Sea/N18.outputs:outz>
+            float inputs:in2 = 0.6
+            float outputs:out
+        }
+        def Shader "N123"
+        {
+            uniform token info:id = "ND_add_float"
+            float inputs:in1.connect = </Root/Sea/N121.outputs:out>
+            float inputs:in2.connect = </Root/Sea/N122.outputs:out>
+            float outputs:out
+        }
+        def Shader "N124"
+        {
+            uniform token info:id = "ND_smoothstep_float"
+            float inputs:in.connect = </Root/Sea/N123.outputs:out>
+            float inputs:low = 0.45
+            float inputs:high = 0.95
+            float outputs:out
+        }
+        def Shader "N125"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Sea/N124.outputs:out>
+            float inputs:in2 = 0.2
+            float outputs:out
+        }
+        def Shader "N126"
+        {
+            uniform token info:id = "ND_multiply_color3FA"
+            color3f inputs:in1.connect = </Root/Sea.inputs:Clear>
+            float inputs:in2.connect = </Root/Sea/N125.outputs:out>
+            color3f outputs:out
+        }
+        def Shader "N127"
+        {
+            uniform token info:id = "ND_add_color3"
+            color3f inputs:in1.connect = </Root/Sea/N120.outputs:out>
+            color3f inputs:in2.connect = </Root/Sea/N126.outputs:out>
+            color3f outputs:out
+        }
+        def Shader "N128"
+        {
+            uniform token info:id = "ND_smoothstep_float"
+            float inputs:in.connect = </Root/Sea/N57.outputs:outx>
+            float inputs:low = 0
+            float inputs:high = 0.7
+            float outputs:out
+        }
+        def Shader "N129"
+        {
+            uniform token info:id = "ND_mix_color3"
+            color3f inputs:fg.connect = </Root/Sea/N127.outputs:out>
+            color3f inputs:bg.connect = </Root/Sea.inputs:Sand>
+            float inputs:mix.connect = </Root/Sea/N128.outputs:out>
+            color3f outputs:out
+        }
+        def Shader "N130"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Sea/N29.outputs:outz>
+            float inputs:in2 = 0.55
+            float outputs:out
+        }
+        def Shader "N131"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Sea/N18.outputs:outz>
+            float inputs:in2 = 0.45
+            float outputs:out
+        }
+        def Shader "N132"
+        {
+            uniform token info:id = "ND_add_float"
+            float inputs:in1.connect = </Root/Sea/N130.outputs:out>
+            float inputs:in2.connect = </Root/Sea/N131.outputs:out>
+            float outputs:out
+        }
+        def Shader "N133"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Sea/N57.outputs:outx>
+            float inputs:in2 = 0.92
+            float outputs:out
+        }
+        def Shader "N134"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Sea/N7.outputs:out>
+            float inputs:in2 = 0.095
+            float outputs:out
+        }
+        def Shader "N135"
+        {
+            uniform token info:id = "ND_add_float"
+            float inputs:in1.connect = </Root/Sea/N133.outputs:out>
+            float inputs:in2.connect = </Root/Sea/N134.outputs:out>
+            float outputs:out
+        }
+        def Shader "N136"
+        {
+            uniform token info:id = "ND_subtract_float"
+            float inputs:in1.connect = </Root/Sea/N18.outputs:outz>
+            float inputs:in2 = 0.5
+            float outputs:out
+        }
+        def Shader "N137"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Sea/N136.outputs:out>
+            float inputs:in2 = 0.75
+            float outputs:out
+        }
+        def Shader "N138"
+        {
+            uniform token info:id = "ND_add_float"
+            float inputs:in1.connect = </Root/Sea/N135.outputs:out>
+            float inputs:in2.connect = </Root/Sea/N137.outputs:out>
+            float outputs:out
+        }
+        def Shader "N139"
+        {
+            uniform token info:id = "ND_add_float"
+            float inputs:in1.connect = </Root/Sea/N138.outputs:out>
+            float inputs:in2 = 40
+            float outputs:out
+        }
+        def Shader "N140"
+        {
+            uniform token info:id = "ND_modulo_float"
+            float inputs:in1.connect = </Root/Sea/N139.outputs:out>
+            float inputs:in2 = 1
+            float outputs:out
+        }
+        def Shader "N141"
+        {
+            uniform token info:id = "ND_smoothstep_float"
+            float inputs:in.connect = </Root/Sea/N140.outputs:out>
+            float inputs:low = 0.56
+            float inputs:high = 0.9
+            float outputs:out
+        }
+        def Shader "N142"
+        {
+            uniform token info:id = "ND_smoothstep_float"
+            float inputs:in.connect = </Root/Sea/N140.outputs:out>
+            float inputs:low = 0.93
+            float inputs:high = 1
+            float outputs:out
+        }
+        def Shader "N143"
+        {
+            uniform token info:id = "ND_constant_float"
+            float inputs:value = 1
+            float outputs:out
+        }
+        def Shader "N144"
+        {
+            uniform token info:id = "ND_subtract_float"
+            float inputs:in1.connect = </Root/Sea/N143.outputs:out>
+            float inputs:in2.connect = </Root/Sea/N142.outputs:out>
+            float outputs:out
+        }
+        def Shader "N145"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Sea/N141.outputs:out>
+            float inputs:in2.connect = </Root/Sea/N144.outputs:out>
+            float outputs:out
+        }
+        def Shader "N146"
+        {
+            uniform token info:id = "ND_smoothstep_float"
+            float inputs:in.connect = </Root/Sea/N57.outputs:outx>
+            float inputs:low = 0.9
+            float inputs:high = 2.3
+            float outputs:out
+        }
+        def Shader "N147"
+        {
+            uniform token info:id = "ND_constant_float"
+            float inputs:value = 1
+            float outputs:out
+        }
+        def Shader "N148"
+        {
+            uniform token info:id = "ND_subtract_float"
+            float inputs:in1.connect = </Root/Sea/N147.outputs:out>
+            float inputs:in2.connect = </Root/Sea/N146.outputs:out>
+            float outputs:out
+        }
+        def Shader "N149"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Sea/N145.outputs:out>
+            float inputs:in2.connect = </Root/Sea/N148.outputs:out>
+            float outputs:out
+        }
+        def Shader "N150"
+        {
+            uniform token info:id = "ND_smoothstep_float"
+            float inputs:in.connect = </Root/Sea/N57.outputs:outx>
+            float inputs:low = 0.05
+            float inputs:high = 0.25
+            float outputs:out
+        }
+        def Shader "N151"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Sea/N149.outputs:out>
+            float inputs:in2.connect = </Root/Sea/N150.outputs:out>
+            float outputs:out
+        }
+        def Shader "N152"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Sea/N145.outputs:out>
+            float inputs:in2 = 0.24
+            float outputs:out
+        }
+        def Shader "N153"
+        {
+            uniform token info:id = "ND_add_float"
+            float inputs:in1.connect = </Root/Sea/N132.outputs:out>
+            float inputs:in2.connect = </Root/Sea/N152.outputs:out>
+            float outputs:out
+        }
+        def Shader "N154"
+        {
+            uniform token info:id = "ND_smoothstep_float"
+            float inputs:in.connect = </Root/Sea/N153.outputs:out>
+            float inputs:low = 0.4
+            float inputs:high = 0.6
+            float outputs:out
+        }
+        def Shader "N155"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Sea/N151.outputs:out>
+            float inputs:in2.connect = </Root/Sea/N154.outputs:out>
+            float outputs:out
+        }
+        def Shader "N156"
+        {
+            uniform token info:id = "ND_smoothstep_float"
+            float inputs:in.connect = </Root/Sea/N140.outputs:out>
+            float inputs:low = 0.84
+            float inputs:high = 0.93
+            float outputs:out
+        }
+        def Shader "N157"
+        {
+            uniform token info:id = "ND_smoothstep_float"
+            float inputs:in.connect = </Root/Sea/N140.outputs:out>
+            float inputs:low = 0.95
+            float inputs:high = 1
+            float outputs:out
+        }
+        def Shader "N158"
+        {
+            uniform token info:id = "ND_constant_float"
+            float inputs:value = 1
+            float outputs:out
+        }
+        def Shader "N159"
+        {
+            uniform token info:id = "ND_subtract_float"
+            float inputs:in1.connect = </Root/Sea/N158.outputs:out>
+            float inputs:in2.connect = </Root/Sea/N157.outputs:out>
+            float outputs:out
+        }
+        def Shader "N160"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Sea/N156.outputs:out>
+            float inputs:in2.connect = </Root/Sea/N159.outputs:out>
+            float outputs:out
+        }
+        def Shader "N161"
+        {
+            uniform token info:id = "ND_smoothstep_float"
+            float inputs:in.connect = </Root/Sea/N57.outputs:outx>
+            float inputs:low = 1.2
+            float inputs:high = 2.5
+            float outputs:out
+        }
+        def Shader "N162"
+        {
+            uniform token info:id = "ND_constant_float"
+            float inputs:value = 1
+            float outputs:out
+        }
+        def Shader "N163"
+        {
+            uniform token info:id = "ND_subtract_float"
+            float inputs:in1.connect = </Root/Sea/N162.outputs:out>
+            float inputs:in2.connect = </Root/Sea/N161.outputs:out>
+            float outputs:out
+        }
+        def Shader "N164"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Sea/N160.outputs:out>
+            float inputs:in2.connect = </Root/Sea/N163.outputs:out>
+            float outputs:out
+        }
+        def Shader "N165"
+        {
+            uniform token info:id = "ND_smoothstep_float"
+            float inputs:in.connect = </Root/Sea/N57.outputs:outx>
+            float inputs:low = 0.06
+            float inputs:high = 0.3
+            float outputs:out
+        }
+        def Shader "N166"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Sea/N164.outputs:out>
+            float inputs:in2.connect = </Root/Sea/N165.outputs:out>
+            float outputs:out
+        }
+        def Shader "N167"
+        {
+            uniform token info:id = "ND_smoothstep_float"
+            float inputs:in.connect = </Root/Sea/N57.outputs:outx>
+            float inputs:low = 0.1
+            float inputs:high = 1.25
+            float outputs:out
+        }
+        def Shader "N168"
+        {
+            uniform token info:id = "ND_constant_float"
+            float inputs:value = 1
+            float outputs:out
+        }
+        def Shader "N169"
+        {
+            uniform token info:id = "ND_subtract_float"
+            float inputs:in1.connect = </Root/Sea/N168.outputs:out>
+            float inputs:in2.connect = </Root/Sea/N167.outputs:out>
+            float outputs:out
+        }
+        def Shader "N170"
+        {
+            uniform token info:id = "ND_smoothstep_float"
+            float inputs:in.connect = </Root/Sea/N132.outputs:out>
+            float inputs:low = 0.46
+            float inputs:high = 0.64
+            float outputs:out
+        }
+        def Shader "N171"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Sea/N169.outputs:out>
+            float inputs:in2.connect = </Root/Sea/N170.outputs:out>
+            float outputs:out
+        }
+        def Shader "N172"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Sea/N171.outputs:out>
+            float inputs:in2 = 0.7
+            float outputs:out
+        }
+        def Shader "N173"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Sea/N18.outputs:outz>
+            float inputs:in2 = 0.6
+            float outputs:out
+        }
+        def Shader "N174"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Sea/N29.outputs:outz>
+            float inputs:in2 = 0.4
+            float outputs:out
+        }
+        def Shader "N175"
+        {
+            uniform token info:id = "ND_add_float"
+            float inputs:in1.connect = </Root/Sea/N173.outputs:out>
+            float inputs:in2.connect = </Root/Sea/N174.outputs:out>
+            float outputs:out
+        }
+        def Shader "N176"
+        {
+            uniform token info:id = "ND_smoothstep_float"
+            float inputs:in.connect = </Root/Sea/N175.outputs:out>
+            float inputs:low = 0.8
+            float inputs:high = 0.92
+            float outputs:out
+        }
+        def Shader "N177"
+        {
+            uniform token info:id = "ND_smoothstep_float"
+            float inputs:in.connect = </Root/Sea/N57.outputs:outx>
+            float inputs:low = 1.8
+            float inputs:high = 3.2
+            float outputs:out
+        }
+        def Shader "N178"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Sea/N176.outputs:out>
+            float inputs:in2.connect = </Root/Sea/N177.outputs:out>
+            float outputs:out
+        }
+        def Shader "N179"
+        {
+            uniform token info:id = "ND_smoothstep_float"
+            float inputs:in.connect = </Root/Sea/N6.outputs:out>
+            float inputs:low = 60
+            float inputs:high = 320
+            float outputs:out
+        }
+        def Shader "N180"
+        {
+            uniform token info:id = "ND_constant_float"
+            float inputs:value = 1
+            float outputs:out
+        }
+        def Shader "N181"
+        {
+            uniform token info:id = "ND_subtract_float"
+            float inputs:in1.connect = </Root/Sea/N180.outputs:out>
+            float inputs:in2.connect = </Root/Sea/N179.outputs:out>
+            float outputs:out
+        }
+        def Shader "N182"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Sea/N178.outputs:out>
+            float inputs:in2.connect = </Root/Sea/N181.outputs:out>
+            float outputs:out
+        }
+        def Shader "N183"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Sea/N182.outputs:out>
+            float inputs:in2 = 0.34
+            float outputs:out
+        }
+        def Shader "N184"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Sea/N155.outputs:out>
+            float inputs:in2 = 0.95
+            float outputs:out
+        }
+        def Shader "N185"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Sea/N166.outputs:out>
+            float inputs:in2 = 0.75
+            float outputs:out
+        }
+        def Shader "N186"
+        {
+            uniform token info:id = "ND_add_float"
+            float inputs:in1.connect = </Root/Sea/N184.outputs:out>
+            float inputs:in2.connect = </Root/Sea/N185.outputs:out>
+            float outputs:out
+        }
+        def Shader "N187"
+        {
+            uniform token info:id = "ND_add_float"
+            float inputs:in1.connect = </Root/Sea/N186.outputs:out>
+            float inputs:in2.connect = </Root/Sea/N172.outputs:out>
+            float outputs:out
+        }
+        def Shader "N188"
+        {
+            uniform token info:id = "ND_add_float"
+            float inputs:in1.connect = </Root/Sea/N187.outputs:out>
+            float inputs:in2.connect = </Root/Sea/N183.outputs:out>
+            float outputs:out
+        }
+        def Shader "N189"
+        {
+            uniform token info:id = "ND_clamp_float"
+            float inputs:in.connect = </Root/Sea/N188.outputs:out>
+            float inputs:low = 0
+            float inputs:high = 1
+            float outputs:out
+        }
+        def Shader "N190"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Sea/N115.outputs:out>
+            float inputs:in2 = 0.92
+            float outputs:out
+        }
+        def Shader "N191"
+        {
+            uniform token info:id = "ND_clamp_float"
+            float inputs:in.connect = </Root/Sea/N190.outputs:out>
+            float inputs:low = 0
+            float inputs:high = 1
+            float outputs:out
+        }
+        def Shader "N192"
+        {
+            uniform token info:id = "ND_mix_color3"
+            color3f inputs:fg.connect = </Root/Sea/N110.outputs:out>
+            color3f inputs:bg.connect = </Root/Sea/N129.outputs:out>
+            float inputs:mix.connect = </Root/Sea/N191.outputs:out>
+            color3f outputs:out
+        }
+        def Shader "N193"
+        {
+            uniform token info:id = "ND_add_vector3"
+            float3 inputs:in1.connect = </Root/Sea/N55.outputs:out>
+            float3 inputs:in2.connect = </Root/Sea.inputs:Sun>
+            float3 outputs:out
+        }
+        def Shader "N194"
+        {
+            uniform token info:id = "ND_separate3_vector3"
+            float3 inputs:in.connect = </Root/Sea/N193.outputs:out>
+            float outputs:outx
+            float outputs:outy
+            float outputs:outz
+        }
+        def Shader "N195"
+        {
+            uniform token info:id = "ND_divide_float"
+            float inputs:in1.connect = </Root/Sea/N194.outputs:outx>
+            float inputs:in2.connect = </Root/Sea/N194.outputs:outy>
+            float outputs:out
+        }
+        def Shader "N196"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Sea/N73.outputs:out>
+            float inputs:in2 = 0.6
+            float outputs:out
+        }
+        def Shader "N197"
+        {
+            uniform token info:id = "ND_subtract_float"
+            float inputs:in1.connect = </Root/Sea/N195.outputs:out>
+            float inputs:in2.connect = </Root/Sea/N196.outputs:out>
+            float outputs:out
+        }
+        def Shader "N198"
+        {
+            uniform token info:id = "ND_divide_float"
+            float inputs:in1.connect = </Root/Sea/N194.outputs:outz>
+            float inputs:in2.connect = </Root/Sea/N194.outputs:outy>
+            float outputs:out
+        }
+        def Shader "N199"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Sea/N83.outputs:out>
+            float inputs:in2 = 0.6
+            float outputs:out
+        }
+        def Shader "N200"
+        {
+            uniform token info:id = "ND_subtract_float"
+            float inputs:in1.connect = </Root/Sea/N198.outputs:out>
+            float inputs:in2.connect = </Root/Sea/N199.outputs:out>
+            float outputs:out
+        }
+        def Shader "N201"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Sea/N197.outputs:out>
+            float inputs:in2.connect = </Root/Sea/N197.outputs:out>
+            float outputs:out
+        }
+        def Shader "N202"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Sea/N200.outputs:out>
+            float inputs:in2.connect = </Root/Sea/N200.outputs:out>
+            float outputs:out
+        }
+        def Shader "N203"
+        {
+            uniform token info:id = "ND_add_float"
+            float inputs:in1.connect = </Root/Sea/N201.outputs:out>
+            float inputs:in2.connect = </Root/Sea/N202.outputs:out>
+            float outputs:out
+        }
+        def Shader "N204"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Sea/N203.outputs:out>
+            float inputs:in2 = -4.59137
+            float outputs:out
+        }
+        def Shader "N205"
+        {
+            uniform token info:id = "ND_exp_float"
+            float inputs:in.connect = </Root/Sea/N204.outputs:out>
+            float outputs:out
+        }
+        def Shader "N206"
+        {
+            uniform token info:id = "ND_smoothstep_float"
+            float inputs:in.connect = </Root/Sea/N6.outputs:out>
+            float inputs:low = 120
+            float inputs:high = 420
+            float outputs:out
+        }
+        def Shader "N207"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Sea/N40.outputs:outz>
+            float inputs:in2 = 0.55
+            float outputs:out
+        }
+        def Shader "N208"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Sea/N29.outputs:outx>
+            float inputs:in2 = 0.45
+            float outputs:out
+        }
+        def Shader "N209"
+        {
+            uniform token info:id = "ND_add_float"
+            float inputs:in1.connect = </Root/Sea/N207.outputs:out>
+            float inputs:in2.connect = </Root/Sea/N208.outputs:out>
+            float outputs:out
+        }
+        def Shader "N210"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Sea/N29.outputs:outz>
+            float inputs:in2 = 0.5
+            float outputs:out
+        }
+        def Shader "N211"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Sea/N18.outputs:outx>
+            float inputs:in2 = 0.5
+            float outputs:out
+        }
+        def Shader "N212"
+        {
+            uniform token info:id = "ND_add_float"
+            float inputs:in1.connect = </Root/Sea/N210.outputs:out>
+            float inputs:in2.connect = </Root/Sea/N211.outputs:out>
+            float outputs:out
+        }
+        def Shader "N213"
+        {
+            uniform token info:id = "ND_mix_float"
+            float inputs:fg.connect = </Root/Sea/N212.outputs:out>
+            float inputs:bg.connect = </Root/Sea/N209.outputs:out>
+            float inputs:mix.connect = </Root/Sea/N206.outputs:out>
+            float outputs:out
+        }
+        def Shader "N214"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Sea/N205.outputs:out>
+            float inputs:in2 = 0.86
+            float outputs:out
+        }
+        def Shader "N215"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Sea/N213.outputs:out>
+            float inputs:in2 = 0.62
+            float outputs:out
+        }
+        def Shader "N216"
+        {
+            uniform token info:id = "ND_add_float"
+            float inputs:in1.connect = </Root/Sea/N214.outputs:out>
+            float inputs:in2.connect = </Root/Sea/N215.outputs:out>
+            float outputs:out
+        }
+        def Shader "N217"
+        {
+            uniform token info:id = "ND_smoothstep_float"
+            float inputs:in.connect = </Root/Sea/N216.outputs:out>
+            float inputs:low = 0.74
+            float inputs:high = 0.98
+            float outputs:out
+        }
+        def Shader "N218"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Sea/N205.outputs:out>
+            float inputs:in2 = 0.86
+            float outputs:out
+        }
+        def Shader "N219"
+        {
+            uniform token info:id = "ND_add_float"
+            float inputs:in1.connect = </Root/Sea/N218.outputs:out>
+            float inputs:in2 = 0.14
+            float outputs:out
+        }
+        def Shader "N220"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Sea/N217.outputs:out>
+            float inputs:in2.connect = </Root/Sea/N219.outputs:out>
+            float outputs:out
+        }
+        def Shader "N221"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Sea/N205.outputs:out>
+            float inputs:in2.connect = </Root/Sea/N205.outputs:out>
+            float outputs:out
+        }
+        def Shader "N222"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Sea/N221.outputs:out>
+            float inputs:in2 = 0.16
+            float outputs:out
+        }
+        def Shader "N223"
+        {
+            uniform token info:id = "ND_add_float"
+            float inputs:in1.connect = </Root/Sea/N220.outputs:out>
+            float inputs:in2.connect = </Root/Sea/N222.outputs:out>
+            float outputs:out
+        }
+        def Shader "N224"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Sea/N189.outputs:out>
+            float inputs:in2 = 0.8
+            float outputs:out
+        }
+        def Shader "N225"
+        {
+            uniform token info:id = "ND_constant_float"
+            float inputs:value = 1
+            float outputs:out
+        }
+        def Shader "N226"
+        {
+            uniform token info:id = "ND_subtract_float"
+            float inputs:in1.connect = </Root/Sea/N225.outputs:out>
+            float inputs:in2.connect = </Root/Sea/N224.outputs:out>
+            float outputs:out
+        }
+        def Shader "N227"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Sea/N223.outputs:out>
+            float inputs:in2.connect = </Root/Sea/N226.outputs:out>
+            float outputs:out
+        }
+        def Shader "N228"
+        {
+            uniform token info:id = "ND_smoothstep_float"
+            float inputs:in.connect = </Root/Sea/N57.outputs:outx>
+            float inputs:low = 0.05
+            float inputs:high = 0.8
+            float outputs:out
+        }
+        def Shader "N229"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Sea/N227.outputs:out>
+            float inputs:in2.connect = </Root/Sea/N228.outputs:out>
+            float outputs:out
+        }
+        def Shader "N230"
+        {
+            uniform token info:id = "ND_multiply_color3FA"
+            color3f inputs:in1.connect = </Root/Sea.inputs:Glint>
+            float inputs:in2.connect = </Root/Sea/N229.outputs:out>
+            color3f outputs:out
+        }
+        def Shader "N231"
+        {
+            uniform token info:id = "ND_add_color3"
+            color3f inputs:in1.connect = </Root/Sea/N192.outputs:out>
+            color3f inputs:in2.connect = </Root/Sea/N230.outputs:out>
+            color3f outputs:out
+        }
+        def Shader "N232"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Sea/N40.outputs:outz>
+            float inputs:in2 = 0.25
+            float outputs:out
+        }
+        def Shader "N233"
+        {
+            uniform token info:id = "ND_add_float"
+            float inputs:in1.connect = </Root/Sea/N232.outputs:out>
+            float inputs:in2 = 0.8
+            float outputs:out
+        }
+        def Shader "N234"
+        {
+            uniform token info:id = "ND_multiply_color3FA"
+            color3f inputs:in1.connect = </Root/Sea.inputs:Foam>
+            float inputs:in2.connect = </Root/Sea/N233.outputs:out>
+            color3f outputs:out
+        }
+        def Shader "N235"
+        {
+            uniform token info:id = "ND_mix_color3"
+            color3f inputs:fg.connect = </Root/Sea/N234.outputs:out>
+            color3f inputs:bg.connect = </Root/Sea/N231.outputs:out>
+            float inputs:mix.connect = </Root/Sea/N189.outputs:out>
+            color3f outputs:out
+        }
+        def Shader "N236"
+        {
+            uniform token info:id = "ND_realitykit_unlit_surfaceshader"
+            color3f inputs:color.connect = </Root/Sea/N235.outputs:out>
+            float inputs:opacity = 1
+            bool inputs:applyPostProcessToneMap = 1
+            bool inputs:hasPremultipliedAlpha = 0
+            token outputs:out
+        }
+    }
+    def Material "Shore"
+    {
+        asset inputs:Waves = @@
+        float3 inputs:Sun = (0.75, 0.16, -0.63)
+        color3f inputs:Glint = (6.6, 3.8, 1.6)
+        color3f inputs:High = (0.15, 0.235, 0.37)
+        color3f inputs:Cool = (0.56, 0.41, 0.42)
+        color3f inputs:Warm = (1.55, 0.84, 0.38)
+        color3f inputs:Damp = (0.1, 0.062, 0.036)
+        color3f inputs:Foam = (1.02, 0.82, 0.66)
+        token outputs:mtlx:surface.connect = </Root/Shore/N169.outputs:out>
+        def Shader "N1"
+        {
+            uniform token info:id = "ND_position_vector3"
+            string inputs:space = "world"
+            float3 outputs:out
+        }
+        def Shader "N2"
+        {
+            uniform token info:id = "ND_separate3_vector3"
+            float3 inputs:in.connect = </Root/Shore/N1.outputs:out>
+            float outputs:outx
+            float outputs:outy
+            float outputs:outz
+        }
+        def Shader "N3"
+        {
+            uniform token info:id = "ND_position_vector3"
+            string inputs:space = "world"
+            float3 outputs:out
+        }
+        def Shader "N4"
+        {
+            uniform token info:id = "ND_realitykit_cameraposition_vector3"
+            float3 outputs:out
+        }
+        def Shader "N5"
+        {
+            uniform token info:id = "ND_subtract_vector3"
+            float3 inputs:in1.connect = </Root/Shore/N3.outputs:out>
+            float3 inputs:in2.connect = </Root/Shore/N4.outputs:out>
+            float3 outputs:out
+        }
+        def Shader "N6"
+        {
+            uniform token info:id = "ND_magnitude_vector3"
+            float3 inputs:in.connect = </Root/Shore/N5.outputs:out>
+            float outputs:out
+        }
+        def Shader "N7"
+        {
+            uniform token info:id = "ND_time_float"
+            float outputs:out
+        }
+        def Shader "N8"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Shore/N2.outputs:outx>
+            float inputs:in2 = 0.0137
+            float outputs:out
+        }
+        def Shader "N9"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Shore/N7.outputs:out>
+            float inputs:in2 = 0.0042
+            float outputs:out
+        }
+        def Shader "N10"
+        {
+            uniform token info:id = "ND_add_float"
+            float inputs:in1.connect = </Root/Shore/N8.outputs:out>
+            float inputs:in2.connect = </Root/Shore/N9.outputs:out>
+            float outputs:out
+        }
+        def Shader "N11"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Shore/N2.outputs:outz>
+            float inputs:in2 = 0.0137
+            float outputs:out
+        }
+        def Shader "N12"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Shore/N7.outputs:out>
+            float inputs:in2 = 0.0026
+            float outputs:out
+        }
+        def Shader "N13"
+        {
+            uniform token info:id = "ND_add_float"
+            float inputs:in1.connect = </Root/Shore/N11.outputs:out>
+            float inputs:in2.connect = </Root/Shore/N12.outputs:out>
+            float outputs:out
+        }
+        def Shader "N14"
+        {
+            uniform token info:id = "ND_combine2_vector2"
+            float inputs:in1.connect = </Root/Shore/N10.outputs:out>
+            float inputs:in2.connect = </Root/Shore/N13.outputs:out>
+            float2 outputs:out
+        }
+        def Shader "N15"
+        {
+            uniform token info:id = "ND_RealityKitTexture2D_vector4"
+            asset inputs:file.connect = </Root/Shore.inputs:Waves>
+            float2 inputs:texcoord.connect = </Root/Shore/N14.outputs:out>
+            bool inputs:no_flip_v = 1
+            string inputs:u_wrap_mode = "repeat"
+            string inputs:v_wrap_mode = "repeat"
+            string inputs:mag_filter = "linear"
+            string inputs:min_filter = "linear"
+            string inputs:mip_filter = "linear"
+            int inputs:max_anisotropy = 6
+            float4 outputs:out
+        }
+        def Shader "N16"
+        {
+            uniform token info:id = "ND_separate4_vector4"
+            float4 inputs:in.connect = </Root/Shore/N15.outputs:out>
+            float outputs:outx
+            float outputs:outy
+            float outputs:outz
+            float outputs:outw
+        }
+        def Shader "N17"
+        {
+            uniform token info:id = "ND_combine3_vector3"
+            float inputs:in1.connect = </Root/Shore/N16.outputs:outx>
+            float inputs:in2.connect = </Root/Shore/N16.outputs:outy>
+            float inputs:in3.connect = </Root/Shore/N16.outputs:outz>
+            float3 outputs:out
+        }
+        def Shader "N18"
+        {
+            uniform token info:id = "ND_separate3_vector3"
+            float3 inputs:in.connect = </Root/Shore/N17.outputs:out>
+            float outputs:outx
+            float outputs:outy
+            float outputs:outz
+        }
+        def Shader "N19"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Shore/N2.outputs:outz>
+            float inputs:in2 = 0.051
+            float outputs:out
+        }
+        def Shader "N20"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Shore/N7.outputs:out>
+            float inputs:in2 = -0.0098
+            float outputs:out
+        }
+        def Shader "N21"
+        {
+            uniform token info:id = "ND_add_float"
+            float inputs:in1.connect = </Root/Shore/N19.outputs:out>
+            float inputs:in2.connect = </Root/Shore/N20.outputs:out>
+            float outputs:out
+        }
+        def Shader "N22"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Shore/N2.outputs:outx>
+            float inputs:in2 = 0.051
+            float outputs:out
+        }
+        def Shader "N23"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Shore/N7.outputs:out>
+            float inputs:in2 = 0.0076
+            float outputs:out
+        }
+        def Shader "N24"
+        {
+            uniform token info:id = "ND_add_float"
+            float inputs:in1.connect = </Root/Shore/N22.outputs:out>
+            float inputs:in2.connect = </Root/Shore/N23.outputs:out>
+            float outputs:out
+        }
+        def Shader "N25"
+        {
+            uniform token info:id = "ND_combine2_vector2"
+            float inputs:in1.connect = </Root/Shore/N21.outputs:out>
+            float inputs:in2.connect = </Root/Shore/N24.outputs:out>
+            float2 outputs:out
+        }
+        def Shader "N26"
+        {
+            uniform token info:id = "ND_RealityKitTexture2D_vector4"
+            asset inputs:file.connect = </Root/Shore.inputs:Waves>
+            float2 inputs:texcoord.connect = </Root/Shore/N25.outputs:out>
+            bool inputs:no_flip_v = 1
+            string inputs:u_wrap_mode = "repeat"
+            string inputs:v_wrap_mode = "repeat"
+            string inputs:mag_filter = "linear"
+            string inputs:min_filter = "linear"
+            string inputs:mip_filter = "linear"
+            int inputs:max_anisotropy = 6
+            float4 outputs:out
+        }
+        def Shader "N27"
+        {
+            uniform token info:id = "ND_separate4_vector4"
+            float4 inputs:in.connect = </Root/Shore/N26.outputs:out>
+            float outputs:outx
+            float outputs:outy
+            float outputs:outz
+            float outputs:outw
+        }
+        def Shader "N28"
+        {
+            uniform token info:id = "ND_combine3_vector3"
+            float inputs:in1.connect = </Root/Shore/N27.outputs:outx>
+            float inputs:in2.connect = </Root/Shore/N27.outputs:outy>
+            float inputs:in3.connect = </Root/Shore/N27.outputs:outz>
+            float3 outputs:out
+        }
+        def Shader "N29"
+        {
+            uniform token info:id = "ND_separate3_vector3"
+            float3 inputs:in.connect = </Root/Shore/N28.outputs:out>
+            float outputs:outx
+            float outputs:outy
+            float outputs:outz
+        }
+        def Shader "N30"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Shore/N2.outputs:outx>
+            float inputs:in2 = 0.19
+            float outputs:out
+        }
+        def Shader "N31"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Shore/N7.outputs:out>
+            float inputs:in2 = 0.027
+            float outputs:out
+        }
+        def Shader "N32"
+        {
+            uniform token info:id = "ND_add_float"
+            float inputs:in1.connect = </Root/Shore/N30.outputs:out>
+            float inputs:in2.connect = </Root/Shore/N31.outputs:out>
+            float outputs:out
+        }
+        def Shader "N33"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Shore/N2.outputs:outz>
+            float inputs:in2 = 0.19
+            float outputs:out
+        }
+        def Shader "N34"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Shore/N7.outputs:out>
+            float inputs:in2 = -0.021
+            float outputs:out
+        }
+        def Shader "N35"
+        {
+            uniform token info:id = "ND_add_float"
+            float inputs:in1.connect = </Root/Shore/N33.outputs:out>
+            float inputs:in2.connect = </Root/Shore/N34.outputs:out>
+            float outputs:out
+        }
+        def Shader "N36"
+        {
+            uniform token info:id = "ND_combine2_vector2"
+            float inputs:in1.connect = </Root/Shore/N32.outputs:out>
+            float inputs:in2.connect = </Root/Shore/N35.outputs:out>
+            float2 outputs:out
+        }
+        def Shader "N37"
+        {
+            uniform token info:id = "ND_RealityKitTexture2D_vector4"
+            asset inputs:file.connect = </Root/Shore.inputs:Waves>
+            float2 inputs:texcoord.connect = </Root/Shore/N36.outputs:out>
+            bool inputs:no_flip_v = 1
+            string inputs:u_wrap_mode = "repeat"
+            string inputs:v_wrap_mode = "repeat"
+            string inputs:mag_filter = "linear"
+            string inputs:min_filter = "linear"
+            string inputs:mip_filter = "linear"
+            int inputs:max_anisotropy = 2
+            float4 outputs:out
+        }
+        def Shader "N38"
+        {
+            uniform token info:id = "ND_separate4_vector4"
+            float4 inputs:in.connect = </Root/Shore/N37.outputs:out>
+            float outputs:outx
+            float outputs:outy
+            float outputs:outz
+            float outputs:outw
+        }
+        def Shader "N39"
+        {
+            uniform token info:id = "ND_combine3_vector3"
+            float inputs:in1.connect = </Root/Shore/N38.outputs:outx>
+            float inputs:in2.connect = </Root/Shore/N38.outputs:outy>
+            float inputs:in3.connect = </Root/Shore/N38.outputs:outz>
+            float3 outputs:out
+        }
+        def Shader "N40"
+        {
+            uniform token info:id = "ND_separate3_vector3"
+            float3 inputs:in.connect = </Root/Shore/N39.outputs:out>
+            float outputs:outx
+            float outputs:outy
+            float outputs:outz
+        }
+        def Shader "N41"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Shore/N7.outputs:out>
+            float inputs:in2 = 0.62
+            float outputs:out
+        }
+        def Shader "N42"
+        {
+            uniform token info:id = "ND_add_float"
+            float inputs:in1.connect = </Root/Shore/N18.outputs:outz>
+            float inputs:in2.connect = </Root/Shore/N29.outputs:outz>
+            float outputs:out
+        }
+        def Shader "N43"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Shore/N42.outputs:out>
+            float inputs:in2 = 3.2
+            float outputs:out
+        }
+        def Shader "N44"
+        {
+            uniform token info:id = "ND_add_float"
+            float inputs:in1.connect = </Root/Shore/N41.outputs:out>
+            float inputs:in2.connect = </Root/Shore/N43.outputs:out>
+            float outputs:out
+        }
+        def Shader "N45"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Shore/N2.outputs:outx>
+            float inputs:in2 = 0.045
+            float outputs:out
+        }
+        def Shader "N46"
+        {
+            uniform token info:id = "ND_add_float"
+            float inputs:in1.connect = </Root/Shore/N44.outputs:out>
+            float inputs:in2.connect = </Root/Shore/N45.outputs:out>
+            float outputs:out
+        }
+        def Shader "N47"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Shore/N2.outputs:outz>
+            float inputs:in2 = 0.038
+            float outputs:out
+        }
+        def Shader "N48"
+        {
+            uniform token info:id = "ND_add_float"
+            float inputs:in1.connect = </Root/Shore/N46.outputs:out>
+            float inputs:in2.connect = </Root/Shore/N47.outputs:out>
+            float outputs:out
+        }
+        def Shader "N49"
+        {
+            uniform token info:id = "ND_sin_float"
+            float inputs:in.connect = </Root/Shore/N48.outputs:out>
+            float outputs:out
+        }
+        def Shader "N50"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Shore/N49.outputs:out>
+            float inputs:in2 = 0.115
+            float outputs:out
+        }
+        def Shader "N51"
+        {
+            uniform token info:id = "ND_add_float"
+            float inputs:in1.connect = </Root/Shore/N50.outputs:out>
+            float inputs:in2 = 0.135
+            float outputs:out
+        }
+        def Shader "N52"
+        {
+            uniform token info:id = "ND_realitykit_cameraposition_vector3"
+            float3 outputs:out
+        }
+        def Shader "N53"
+        {
+            uniform token info:id = "ND_position_vector3"
+            string inputs:space = "world"
+            float3 outputs:out
+        }
+        def Shader "N54"
+        {
+            uniform token info:id = "ND_subtract_vector3"
+            float3 inputs:in1.connect = </Root/Shore/N52.outputs:out>
+            float3 inputs:in2.connect = </Root/Shore/N53.outputs:out>
+            float3 outputs:out
+        }
+        def Shader "N55"
+        {
+            uniform token info:id = "ND_normalize_vector3"
+            float3 inputs:in.connect = </Root/Shore/N54.outputs:out>
+            float3 outputs:out
+        }
+        def Shader "N56"
+        {
+            uniform token info:id = "ND_texcoord_vector2"
+            int inputs:index = 1
+            float2 outputs:out
+        }
+        def Shader "N57"
+        {
+            uniform token info:id = "ND_separate2_vector2"
+            float2 inputs:in.connect = </Root/Shore/N56.outputs:out>
+            float outputs:outx
+            float outputs:outy
+        }
+        def Shader "N58"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Shore/N29.outputs:outz>
+            float inputs:in2 = 0.5
+            float outputs:out
+        }
+        def Shader "N59"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Shore/N40.outputs:outz>
+            float inputs:in2 = 0.5
+            float outputs:out
+        }
+        def Shader "N60"
+        {
+            uniform token info:id = "ND_add_float"
+            float inputs:in1.connect = </Root/Shore/N58.outputs:out>
+            float inputs:in2.connect = </Root/Shore/N59.outputs:out>
+            float outputs:out
+        }
+        def Shader "N61"
+        {
+            uniform token info:id = "ND_constant_float"
+            float inputs:value = 0
+            float outputs:out
+        }
+        def Shader "N62"
+        {
+            uniform token info:id = "ND_constant_float"
+            float inputs:value = 0
+            float outputs:out
+        }
+        def Shader "N63"
+        {
+            uniform token info:id = "ND_separate3_vector3"
+            float3 inputs:in.connect = </Root/Shore/N55.outputs:out>
+            float outputs:outx
+            float outputs:outy
+            float outputs:outz
+        }
+        def Shader "N64"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Shore/N63.outputs:outx>
+            float inputs:in2 = 0.02
+            float outputs:out
+        }
+        def Shader "N65"
+        {
+            uniform token info:id = "ND_subtract_float"
+            float inputs:in1.connect = </Root/Shore/N64.outputs:out>
+            float inputs:in2.connect = </Root/Shore/N61.outputs:out>
+            float outputs:out
+        }
+        def Shader "N66"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Shore/N63.outputs:outz>
+            float inputs:in2 = 0.02
+            float outputs:out
+        }
+        def Shader "N67"
+        {
+            uniform token info:id = "ND_subtract_float"
+            float inputs:in1.connect = </Root/Shore/N66.outputs:out>
+            float inputs:in2.connect = </Root/Shore/N62.outputs:out>
+            float outputs:out
+        }
+        def Shader "N68"
+        {
+            uniform token info:id = "ND_combine3_vector3"
+            float inputs:in1.connect = </Root/Shore/N65.outputs:out>
+            float inputs:in2 = 1
+            float inputs:in3.connect = </Root/Shore/N67.outputs:out>
+            float3 outputs:out
+        }
+        def Shader "N69"
+        {
+            uniform token info:id = "ND_normalize_vector3"
+            float3 inputs:in.connect = </Root/Shore/N68.outputs:out>
+            float3 outputs:out
+        }
+        def Shader "N70"
+        {
+            uniform token info:id = "ND_dotproduct_vector3"
+            float3 inputs:in1.connect = </Root/Shore/N69.outputs:out>
+            float3 inputs:in2.connect = </Root/Shore/N55.outputs:out>
+            float outputs:out
+        }
+        def Shader "N71"
+        {
+            uniform token info:id = "ND_clamp_float"
+            float inputs:in.connect = </Root/Shore/N70.outputs:out>
+            float inputs:low = 0.02
+            float inputs:high = 1
+            float outputs:out
+        }
+        def Shader "N72"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Shore/N71.outputs:out>
+            float inputs:in2 = 2
+            float outputs:out
+        }
+        def Shader "N73"
+        {
+            uniform token info:id = "ND_multiply_vector3FA"
+            float3 inputs:in1.connect = </Root/Shore/N69.outputs:out>
+            float inputs:in2.connect = </Root/Shore/N72.outputs:out>
+            float3 outputs:out
+        }
+        def Shader "N74"
+        {
+            uniform token info:id = "ND_subtract_vector3"
+            float3 inputs:in1.connect = </Root/Shore/N73.outputs:out>
+            float3 inputs:in2.connect = </Root/Shore/N55.outputs:out>
+            float3 outputs:out
+        }
+        def Shader "N75"
+        {
+            uniform token info:id = "ND_separate3_vector3"
+            float3 inputs:in.connect = </Root/Shore/N74.outputs:out>
+            float outputs:outx
+            float outputs:outy
+            float outputs:outz
+        }
+        def Shader "N76"
+        {
+            uniform token info:id = "ND_separate3_vector3"
+            float3 inputs:in.connect = </Root/Shore.inputs:Sun>
+            float outputs:outx
+            float outputs:outy
+            float outputs:outz
+        }
+        def Shader "N77"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Shore/N75.outputs:outx>
+            float inputs:in2.connect = </Root/Shore/N76.outputs:outx>
+            float outputs:out
+        }
+        def Shader "N78"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Shore/N75.outputs:outz>
+            float inputs:in2.connect = </Root/Shore/N76.outputs:outz>
+            float outputs:out
+        }
+        def Shader "N79"
+        {
+            uniform token info:id = "ND_add_float"
+            float inputs:in1.connect = </Root/Shore/N77.outputs:out>
+            float inputs:in2.connect = </Root/Shore/N78.outputs:out>
+            float outputs:out
+        }
+        def Shader "N80"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Shore/N79.outputs:out>
+            float inputs:in2 = 0.5
+            float outputs:out
+        }
+        def Shader "N81"
+        {
+            uniform token info:id = "ND_add_float"
+            float inputs:in1.connect = </Root/Shore/N80.outputs:out>
+            float inputs:in2 = 0.5
+            float outputs:out
+        }
+        def Shader "N82"
+        {
+            uniform token info:id = "ND_clamp_float"
+            float inputs:in.connect = </Root/Shore/N81.outputs:out>
+            float inputs:low = 0
+            float inputs:high = 1
+            float outputs:out
+        }
+        def Shader "N83"
+        {
+            uniform token info:id = "ND_power_float"
+            float inputs:in1.connect = </Root/Shore/N82.outputs:out>
+            float inputs:in2 = 5
+            float outputs:out
+        }
+        def Shader "N84"
+        {
+            uniform token info:id = "ND_mix_color3"
+            color3f inputs:fg.connect = </Root/Shore.inputs:Warm>
+            color3f inputs:bg.connect = </Root/Shore.inputs:Cool>
+            float inputs:mix.connect = </Root/Shore/N83.outputs:out>
+            color3f outputs:out
+        }
+        def Shader "N85"
+        {
+            uniform token info:id = "ND_smoothstep_float"
+            float inputs:in.connect = </Root/Shore/N75.outputs:outy>
+            float inputs:low = 0.03
+            float inputs:high = 0.52
+            float outputs:out
+        }
+        def Shader "N86"
+        {
+            uniform token info:id = "ND_mix_color3"
+            color3f inputs:fg.connect = </Root/Shore.inputs:High>
+            color3f inputs:bg.connect = </Root/Shore/N84.outputs:out>
+            float inputs:mix.connect = </Root/Shore/N85.outputs:out>
+            color3f outputs:out
+        }
+        def Shader "N87"
+        {
+            uniform token info:id = "ND_constant_float"
+            float inputs:value = 1
+            float outputs:out
+        }
+        def Shader "N88"
+        {
+            uniform token info:id = "ND_subtract_float"
+            float inputs:in1.connect = </Root/Shore/N87.outputs:out>
+            float inputs:in2.connect = </Root/Shore/N71.outputs:out>
+            float outputs:out
+        }
+        def Shader "N89"
+        {
+            uniform token info:id = "ND_power_float"
+            float inputs:in1.connect = </Root/Shore/N88.outputs:out>
+            float inputs:in2 = 5
+            float outputs:out
+        }
+        def Shader "N90"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Shore/N89.outputs:out>
+            float inputs:in2 = 0.98
+            float outputs:out
+        }
+        def Shader "N91"
+        {
+            uniform token info:id = "ND_add_float"
+            float inputs:in1.connect = </Root/Shore/N90.outputs:out>
+            float inputs:in2 = 0.02
+            float outputs:out
+        }
+        def Shader "N92"
+        {
+            uniform token info:id = "ND_subtract_float"
+            float inputs:in1.connect = </Root/Shore/N57.outputs:outx>
+            float inputs:in2.connect = </Root/Shore/N51.outputs:out>
+            float outputs:out
+        }
+        def Shader "N93"
+        {
+            uniform token info:id = "ND_smoothstep_float"
+            float inputs:in.connect = </Root/Shore/N92.outputs:out>
+            float inputs:low = -0.03
+            float inputs:high = 0.02
+            float outputs:out
+        }
+        def Shader "N94"
+        {
+            uniform token info:id = "ND_constant_float"
+            float inputs:value = 1
+            float outputs:out
+        }
+        def Shader "N95"
+        {
+            uniform token info:id = "ND_subtract_float"
+            float inputs:in1.connect = </Root/Shore/N94.outputs:out>
+            float inputs:in2.connect = </Root/Shore/N93.outputs:out>
+            float outputs:out
+        }
+        def Shader "N96"
+        {
+            uniform token info:id = "ND_add_float"
+            float inputs:in1.connect = </Root/Shore/N92.outputs:out>
+            float inputs:in2 = 0.01
+            float outputs:out
+        }
+        def Shader "N97"
+        {
+            uniform token info:id = "ND_absval_float"
+            float inputs:in.connect = </Root/Shore/N96.outputs:out>
+            float outputs:out
+        }
+        def Shader "N98"
+        {
+            uniform token info:id = "ND_smoothstep_float"
+            float inputs:in.connect = </Root/Shore/N97.outputs:out>
+            float inputs:low = 0.006
+            float inputs:high = 0.05
+            float outputs:out
+        }
+        def Shader "N99"
+        {
+            uniform token info:id = "ND_constant_float"
+            float inputs:value = 1
+            float outputs:out
+        }
+        def Shader "N100"
+        {
+            uniform token info:id = "ND_subtract_float"
+            float inputs:in1.connect = </Root/Shore/N99.outputs:out>
+            float inputs:in2.connect = </Root/Shore/N98.outputs:out>
+            float outputs:out
+        }
+        def Shader "N101"
+        {
+            uniform token info:id = "ND_smoothstep_float"
+            float inputs:in.connect = </Root/Shore/N60.outputs:out>
+            float inputs:low = 0.16
+            float inputs:high = 0.34
+            float outputs:out
+        }
+        def Shader "N102"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Shore/N100.outputs:out>
+            float inputs:in2.connect = </Root/Shore/N101.outputs:out>
+            float outputs:out
+        }
+        def Shader "N103"
+        {
+            uniform token info:id = "ND_smoothstep_float"
+            float inputs:in.connect = </Root/Shore/N60.outputs:out>
+            float inputs:low = 0.42
+            float inputs:high = 0.6
+            float outputs:out
+        }
+        def Shader "N104"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Shore/N95.outputs:out>
+            float inputs:in2.connect = </Root/Shore/N103.outputs:out>
+            float outputs:out
+        }
+        def Shader "N105"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Shore/N104.outputs:out>
+            float inputs:in2 = 0.8
+            float outputs:out
+        }
+        def Shader "N106"
+        {
+            uniform token info:id = "ND_subtract_float"
+            float inputs:in1.connect = </Root/Shore/N29.outputs:outz>
+            float inputs:in2 = 0.4
+            float outputs:out
+        }
+        def Shader "N107"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Shore/N106.outputs:out>
+            float inputs:in2 = 0.16
+            float outputs:out
+        }
+        def Shader "N108"
+        {
+            uniform token info:id = "ND_add_float"
+            float inputs:in1.connect = </Root/Shore/N57.outputs:outx>
+            float inputs:in2.connect = </Root/Shore/N107.outputs:out>
+            float outputs:out
+        }
+        def Shader "N109"
+        {
+            uniform token info:id = "ND_smoothstep_float"
+            float inputs:in.connect = </Root/Shore/N108.outputs:out>
+            float inputs:low = 0.26
+            float inputs:high = 0.6
+            float outputs:out
+        }
+        def Shader "N110"
+        {
+            uniform token info:id = "ND_constant_float"
+            float inputs:value = 1
+            float outputs:out
+        }
+        def Shader "N111"
+        {
+            uniform token info:id = "ND_subtract_float"
+            float inputs:in1.connect = </Root/Shore/N110.outputs:out>
+            float inputs:in2.connect = </Root/Shore/N109.outputs:out>
+            float outputs:out
+        }
+        def Shader "N112"
+        {
+            uniform token info:id = "ND_add_float"
+            float inputs:in1.connect = </Root/Shore/N102.outputs:out>
+            float inputs:in2.connect = </Root/Shore/N105.outputs:out>
+            float outputs:out
+        }
+        def Shader "N113"
+        {
+            uniform token info:id = "ND_clamp_float"
+            float inputs:in.connect = </Root/Shore/N112.outputs:out>
+            float inputs:low = 0
+            float inputs:high = 1
+            float outputs:out
+        }
+        def Shader "N114"
+        {
+            uniform token info:id = "ND_smoothstep_float"
+            float inputs:in.connect = </Root/Shore/N57.outputs:outx>
+            float inputs:low = 0.16
+            float inputs:high = 0.46
+            float outputs:out
+        }
+        def Shader "N115"
+        {
+            uniform token info:id = "ND_constant_float"
+            float inputs:value = 1
+            float outputs:out
+        }
+        def Shader "N116"
+        {
+            uniform token info:id = "ND_subtract_float"
+            float inputs:in1.connect = </Root/Shore/N115.outputs:out>
+            float inputs:in2.connect = </Root/Shore/N114.outputs:out>
+            float outputs:out
+        }
+        def Shader "N117"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Shore/N116.outputs:out>
+            float inputs:in2 = 0.7
+            float outputs:out
+        }
+        def Shader "N118"
+        {
+            uniform token info:id = "ND_add_float"
+            float inputs:in1.connect = </Root/Shore/N117.outputs:out>
+            float inputs:in2 = 0.12
+            float outputs:out
+        }
+        def Shader "N119"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Shore/N91.outputs:out>
+            float inputs:in2.connect = </Root/Shore/N118.outputs:out>
+            float outputs:out
+        }
+        def Shader "N120"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Shore/N95.outputs:out>
+            float inputs:in2 = 0.16
+            float outputs:out
+        }
+        def Shader "N121"
+        {
+            uniform token info:id = "ND_add_float"
+            float inputs:in1.connect = </Root/Shore/N119.outputs:out>
+            float inputs:in2.connect = </Root/Shore/N120.outputs:out>
+            float outputs:out
+        }
+        def Shader "N122"
+        {
+            uniform token info:id = "ND_clamp_float"
+            float inputs:in.connect = </Root/Shore/N121.outputs:out>
+            float inputs:low = 0
+            float inputs:high = 1
+            float outputs:out
+        }
+        def Shader "N123"
+        {
+            uniform token info:id = "ND_mix_color3"
+            color3f inputs:fg.connect = </Root/Shore/N86.outputs:out>
+            color3f inputs:bg.connect = </Root/Shore.inputs:Damp>
+            float inputs:mix.connect = </Root/Shore/N122.outputs:out>
+            color3f outputs:out
+        }
+        def Shader "N124"
+        {
+            uniform token info:id = "ND_constant_float"
+            float inputs:value = 0
+            float outputs:out
+        }
+        def Shader "N125"
+        {
+            uniform token info:id = "ND_constant_float"
+            float inputs:value = 0
+            float outputs:out
+        }
+        def Shader "N126"
+        {
+            uniform token info:id = "ND_add_vector3"
+            float3 inputs:in1.connect = </Root/Shore/N55.outputs:out>
+            float3 inputs:in2.connect = </Root/Shore.inputs:Sun>
+            float3 outputs:out
+        }
+        def Shader "N127"
+        {
+            uniform token info:id = "ND_separate3_vector3"
+            float3 inputs:in.connect = </Root/Shore/N126.outputs:out>
+            float outputs:outx
+            float outputs:outy
+            float outputs:outz
+        }
+        def Shader "N128"
+        {
+            uniform token info:id = "ND_divide_float"
+            float inputs:in1.connect = </Root/Shore/N127.outputs:outx>
+            float inputs:in2.connect = </Root/Shore/N127.outputs:outy>
+            float outputs:out
+        }
+        def Shader "N129"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Shore/N124.outputs:out>
+            float inputs:in2 = 0.6
+            float outputs:out
+        }
+        def Shader "N130"
+        {
+            uniform token info:id = "ND_subtract_float"
+            float inputs:in1.connect = </Root/Shore/N128.outputs:out>
+            float inputs:in2.connect = </Root/Shore/N129.outputs:out>
+            float outputs:out
+        }
+        def Shader "N131"
+        {
+            uniform token info:id = "ND_divide_float"
+            float inputs:in1.connect = </Root/Shore/N127.outputs:outz>
+            float inputs:in2.connect = </Root/Shore/N127.outputs:outy>
+            float outputs:out
+        }
+        def Shader "N132"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Shore/N125.outputs:out>
+            float inputs:in2 = 0.6
+            float outputs:out
+        }
+        def Shader "N133"
+        {
+            uniform token info:id = "ND_subtract_float"
+            float inputs:in1.connect = </Root/Shore/N131.outputs:out>
+            float inputs:in2.connect = </Root/Shore/N132.outputs:out>
+            float outputs:out
+        }
+        def Shader "N134"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Shore/N130.outputs:out>
+            float inputs:in2.connect = </Root/Shore/N130.outputs:out>
+            float outputs:out
+        }
+        def Shader "N135"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Shore/N133.outputs:out>
+            float inputs:in2.connect = </Root/Shore/N133.outputs:out>
+            float outputs:out
+        }
+        def Shader "N136"
+        {
+            uniform token info:id = "ND_add_float"
+            float inputs:in1.connect = </Root/Shore/N134.outputs:out>
+            float inputs:in2.connect = </Root/Shore/N135.outputs:out>
+            float outputs:out
+        }
+        def Shader "N137"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Shore/N136.outputs:out>
+            float inputs:in2 = -19.5312
+            float outputs:out
+        }
+        def Shader "N138"
+        {
+            uniform token info:id = "ND_exp_float"
+            float inputs:in.connect = </Root/Shore/N137.outputs:out>
+            float outputs:out
+        }
+        def Shader "N139"
+        {
+            uniform token info:id = "ND_smoothstep_float"
+            float inputs:in.connect = </Root/Shore/N6.outputs:out>
+            float inputs:low = 120
+            float inputs:high = 420
+            float outputs:out
+        }
+        def Shader "N140"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Shore/N40.outputs:outz>
+            float inputs:in2 = 0.55
+            float outputs:out
+        }
+        def Shader "N141"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Shore/N29.outputs:outx>
+            float inputs:in2 = 0.45
+            float outputs:out
+        }
+        def Shader "N142"
+        {
+            uniform token info:id = "ND_add_float"
+            float inputs:in1.connect = </Root/Shore/N140.outputs:out>
+            float inputs:in2.connect = </Root/Shore/N141.outputs:out>
+            float outputs:out
+        }
+        def Shader "N143"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Shore/N29.outputs:outz>
+            float inputs:in2 = 0.5
+            float outputs:out
+        }
+        def Shader "N144"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Shore/N18.outputs:outx>
+            float inputs:in2 = 0.5
+            float outputs:out
+        }
+        def Shader "N145"
+        {
+            uniform token info:id = "ND_add_float"
+            float inputs:in1.connect = </Root/Shore/N143.outputs:out>
+            float inputs:in2.connect = </Root/Shore/N144.outputs:out>
+            float outputs:out
+        }
+        def Shader "N146"
+        {
+            uniform token info:id = "ND_mix_float"
+            float inputs:fg.connect = </Root/Shore/N145.outputs:out>
+            float inputs:bg.connect = </Root/Shore/N142.outputs:out>
+            float inputs:mix.connect = </Root/Shore/N139.outputs:out>
+            float outputs:out
+        }
+        def Shader "N147"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Shore/N138.outputs:out>
+            float inputs:in2 = 0.86
+            float outputs:out
+        }
+        def Shader "N148"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Shore/N146.outputs:out>
+            float inputs:in2 = 0.62
+            float outputs:out
+        }
+        def Shader "N149"
+        {
+            uniform token info:id = "ND_add_float"
+            float inputs:in1.connect = </Root/Shore/N147.outputs:out>
+            float inputs:in2.connect = </Root/Shore/N148.outputs:out>
+            float outputs:out
+        }
+        def Shader "N150"
+        {
+            uniform token info:id = "ND_smoothstep_float"
+            float inputs:in.connect = </Root/Shore/N149.outputs:out>
+            float inputs:low = 0.74
+            float inputs:high = 0.98
+            float outputs:out
+        }
+        def Shader "N151"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Shore/N138.outputs:out>
+            float inputs:in2 = 0.86
+            float outputs:out
+        }
+        def Shader "N152"
+        {
+            uniform token info:id = "ND_add_float"
+            float inputs:in1.connect = </Root/Shore/N151.outputs:out>
+            float inputs:in2 = 0.14
+            float outputs:out
+        }
+        def Shader "N153"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Shore/N150.outputs:out>
+            float inputs:in2.connect = </Root/Shore/N152.outputs:out>
+            float outputs:out
+        }
+        def Shader "N154"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Shore/N138.outputs:out>
+            float inputs:in2.connect = </Root/Shore/N138.outputs:out>
+            float outputs:out
+        }
+        def Shader "N155"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Shore/N154.outputs:out>
+            float inputs:in2 = 0.16
+            float outputs:out
+        }
+        def Shader "N156"
+        {
+            uniform token info:id = "ND_add_float"
+            float inputs:in1.connect = </Root/Shore/N153.outputs:out>
+            float inputs:in2.connect = </Root/Shore/N155.outputs:out>
+            float outputs:out
+        }
+        def Shader "N157"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Shore/N156.outputs:out>
+            float inputs:in2.connect = </Root/Shore/N116.outputs:out>
+            float outputs:out
+        }
+        def Shader "N158"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Shore/N157.outputs:out>
+            float inputs:in2 = 0.5
+            float outputs:out
+        }
+        def Shader "N159"
+        {
+            uniform token info:id = "ND_multiply_color3FA"
+            color3f inputs:in1.connect = </Root/Shore.inputs:Glint>
+            float inputs:in2.connect = </Root/Shore/N158.outputs:out>
+            color3f outputs:out
+        }
+        def Shader "N160"
+        {
+            uniform token info:id = "ND_add_color3"
+            color3f inputs:in1.connect = </Root/Shore/N123.outputs:out>
+            color3f inputs:in2.connect = </Root/Shore/N159.outputs:out>
+            color3f outputs:out
+        }
+        def Shader "N161"
+        {
+            uniform token info:id = "ND_mix_color3"
+            color3f inputs:fg.connect = </Root/Shore.inputs:Foam>
+            color3f inputs:bg.connect = </Root/Shore/N160.outputs:out>
+            float inputs:mix.connect = </Root/Shore/N113.outputs:out>
+            color3f outputs:out
+        }
+        def Shader "N162"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Shore/N111.outputs:out>
+            float inputs:in2 = 0.8
+            float outputs:out
+        }
+        def Shader "N163"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Shore/N95.outputs:out>
+            float inputs:in2 = 0.12
+            float outputs:out
+        }
+        def Shader "N164"
+        {
+            uniform token info:id = "ND_add_float"
+            float inputs:in1.connect = </Root/Shore/N162.outputs:out>
+            float inputs:in2.connect = </Root/Shore/N163.outputs:out>
+            float outputs:out
+        }
+        def Shader "N165"
+        {
+            uniform token info:id = "ND_clamp_float"
+            float inputs:in.connect = </Root/Shore/N164.outputs:out>
+            float inputs:low = 0
+            float inputs:high = 1
+            float outputs:out
+        }
+        def Shader "N166"
+        {
+            uniform token info:id = "ND_add_float"
+            float inputs:in1.connect = </Root/Shore/N165.outputs:out>
+            float inputs:in2.connect = </Root/Shore/N113.outputs:out>
+            float outputs:out
+        }
+        def Shader "N167"
+        {
+            uniform token info:id = "ND_clamp_float"
+            float inputs:in.connect = </Root/Shore/N166.outputs:out>
+            float inputs:low = 0
+            float inputs:high = 1
+            float outputs:out
+        }
+        def Shader "N168"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Shore/N167.outputs:out>
+            float inputs:in2.connect = </Root/Shore/N57.outputs:outy>
+            float outputs:out
+        }
+        def Shader "N169"
+        {
+            uniform token info:id = "ND_realitykit_unlit_surfaceshader"
+            color3f inputs:color.connect = </Root/Shore/N161.outputs:out>
+            float inputs:opacity.connect = </Root/Shore/N168.outputs:out>
+            bool inputs:applyPostProcessToneMap = 1
+            bool inputs:hasPremultipliedAlpha = 0
+            token outputs:out
+        }
+    }
+    def Material "Rock"
+    {
+        asset inputs:Diff = @@
+        asset inputs:Relief = @@
+        asset inputs:Macro = @@
+        color3f inputs:Tint = (0.94, 0.9, 0.86)
+        color3f inputs:Dusk = (0.4, 0.41, 0.5)
+        color3f inputs:Moss = (0.165, 0.135, 0.07)
+        float inputs:Tide = 0
+        token outputs:mtlx:surface.connect = </Root/Rock/N81.outputs:out>
+        def Shader "N1"
+        {
+            uniform token info:id = "ND_texcoord_vector2"
+            int inputs:index = 1
+            float2 outputs:out
+        }
+        def Shader "N2"
+        {
+            uniform token info:id = "ND_separate2_vector2"
+            float2 inputs:in.connect = </Root/Rock/N1.outputs:out>
+            float outputs:outx
+            float outputs:outy
+        }
+        def Shader "N3"
+        {
+            uniform token info:id = "ND_position_vector3"
+            string inputs:space = "world"
+            float3 outputs:out
+        }
+        def Shader "N4"
+        {
+            uniform token info:id = "ND_separate3_vector3"
+            float3 inputs:in.connect = </Root/Rock/N3.outputs:out>
+            float outputs:outx
+            float outputs:outy
+            float outputs:outz
+        }
+        def Shader "N5"
+        {
+            uniform token info:id = "ND_normal_vector3"
+            string inputs:space = "world"
+            float3 outputs:out
+        }
+        def Shader "N6"
+        {
+            uniform token info:id = "ND_separate3_vector3"
+            float3 inputs:in.connect = </Root/Rock/N5.outputs:out>
+            float outputs:outx
+            float outputs:outy
+            float outputs:outz
+        }
+        def Shader "N7"
+        {
+            uniform token info:id = "ND_add_float"
+            float inputs:in1.connect = </Root/Rock/N4.outputs:outx>
+            float inputs:in2.connect = </Root/Rock/N4.outputs:outz>
+            float outputs:out
+        }
+        def Shader "N8"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Rock/N7.outputs:out>
+            float inputs:in2 = 0.021
+            float outputs:out
+        }
+        def Shader "N9"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Rock/N4.outputs:outy>
+            float inputs:in2 = 0.034
+            float outputs:out
+        }
+        def Shader "N10"
+        {
+            uniform token info:id = "ND_combine2_vector2"
+            float inputs:in1.connect = </Root/Rock/N8.outputs:out>
+            float inputs:in2.connect = </Root/Rock/N9.outputs:out>
+            float2 outputs:out
+        }
+        def Shader "N11"
+        {
+            uniform token info:id = "ND_RealityKitTexture2D_vector4"
+            asset inputs:file.connect = </Root/Rock.inputs:Macro>
+            float2 inputs:texcoord.connect = </Root/Rock/N10.outputs:out>
+            bool inputs:no_flip_v = 1
+            string inputs:u_wrap_mode = "repeat"
+            string inputs:v_wrap_mode = "repeat"
+            string inputs:mag_filter = "linear"
+            string inputs:min_filter = "linear"
+            string inputs:mip_filter = "linear"
+            int inputs:max_anisotropy = 1
+            float4 outputs:out
+        }
+        def Shader "N12"
+        {
+            uniform token info:id = "ND_separate4_vector4"
+            float4 inputs:in.connect = </Root/Rock/N11.outputs:out>
+            float outputs:outx
+            float outputs:outy
+            float outputs:outz
+            float outputs:outw
+        }
+        def Shader "N13"
+        {
+            uniform token info:id = "ND_combine3_vector3"
+            float inputs:in1.connect = </Root/Rock/N12.outputs:outx>
+            float inputs:in2.connect = </Root/Rock/N12.outputs:outy>
+            float inputs:in3.connect = </Root/Rock/N12.outputs:outz>
+            float3 outputs:out
+        }
+        def Shader "N14"
+        {
+            uniform token info:id = "ND_separate3_vector3"
+            float3 inputs:in.connect = </Root/Rock/N13.outputs:out>
+            float outputs:outx
+            float outputs:outy
+            float outputs:outz
+        }
+        def Shader "N15"
+        {
+            uniform token info:id = "ND_texcoord_vector2"
+            int inputs:index = 0
+            float2 outputs:out
+        }
+        def Shader "N16"
+        {
+            uniform token info:id = "ND_RealityKitTexture2D_color3"
+            asset inputs:file.connect = </Root/Rock.inputs:Diff>
+            float2 inputs:texcoord.connect = </Root/Rock/N15.outputs:out>
+            bool inputs:no_flip_v = 1
+            string inputs:u_wrap_mode = "repeat"
+            string inputs:v_wrap_mode = "repeat"
+            string inputs:mag_filter = "linear"
+            string inputs:min_filter = "linear"
+            string inputs:mip_filter = "linear"
+            int inputs:max_anisotropy = 4
+            color3f outputs:out
+        }
+        def Shader "N17"
+        {
+            uniform token info:id = "ND_texcoord_vector2"
+            int inputs:index = 0
+            float2 outputs:out
+        }
+        def Shader "N18"
+        {
+            uniform token info:id = "ND_multiply_vector2FA"
+            float2 inputs:in1.connect = </Root/Rock/N17.outputs:out>
+            float inputs:in2 = 0.173
+            float2 outputs:out
+        }
+        def Shader "N19"
+        {
+            uniform token info:id = "ND_RealityKitTexture2D_color3"
+            asset inputs:file.connect = </Root/Rock.inputs:Diff>
+            float2 inputs:texcoord.connect = </Root/Rock/N18.outputs:out>
+            bool inputs:no_flip_v = 1
+            string inputs:u_wrap_mode = "repeat"
+            string inputs:v_wrap_mode = "repeat"
+            string inputs:mag_filter = "linear"
+            string inputs:min_filter = "linear"
+            string inputs:mip_filter = "linear"
+            int inputs:max_anisotropy = 2
+            color3f outputs:out
+        }
+        def Shader "N20"
+        {
+            uniform token info:id = "ND_separate3_color3"
+            color3f inputs:in.connect = </Root/Rock/N19.outputs:out>
+            float outputs:outr
+            float outputs:outg
+            float outputs:outb
+        }
+        def Shader "N21"
+        {
+            uniform token info:id = "ND_texcoord_vector2"
+            int inputs:index = 0
+            float2 outputs:out
+        }
+        def Shader "N22"
+        {
+            uniform token info:id = "ND_RealityKitTexture2D_vector4"
+            asset inputs:file.connect = </Root/Rock.inputs:Relief>
+            float2 inputs:texcoord.connect = </Root/Rock/N21.outputs:out>
+            bool inputs:no_flip_v = 1
+            string inputs:u_wrap_mode = "repeat"
+            string inputs:v_wrap_mode = "repeat"
+            string inputs:mag_filter = "linear"
+            string inputs:min_filter = "linear"
+            string inputs:mip_filter = "linear"
+            int inputs:max_anisotropy = 2
+            float4 outputs:out
+        }
+        def Shader "N23"
+        {
+            uniform token info:id = "ND_separate4_vector4"
+            float4 inputs:in.connect = </Root/Rock/N22.outputs:out>
+            float outputs:outx
+            float outputs:outy
+            float outputs:outz
+            float outputs:outw
+        }
+        def Shader "N24"
+        {
+            uniform token info:id = "ND_combine3_vector3"
+            float inputs:in1.connect = </Root/Rock/N23.outputs:outx>
+            float inputs:in2.connect = </Root/Rock/N23.outputs:outy>
+            float inputs:in3.connect = </Root/Rock/N23.outputs:outz>
+            float3 outputs:out
+        }
+        def Shader "N25"
+        {
+            uniform token info:id = "ND_texcoord_vector2"
+            int inputs:index = 0
+            float2 outputs:out
+        }
+        def Shader "N26"
+        {
+            uniform token info:id = "ND_multiply_vector2FA"
+            float2 inputs:in1.connect = </Root/Rock/N25.outputs:out>
+            float inputs:in2 = 0.173
+            float2 outputs:out
+        }
+        def Shader "N27"
+        {
+            uniform token info:id = "ND_RealityKitTexture2D_vector4"
+            asset inputs:file.connect = </Root/Rock.inputs:Relief>
+            float2 inputs:texcoord.connect = </Root/Rock/N26.outputs:out>
+            bool inputs:no_flip_v = 1
+            string inputs:u_wrap_mode = "repeat"
+            string inputs:v_wrap_mode = "repeat"
+            string inputs:mag_filter = "linear"
+            string inputs:min_filter = "linear"
+            string inputs:mip_filter = "linear"
+            int inputs:max_anisotropy = 2
+            float4 outputs:out
+        }
+        def Shader "N28"
+        {
+            uniform token info:id = "ND_separate4_vector4"
+            float4 inputs:in.connect = </Root/Rock/N27.outputs:out>
+            float outputs:outx
+            float outputs:outy
+            float outputs:outz
+            float outputs:outw
+        }
+        def Shader "N29"
+        {
+            uniform token info:id = "ND_combine3_vector3"
+            float inputs:in1.connect = </Root/Rock/N28.outputs:outx>
+            float inputs:in2.connect = </Root/Rock/N28.outputs:outy>
+            float inputs:in3.connect = </Root/Rock/N28.outputs:outz>
+            float3 outputs:out
+        }
+        def Shader "N30"
+        {
+            uniform token info:id = "ND_separate3_vector3"
+            float3 inputs:in.connect = </Root/Rock/N24.outputs:out>
+            float outputs:outx
+            float outputs:outy
+            float outputs:outz
+        }
+        def Shader "N31"
+        {
+            uniform token info:id = "ND_separate3_vector3"
+            float3 inputs:in.connect = </Root/Rock/N29.outputs:out>
+            float outputs:outx
+            float outputs:outy
+            float outputs:outz
+        }
+        def Shader "N32"
+        {
+            uniform token info:id = "ND_multiply_color3"
+            color3f inputs:in1.connect = </Root/Rock/N16.outputs:out>
+            color3f inputs:in2.connect = </Root/Rock.inputs:Tint>
+            color3f outputs:out
+        }
+        def Shader "N33"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Rock/N20.outputs:outg>
+            float inputs:in2 = 1.5
+            float outputs:out
+        }
+        def Shader "N34"
+        {
+            uniform token info:id = "ND_add_float"
+            float inputs:in1.connect = </Root/Rock/N33.outputs:out>
+            float inputs:in2 = 0.6
+            float outputs:out
+        }
+        def Shader "N35"
+        {
+            uniform token info:id = "ND_multiply_color3FA"
+            color3f inputs:in1.connect = </Root/Rock/N32.outputs:out>
+            float inputs:in2.connect = </Root/Rock/N34.outputs:out>
+            color3f outputs:out
+        }
+        def Shader "N36"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Rock/N2.outputs:outx>
+            float inputs:in2 = 0.5
+            float outputs:out
+        }
+        def Shader "N37"
+        {
+            uniform token info:id = "ND_add_float"
+            float inputs:in1.connect = </Root/Rock/N36.outputs:out>
+            float inputs:in2 = 0.72
+            float outputs:out
+        }
+        def Shader "N38"
+        {
+            uniform token info:id = "ND_multiply_color3FA"
+            color3f inputs:in1.connect = </Root/Rock/N35.outputs:out>
+            float inputs:in2.connect = </Root/Rock/N37.outputs:out>
+            color3f outputs:out
+        }
+        def Shader "N39"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Rock/N14.outputs:outz>
+            float inputs:in2 = 0.3
+            float outputs:out
+        }
+        def Shader "N40"
+        {
+            uniform token info:id = "ND_add_float"
+            float inputs:in1.connect = </Root/Rock/N39.outputs:out>
+            float inputs:in2 = 0.82
+            float outputs:out
+        }
+        def Shader "N41"
+        {
+            uniform token info:id = "ND_multiply_color3FA"
+            color3f inputs:in1.connect = </Root/Rock/N38.outputs:out>
+            float inputs:in2.connect = </Root/Rock/N40.outputs:out>
+            color3f outputs:out
+        }
+        def Shader "N42"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Rock/N31.outputs:outz>
+            float inputs:in2 = 0.45
+            float outputs:out
+        }
+        def Shader "N43"
+        {
+            uniform token info:id = "ND_add_float"
+            float inputs:in1.connect = </Root/Rock/N42.outputs:out>
+            float inputs:in2 = 0.6
+            float outputs:out
+        }
+        def Shader "N44"
+        {
+            uniform token info:id = "ND_multiply_color3FA"
+            color3f inputs:in1.connect = </Root/Rock/N41.outputs:out>
+            float inputs:in2.connect = </Root/Rock/N43.outputs:out>
+            color3f outputs:out
+        }
+        def Shader "N45"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Rock/N30.outputs:outz>
+            float inputs:in2 = 0.6
+            float outputs:out
+        }
+        def Shader "N46"
+        {
+            uniform token info:id = "ND_add_float"
+            float inputs:in1.connect = </Root/Rock/N45.outputs:out>
+            float inputs:in2 = 0.5
+            float outputs:out
+        }
+        def Shader "N47"
+        {
+            uniform token info:id = "ND_multiply_color3FA"
+            color3f inputs:in1.connect = </Root/Rock.inputs:Moss>
+            float inputs:in2.connect = </Root/Rock/N46.outputs:out>
+            color3f outputs:out
+        }
+        def Shader "N48"
+        {
+            uniform token info:id = "ND_subtract_float"
+            float inputs:in1.connect = </Root/Rock/N14.outputs:outx>
+            float inputs:in2 = 0.5
+            float outputs:out
+        }
+        def Shader "N49"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Rock/N48.outputs:out>
+            float inputs:in2 = 0.7
+            float outputs:out
+        }
+        def Shader "N50"
+        {
+            uniform token info:id = "ND_add_float"
+            float inputs:in1.connect = </Root/Rock/N6.outputs:outy>
+            float inputs:in2.connect = </Root/Rock/N49.outputs:out>
+            float outputs:out
+        }
+        def Shader "N51"
+        {
+            uniform token info:id = "ND_smoothstep_float"
+            float inputs:in.connect = </Root/Rock/N50.outputs:out>
+            float inputs:low = 0.66
+            float inputs:high = 0.9
+            float outputs:out
+        }
+        def Shader "N52"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Rock/N51.outputs:out>
+            float inputs:in2 = 0.8
+            float outputs:out
+        }
+        def Shader "N53"
+        {
+            uniform token info:id = "ND_mix_color3"
+            color3f inputs:fg.connect = </Root/Rock/N47.outputs:out>
+            color3f inputs:bg.connect = </Root/Rock/N44.outputs:out>
+            float inputs:mix.connect = </Root/Rock/N52.outputs:out>
+            color3f outputs:out
+        }
+        def Shader "N54"
+        {
+            uniform token info:id = "ND_subtract_float"
+            float inputs:in1.connect = </Root/Rock/N4.outputs:outy>
+            float inputs:in2.connect = </Root/Rock.inputs:Tide>
+            float outputs:out
+        }
+        def Shader "N55"
+        {
+            uniform token info:id = "ND_subtract_float"
+            float inputs:in1.connect = </Root/Rock/N14.outputs:outx>
+            float inputs:in2 = 0.5
+            float outputs:out
+        }
+        def Shader "N56"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Rock/N55.outputs:out>
+            float inputs:in2 = 1.2
+            float outputs:out
+        }
+        def Shader "N57"
+        {
+            uniform token info:id = "ND_add_float"
+            float inputs:in1.connect = </Root/Rock/N54.outputs:out>
+            float inputs:in2.connect = </Root/Rock/N56.outputs:out>
+            float outputs:out
+        }
+        def Shader "N58"
+        {
+            uniform token info:id = "ND_smoothstep_float"
+            float inputs:in.connect = </Root/Rock/N57.outputs:out>
+            float inputs:low = 0.55
+            float inputs:high = 1.35
+            float outputs:out
+        }
+        def Shader "N59"
+        {
+            uniform token info:id = "ND_constant_float"
+            float inputs:value = 1
+            float outputs:out
+        }
+        def Shader "N60"
+        {
+            uniform token info:id = "ND_subtract_float"
+            float inputs:in1.connect = </Root/Rock/N59.outputs:out>
+            float inputs:in2.connect = </Root/Rock/N58.outputs:out>
+            float outputs:out
+        }
+        def Shader "N61"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Rock/N60.outputs:out>
+            float inputs:in2 = 0.66
+            float outputs:out
+        }
+        def Shader "N62"
+        {
+            uniform token info:id = "ND_constant_float"
+            float inputs:value = 1
+            float outputs:out
+        }
+        def Shader "N63"
+        {
+            uniform token info:id = "ND_subtract_float"
+            float inputs:in1.connect = </Root/Rock/N62.outputs:out>
+            float inputs:in2.connect = </Root/Rock/N61.outputs:out>
+            float outputs:out
+        }
+        def Shader "N64"
+        {
+            uniform token info:id = "ND_multiply_color3FA"
+            color3f inputs:in1.connect = </Root/Rock/N53.outputs:out>
+            float inputs:in2.connect = </Root/Rock/N63.outputs:out>
+            color3f outputs:out
+        }
+        def Shader "N65"
+        {
+            uniform token info:id = "ND_clamp_float"
+            float inputs:in.connect = </Root/Rock/N2.outputs:outy>
+            float inputs:low = 0
+            float inputs:high = 1
+            float outputs:out
+        }
+        def Shader "N66"
+        {
+            uniform token info:id = "ND_mix_color3"
+            color3f inputs:fg = (1, 1, 1)
+            color3f inputs:bg.connect = </Root/Rock.inputs:Dusk>
+            float inputs:mix.connect = </Root/Rock/N65.outputs:out>
+            color3f outputs:out
+        }
+        def Shader "N67"
+        {
+            uniform token info:id = "ND_multiply_color3"
+            color3f inputs:in1.connect = </Root/Rock/N64.outputs:out>
+            color3f inputs:in2.connect = </Root/Rock/N66.outputs:out>
+            color3f outputs:out
+        }
+        def Shader "N68"
+        {
+            uniform token info:id = "ND_constant_float"
+            float inputs:value = 0.92
+            float outputs:out
+        }
+        def Shader "N69"
+        {
+            uniform token info:id = "ND_mix_float"
+            float inputs:fg = 0.34
+            float inputs:bg.connect = </Root/Rock/N68.outputs:out>
+            float inputs:mix.connect = </Root/Rock/N60.outputs:out>
+            float outputs:out
+        }
+        def Shader "N70"
+        {
+            uniform token info:id = "ND_subtract_float"
+            float inputs:in1.connect = </Root/Rock/N30.outputs:outx>
+            float inputs:in2 = 0.5
+            float outputs:out
+        }
+        def Shader "N71"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Rock/N70.outputs:out>
+            float inputs:in2 = 1.7
+            float outputs:out
+        }
+        def Shader "N72"
+        {
+            uniform token info:id = "ND_subtract_float"
+            float inputs:in1.connect = </Root/Rock/N31.outputs:outx>
+            float inputs:in2 = 0.5
+            float outputs:out
+        }
+        def Shader "N73"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Rock/N72.outputs:out>
+            float inputs:in2 = 1
+            float outputs:out
+        }
+        def Shader "N74"
+        {
+            uniform token info:id = "ND_add_float"
+            float inputs:in1.connect = </Root/Rock/N71.outputs:out>
+            float inputs:in2.connect = </Root/Rock/N73.outputs:out>
+            float outputs:out
+        }
+        def Shader "N75"
+        {
+            uniform token info:id = "ND_subtract_float"
+            float inputs:in1.connect = </Root/Rock/N30.outputs:outy>
+            float inputs:in2 = 0.5
+            float outputs:out
+        }
+        def Shader "N76"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Rock/N75.outputs:out>
+            float inputs:in2 = 1.7
+            float outputs:out
+        }
+        def Shader "N77"
+        {
+            uniform token info:id = "ND_subtract_float"
+            float inputs:in1.connect = </Root/Rock/N31.outputs:outy>
+            float inputs:in2 = 0.5
+            float outputs:out
+        }
+        def Shader "N78"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Rock/N77.outputs:out>
+            float inputs:in2 = 1
+            float outputs:out
+        }
+        def Shader "N79"
+        {
+            uniform token info:id = "ND_add_float"
+            float inputs:in1.connect = </Root/Rock/N76.outputs:out>
+            float inputs:in2.connect = </Root/Rock/N78.outputs:out>
+            float outputs:out
+        }
+        def Shader "N80"
+        {
+            uniform token info:id = "ND_combine3_vector3"
+            float inputs:in1.connect = </Root/Rock/N74.outputs:out>
+            float inputs:in2.connect = </Root/Rock/N79.outputs:out>
+            float inputs:in3 = 1
+            float3 outputs:out
+        }
+        def Shader "N81"
+        {
+            uniform token info:id = "ND_realitykit_pbr_surfaceshader"
+            color3f inputs:baseColor.connect = </Root/Rock/N67.outputs:out>
+            float inputs:roughness.connect = </Root/Rock/N69.outputs:out>
+            float inputs:metallic = 0
+            float inputs:specular = 0.35
+            float3 inputs:normal.connect = </Root/Rock/N80.outputs:out>
+            token outputs:out
+        }
+    }
+    def Material "Leaf"
+    {
+        asset inputs:Atlas = @@
+        color3f inputs:Tint = (1, 1, 1)
+        color3f inputs:Through = (0, 0, 0)
+        float3 inputs:Sun = (0.75, 0.16, -0.63)
+        float inputs:Cut = 0.4
+        float inputs:Sway = 0
+        float inputs:Pace = 1.6
+        token outputs:mtlx:surface.connect = </Root/Leaf/N31.outputs:out>
+        token outputs:realitykit:vertex.connect = </Root/Leaf/N58.outputs:out>
+        def Shader "N1"
+        {
+            uniform token info:id = "ND_texcoord_vector2"
+            int inputs:index = 1
+            float2 outputs:out
+        }
+        def Shader "N2"
+        {
+            uniform token info:id = "ND_separate2_vector2"
+            float2 inputs:in.connect = </Root/Leaf/N1.outputs:out>
+            float outputs:outx
+            float outputs:outy
+        }
+        def Shader "N3"
+        {
+            uniform token info:id = "ND_texcoord_vector2"
+            int inputs:index = 0
+            float2 outputs:out
+        }
+        def Shader "N4"
+        {
+            uniform token info:id = "ND_RealityKitTexture2D_vector4"
+            asset inputs:file.connect = </Root/Leaf.inputs:Atlas>
+            float2 inputs:texcoord.connect = </Root/Leaf/N3.outputs:out>
+            bool inputs:no_flip_v = 1
+            string inputs:u_wrap_mode = "repeat"
+            string inputs:v_wrap_mode = "repeat"
+            string inputs:mag_filter = "linear"
+            string inputs:min_filter = "linear"
+            string inputs:mip_filter = "linear"
+            int inputs:max_anisotropy = 4
+            float4 outputs:out
+        }
+        def Shader "N5"
+        {
+            uniform token info:id = "ND_separate4_vector4"
+            float4 inputs:in.connect = </Root/Leaf/N4.outputs:out>
+            float outputs:outx
+            float outputs:outy
+            float outputs:outz
+            float outputs:outw
+        }
+        def Shader "N6"
+        {
+            uniform token info:id = "ND_combine3_color3"
+            float inputs:in1.connect = </Root/Leaf/N5.outputs:outx>
+            float inputs:in2.connect = </Root/Leaf/N5.outputs:outy>
+            float inputs:in3.connect = </Root/Leaf/N5.outputs:outz>
+            color3f outputs:out
+        }
+        def Shader "N7"
+        {
+            uniform token info:id = "ND_multiply_color3"
+            color3f inputs:in1.connect = </Root/Leaf/N6.outputs:out>
+            color3f inputs:in2.connect = </Root/Leaf.inputs:Tint>
+            color3f outputs:out
+        }
+        def Shader "N8"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Leaf/N2.outputs:outy>
+            float inputs:in2 = 0.62
+            float outputs:out
+        }
+        def Shader "N9"
+        {
+            uniform token info:id = "ND_add_float"
+            float inputs:in1.connect = </Root/Leaf/N8.outputs:out>
+            float inputs:in2 = 0.38
+            float outputs:out
+        }
+        def Shader "N10"
+        {
+            uniform token info:id = "ND_multiply_color3FA"
+            color3f inputs:in1.connect = </Root/Leaf/N7.outputs:out>
+            float inputs:in2.connect = </Root/Leaf/N9.outputs:out>
+            color3f outputs:out
+        }
+        def Shader "N11"
+        {
+            uniform token info:id = "ND_position_vector3"
+            string inputs:space = "world"
+            float3 outputs:out
+        }
+        def Shader "N12"
+        {
+            uniform token info:id = "ND_realitykit_cameraposition_vector3"
+            float3 outputs:out
+        }
+        def Shader "N13"
+        {
+            uniform token info:id = "ND_subtract_vector3"
+            float3 inputs:in1.connect = </Root/Leaf/N11.outputs:out>
+            float3 inputs:in2.connect = </Root/Leaf/N12.outputs:out>
+            float3 outputs:out
+        }
+        def Shader "N14"
+        {
+            uniform token info:id = "ND_magnitude_vector3"
+            float3 inputs:in.connect = </Root/Leaf/N13.outputs:out>
+            float outputs:out
+        }
+        def Shader "N15"
+        {
+            uniform token info:id = "ND_position_vector3"
+            string inputs:space = "world"
+            float3 outputs:out
+        }
+        def Shader "N16"
+        {
+            uniform token info:id = "ND_realitykit_cameraposition_vector3"
+            float3 outputs:out
+        }
+        def Shader "N17"
+        {
+            uniform token info:id = "ND_subtract_vector3"
+            float3 inputs:in1.connect = </Root/Leaf/N15.outputs:out>
+            float3 inputs:in2.connect = </Root/Leaf/N16.outputs:out>
+            float3 outputs:out
+        }
+        def Shader "N18"
+        {
+            uniform token info:id = "ND_normalize_vector3"
+            float3 inputs:in.connect = </Root/Leaf/N17.outputs:out>
+            float3 outputs:out
+        }
+        def Shader "N19"
+        {
+            uniform token info:id = "ND_dotproduct_vector3"
+            float3 inputs:in1.connect = </Root/Leaf/N18.outputs:out>
+            float3 inputs:in2.connect = </Root/Leaf.inputs:Sun>
+            float outputs:out
+        }
+        def Shader "N20"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Leaf/N19.outputs:out>
+            float inputs:in2 = 0.75
+            float outputs:out
+        }
+        def Shader "N21"
+        {
+            uniform token info:id = "ND_add_float"
+            float inputs:in1.connect = </Root/Leaf/N20.outputs:out>
+            float inputs:in2 = 0.25
+            float outputs:out
+        }
+        def Shader "N22"
+        {
+            uniform token info:id = "ND_clamp_float"
+            float inputs:in.connect = </Root/Leaf/N21.outputs:out>
+            float inputs:low = 0
+            float inputs:high = 1
+            float outputs:out
+        }
+        def Shader "N23"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Leaf/N14.outputs:out>
+            float inputs:in2 = 0.006
+            float outputs:out
+        }
+        def Shader "N24"
+        {
+            uniform token info:id = "ND_clamp_float"
+            float inputs:in.connect = </Root/Leaf/N23.outputs:out>
+            float inputs:low = 0
+            float inputs:high = 1.1
+            float outputs:out
+        }
+        def Shader "N25"
+        {
+            uniform token info:id = "ND_add_float"
+            float inputs:in1.connect = </Root/Leaf/N24.outputs:out>
+            float inputs:in2 = 1
+            float outputs:out
+        }
+        def Shader "N26"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Leaf/N5.outputs:outw>
+            float inputs:in2.connect = </Root/Leaf/N25.outputs:out>
+            float outputs:out
+        }
+        def Shader "N27"
+        {
+            uniform token info:id = "ND_clamp_float"
+            float inputs:in.connect = </Root/Leaf/N26.outputs:out>
+            float inputs:low = 0
+            float inputs:high = 1
+            float outputs:out
+        }
+        def Shader "N28"
+        {
+            uniform token info:id = "ND_multiply_color3"
+            color3f inputs:in1.connect = </Root/Leaf/N10.outputs:out>
+            color3f inputs:in2.connect = </Root/Leaf.inputs:Through>
+            color3f outputs:out
+        }
+        def Shader "N29"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Leaf/N22.outputs:out>
+            float inputs:in2.connect = </Root/Leaf/N22.outputs:out>
+            float outputs:out
+        }
+        def Shader "N30"
+        {
+            uniform token info:id = "ND_multiply_color3FA"
+            color3f inputs:in1.connect = </Root/Leaf/N28.outputs:out>
+            float inputs:in2.connect = </Root/Leaf/N29.outputs:out>
+            color3f outputs:out
+        }
+        def Shader "N31"
+        {
+            uniform token info:id = "ND_realitykit_pbr_surfaceshader"
+            color3f inputs:baseColor.connect = </Root/Leaf/N10.outputs:out>
+            float inputs:roughness = 1
+            float inputs:metallic = 0
+            float inputs:specular = 0
+            float inputs:opacity.connect = </Root/Leaf/N27.outputs:out>
+            float inputs:opacityThreshold.connect = </Root/Leaf.inputs:Cut>
+            color3f inputs:emissiveColor.connect = </Root/Leaf/N30.outputs:out>
+            token outputs:out
+        }
+        def Shader "N32"
+        {
+            uniform token info:id = "ND_position_vector3"
+            string inputs:space = "world"
+            float3 outputs:out
+        }
+        def Shader "N33"
+        {
+            uniform token info:id = "ND_separate3_vector3"
+            float3 inputs:in.connect = </Root/Leaf/N32.outputs:out>
+            float outputs:outx
+            float outputs:outy
+            float outputs:outz
+        }
+        def Shader "N34"
+        {
+            uniform token info:id = "ND_time_float"
+            float outputs:out
+        }
+        def Shader "N35"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Leaf/N34.outputs:out>
+            float inputs:in2.connect = </Root/Leaf.inputs:Pace>
+            float outputs:out
+        }
+        def Shader "N36"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Leaf/N33.outputs:outx>
+            float inputs:in2 = 0.37
+            float outputs:out
+        }
+        def Shader "N37"
+        {
+            uniform token info:id = "ND_add_float"
+            float inputs:in1.connect = </Root/Leaf/N35.outputs:out>
+            float inputs:in2.connect = </Root/Leaf/N36.outputs:out>
+            float outputs:out
+        }
+        def Shader "N38"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Leaf/N33.outputs:outz>
+            float inputs:in2 = 0.29
+            float outputs:out
+        }
+        def Shader "N39"
+        {
+            uniform token info:id = "ND_add_float"
+            float inputs:in1.connect = </Root/Leaf/N37.outputs:out>
+            float inputs:in2.connect = </Root/Leaf/N38.outputs:out>
+            float outputs:out
+        }
+        def Shader "N40"
+        {
+            uniform token info:id = "ND_sin_float"
+            float inputs:in.connect = </Root/Leaf/N39.outputs:out>
+            float outputs:out
+        }
+        def Shader "N41"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Leaf/N39.outputs:out>
+            float inputs:in2 = 2.3
+            float outputs:out
+        }
+        def Shader "N42"
+        {
+            uniform token info:id = "ND_add_float"
+            float inputs:in1.connect = </Root/Leaf/N41.outputs:out>
+            float inputs:in2.connect = </Root/Leaf/N33.outputs:outx>
+            float outputs:out
+        }
+        def Shader "N43"
+        {
+            uniform token info:id = "ND_sin_float"
+            float inputs:in.connect = </Root/Leaf/N42.outputs:out>
+            float outputs:out
+        }
+        def Shader "N44"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Leaf/N43.outputs:out>
+            float inputs:in2 = 0.4
+            float outputs:out
+        }
+        def Shader "N45"
+        {
+            uniform token info:id = "ND_add_float"
+            float inputs:in1.connect = </Root/Leaf/N40.outputs:out>
+            float inputs:in2.connect = </Root/Leaf/N44.outputs:out>
+            float outputs:out
+        }
+        def Shader "N46"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Leaf/N45.outputs:out>
+            float inputs:in2.connect = </Root/Leaf.inputs:Sway>
+            float outputs:out
+        }
+        def Shader "N47"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Leaf/N46.outputs:out>
+            float inputs:in2.connect = </Root/Leaf/N2.outputs:outx>
+            float outputs:out
+        }
+        def Shader "N48"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Leaf/N47.outputs:out>
+            float inputs:in2 = 0.6
+            float outputs:out
+        }
+        def Shader "N49"
+        {
+            uniform token info:id = "ND_combine3_vector3"
+            float inputs:in1.connect = </Root/Leaf/N47.outputs:out>
+            float inputs:in2 = 0
+            float inputs:in3.connect = </Root/Leaf/N48.outputs:out>
+            float3 outputs:out
+        }
+        def Shader "N50"
+        {
+            uniform token info:id = "ND_normal_vector3"
+            string inputs:space = "world"
+            float3 outputs:out
+        }
+        def Shader "N51"
+        {
+            uniform token info:id = "ND_realitykit_cameraposition_vector3"
+            float3 outputs:out
+        }
+        def Shader "N52"
+        {
+            uniform token info:id = "ND_position_vector3"
+            string inputs:space = "world"
+            float3 outputs:out
+        }
+        def Shader "N53"
+        {
+            uniform token info:id = "ND_subtract_vector3"
+            float3 inputs:in1.connect = </Root/Leaf/N51.outputs:out>
+            float3 inputs:in2.connect = </Root/Leaf/N52.outputs:out>
+            float3 outputs:out
+        }
+        def Shader "N54"
+        {
+            uniform token info:id = "ND_normalize_vector3"
+            float3 inputs:in.connect = </Root/Leaf/N53.outputs:out>
+            float3 outputs:out
+        }
+        def Shader "N55"
+        {
+            uniform token info:id = "ND_multiply_vector3FA"
+            float3 inputs:in1.connect = </Root/Leaf/N54.outputs:out>
+            float inputs:in2 = 1.2
+            float3 outputs:out
+        }
+        def Shader "N56"
+        {
+            uniform token info:id = "ND_add_vector3"
+            float3 inputs:in1.connect = </Root/Leaf/N50.outputs:out>
+            float3 inputs:in2.connect = </Root/Leaf/N55.outputs:out>
+            float3 outputs:out
+        }
+        def Shader "N57"
+        {
+            uniform token info:id = "ND_normalize_vector3"
+            float3 inputs:in.connect = </Root/Leaf/N56.outputs:out>
+            float3 outputs:out
+        }
+        def Shader "N58"
+        {
+            uniform token info:id = "ND_realitykit_geometrymodifier_vertexshader"
+            float3 inputs:modelPositionOffset.connect = </Root/Leaf/N49.outputs:out>
+            float3 inputs:normal.connect = </Root/Leaf/N57.outputs:out>
+            token outputs:out
+        }
+    }
+    def Material "Trim"
+    {
+        asset inputs:Diff = @@
+        asset inputs:Mask = @@
+        asset inputs:Palette = @@
+        color3f inputs:Dusk = (0.46, 0.5, 0.66)
+        color3f inputs:Wash = (0.74, 0.735, 0.745)
+        token outputs:mtlx:surface.connect = </Root/Trim/N24.outputs:out>
+        def Shader "N1"
+        {
+            uniform token info:id = "ND_texcoord_vector2"
+            int inputs:index = 1
+            float2 outputs:out
+        }
+        def Shader "N2"
+        {
+            uniform token info:id = "ND_separate2_vector2"
+            float2 inputs:in.connect = </Root/Trim/N1.outputs:out>
+            float outputs:outx
+            float outputs:outy
+        }
+        def Shader "N3"
+        {
+            uniform token info:id = "ND_texcoord_vector2"
+            int inputs:index = 0
+            float2 outputs:out
+        }
+        def Shader "N4"
+        {
+            uniform token info:id = "ND_RealityKitTexture2D_color3"
+            asset inputs:file.connect = </Root/Trim.inputs:Diff>
+            float2 inputs:texcoord.connect = </Root/Trim/N3.outputs:out>
+            bool inputs:no_flip_v = 1
+            string inputs:u_wrap_mode = "clamp_to_edge"
+            string inputs:v_wrap_mode = "clamp_to_edge"
+            string inputs:mag_filter = "linear"
+            string inputs:min_filter = "linear"
+            string inputs:mip_filter = "linear"
+            int inputs:max_anisotropy = 6
+            color3f outputs:out
+        }
+        def Shader "N5"
+        {
+            uniform token info:id = "ND_texcoord_vector2"
+            int inputs:index = 0
+            float2 outputs:out
+        }
+        def Shader "N6"
+        {
+            uniform token info:id = "ND_RealityKitTexture2D_vector4"
+            asset inputs:file.connect = </Root/Trim.inputs:Mask>
+            float2 inputs:texcoord.connect = </Root/Trim/N5.outputs:out>
+            bool inputs:no_flip_v = 1
+            string inputs:u_wrap_mode = "clamp_to_edge"
+            string inputs:v_wrap_mode = "clamp_to_edge"
+            string inputs:mag_filter = "linear"
+            string inputs:min_filter = "linear"
+            string inputs:mip_filter = "linear"
+            int inputs:max_anisotropy = 2
+            float4 outputs:out
+        }
+        def Shader "N7"
+        {
+            uniform token info:id = "ND_separate4_vector4"
+            float4 inputs:in.connect = </Root/Trim/N6.outputs:out>
+            float outputs:outx
+            float outputs:outy
+            float outputs:outz
+            float outputs:outw
+        }
+        def Shader "N8"
+        {
+            uniform token info:id = "ND_combine3_vector3"
+            float inputs:in1.connect = </Root/Trim/N7.outputs:outx>
+            float inputs:in2.connect = </Root/Trim/N7.outputs:outy>
+            float inputs:in3.connect = </Root/Trim/N7.outputs:outz>
+            float3 outputs:out
+        }
+        def Shader "N9"
+        {
+            uniform token info:id = "ND_separate3_vector3"
+            float3 inputs:in.connect = </Root/Trim/N8.outputs:out>
+            float outputs:outx
+            float outputs:outy
+            float outputs:outz
+        }
+        def Shader "N10"
+        {
+            uniform token info:id = "ND_smoothstep_float"
+            float inputs:in.connect = </Root/Trim/N2.outputs:outy>
+            float inputs:low = 1.02
+            float inputs:high = 1.04
+            float outputs:out
+        }
+        def Shader "N11"
+        {
+            uniform token info:id = "ND_multiply_float"
+            float inputs:in1.connect = </Root/Trim/N10.outputs:out>
+            float inputs:in2 = 1.05
+            float outputs:out
+        }
+        def Shader "N12"
+        {
+            uniform token info:id = "ND_subtract_float"
+            float inputs:in1.connect = </Root/Trim/N2.outputs:outy>
+            float inputs:in2.connect = </Root/Trim/N11.outputs:out>
+            float outputs:out
+        }
+        def Shader "N13"
+        {
+            uniform token info:id = "ND_clamp_float"
+            float inputs:in.connect = </Root/Trim/N12.outputs:out>
+            float inputs:low = 0
+            float inputs:high = 1
+            float outputs:out
+        }
+        def Shader "N14"
+        {
+            uniform token info:id = "ND_combine2_vector2"
+            float inputs:in1.connect = </Root/Trim/N2.outputs:outx>
+            float inputs:in2 = 0.5
+            float2 outputs:out
+        }
+        def Shader "N15"
+        {
+            uniform token info:id = "ND_RealityKitTexture2D_color3"
+            asset inputs:file.connect = </Root/Trim.inputs:Palette>
+            float2 inputs:texcoord.connect = </Root/Trim/N14.outputs:out>
+            bool inputs:no_flip_v = 1
+            string inputs:u_wrap_mode = "clamp_to_edge"
+            string inputs:v_wrap_mode = "clamp_to_edge"
+            string inputs:mag_filter = "linear"
+            string inputs:min_filter = "linear"
+            string inputs:mip_filter = "linear"
+            int inputs:max_anisotropy = 1
+            color3f outputs:out
+        }
+        def Shader "N16"
+        {
+            uniform token info:id = "ND_constant_color3"
+            color3f inputs:value = (1, 1, 1)
+            color3f outputs:out
+        }
+        def Shader "N17"
+        {
+            uniform token info:id = "ND_smoothstep_float"
+            float inputs:in.connect = </Root/Trim/N9.outputs:outy>
+            float inputs:low = 0.35
+            float inputs:high = 0.65
+            float outputs:out
+        }
+        def Shader "N18"
+        {
+            uniform token info:id = "ND_mix_color3"
+            color3f inputs:fg.connect = </Root/Trim/N15.outputs:out>
+            color3f inputs:bg.connect = </Root/Trim/N16.outputs:out>
+            float inputs:mix.connect = </Root/Trim/N17.outputs:out>
+            color3f outputs:out
+        }
+        def Shader "N19"
+        {
+            uniform token info:id = "ND_multiply_color3"
+            color3f inputs:in1.connect = </Root/Trim/N4.outputs:out>
+            color3f inputs:in2.connect = </Root/Trim/N18.outputs:out>
+            color3f outputs:out
+        }
+        def Shader "N20"
+        {
+            uniform token info:id = "ND_mix_float"
+            float inputs:fg = 0.2
+            float inputs:bg.connect = </Root/Trim/N9.outputs:outx>
+            float inputs:mix.connect = </Root/Trim/N10.outputs:out>
+            float outputs:out
+        }
+        def Shader "N21"
+        {
+            uniform token info:id = "ND_multiply_color3"
+            color3f inputs:in1.connect = </Root/Trim/N19.outputs:out>
+            color3f inputs:in2.connect = </Root/Trim.inputs:Wash>
+            color3f outputs:out
+        }
+        def Shader "N22"
+        {
+            uniform token info:id = "ND_mix_color3"
+            color3f inputs:fg = (1, 1, 1)
+            color3f inputs:bg.connect = </Root/Trim.inputs:Dusk>
+            float inputs:mix.connect = </Root/Trim/N13.outputs:out>
+            color3f outputs:out
+        }
+        def Shader "N23"
+        {
+            uniform token info:id = "ND_multiply_color3"
+            color3f inputs:in1.connect = </Root/Trim/N21.outputs:out>
+            color3f inputs:in2.connect = </Root/Trim/N22.outputs:out>
+            color3f outputs:out
+        }
+        def Shader "N24"
+        {
+            uniform token info:id = "ND_realitykit_pbr_surfaceshader"
+            color3f inputs:baseColor.connect = </Root/Trim/N23.outputs:out>
+            float inputs:roughness.connect = </Root/Trim/N20.outputs:out>
+            float inputs:metallic = 0
+            float inputs:specular = 0.5
+            token outputs:out
+        }
+    }
+    def Mesh "Swatch_Dome" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        int[] faceVertexCounts = [3]
+        int[] faceVertexIndices = [0, 1, 2]
+        point3f[] points = [(0, 0, 0), (1, 0, 0), (0, 1, 0)]
+        normal3f[] normals = [(0, 0, 1), (0, 0, 1), (0, 0, 1)] (
+            interpolation = "vertex"
+        )
+        texCoord2f[] primvars:st = [(0, 0), (1, 0), (0, 1)] (
+            interpolation = "vertex"
+        )
+        rel material:binding = </Root/Dome>
+    }
+    def Mesh "Swatch_Sea" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        int[] faceVertexCounts = [3]
+        int[] faceVertexIndices = [0, 1, 2]
+        point3f[] points = [(0, 0, 0), (1, 0, 0), (0, 1, 0)]
+        normal3f[] normals = [(0, 0, 1), (0, 0, 1), (0, 0, 1)] (
+            interpolation = "vertex"
+        )
+        texCoord2f[] primvars:st = [(0, 0), (1, 0), (0, 1)] (
+            interpolation = "vertex"
+        )
+        rel material:binding = </Root/Sea>
+    }
+    def Mesh "Swatch_Shore" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        int[] faceVertexCounts = [3]
+        int[] faceVertexIndices = [0, 1, 2]
+        point3f[] points = [(0, 0, 0), (1, 0, 0), (0, 1, 0)]
+        normal3f[] normals = [(0, 0, 1), (0, 0, 1), (0, 0, 1)] (
+            interpolation = "vertex"
+        )
+        texCoord2f[] primvars:st = [(0, 0), (1, 0), (0, 1)] (
+            interpolation = "vertex"
+        )
+        rel material:binding = </Root/Shore>
+    }
+    def Mesh "Swatch_Rock" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        int[] faceVertexCounts = [3]
+        int[] faceVertexIndices = [0, 1, 2]
+        point3f[] points = [(0, 0, 0), (1, 0, 0), (0, 1, 0)]
+        normal3f[] normals = [(0, 0, 1), (0, 0, 1), (0, 0, 1)] (
+            interpolation = "vertex"
+        )
+        texCoord2f[] primvars:st = [(0, 0), (1, 0), (0, 1)] (
+            interpolation = "vertex"
+        )
+        rel material:binding = </Root/Rock>
+    }
+    def Mesh "Swatch_Leaf" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        int[] faceVertexCounts = [3]
+        int[] faceVertexIndices = [0, 1, 2]
+        point3f[] points = [(0, 0, 0), (1, 0, 0), (0, 1, 0)]
+        normal3f[] normals = [(0, 0, 1), (0, 0, 1), (0, 0, 1)] (
+            interpolation = "vertex"
+        )
+        texCoord2f[] primvars:st = [(0, 0), (1, 0), (0, 1)] (
+            interpolation = "vertex"
+        )
+        rel material:binding = </Root/Leaf>
+    }
+    def Mesh "Swatch_Trim" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        int[] faceVertexCounts = [3]
+        int[] faceVertexIndices = [0, 1, 2]
+        point3f[] points = [(0, 0, 0), (1, 0, 0), (0, 1, 0)]
+        normal3f[] normals = [(0, 0, 1), (0, 0, 1), (0, 0, 1)] (
+            interpolation = "vertex"
+        )
+        texCoord2f[] primvars:st = [(0, 0), (1, 0), (0, 1)] (
+            interpolation = "vertex"
+        )
+        rel material:binding = </Root/Trim>
+    }
+}
