@@ -15,7 +15,7 @@ final class RaceSoundTests: XCTestCase {
         }
         XCTAssertEqual(Music.race(theme: RaceTrack.arena.theme, mode: .free), .raceB)
         for track in Music.allCases {
-            guard let url = Bundle.main.url(forResource: track.rawValue, withExtension: "m4a") else { throw XCTSkip("Music is not part of the public source") }
+            let url = try XCTUnwrap(Bundle.main.url(forResource: track.rawValue, withExtension: "m4a"))
             let player = try AVAudioPlayer(contentsOf: url)
             XCTAssertEqual(player.numberOfChannels, 2)
             XCTAssertGreaterThan(player.duration, 60)

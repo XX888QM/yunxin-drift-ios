@@ -205,6 +205,7 @@
 		9FC41C3BA7B3CE459B04F62F /* RaceStageAlpineGallery.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B923345CD4FC36336E1BC25 /* RaceStageAlpineGallery.swift */; };
 		A052E30EDA282F51F733B902 /* alpine_shingle_norm.jpg in Resources */ = {isa = PBXBuildFile; fileRef = EA8CF5E99135EBD08E4E7FC0 /* alpine_shingle_norm.jpg */; };
 		A0D787C06C5FA0D2C79A68A5 /* RaceStageDesertCanyon.swift in Sources */ = {isa = PBXBuildFile; fileRef = 13547ABF5FAE58576B35582E /* RaceStageDesertCanyon.swift */; };
+		A24A78CB5C29AF39D270AACC /* music-race-b.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 9DEE52F0FEDB0C6D8434A3A4 /* music-race-b.m4a */; };
 		A31DB6320235399F72B45735 /* countdown-go.wav in Resources */ = {isa = PBXBuildFile; fileRef = CD45303D2CEFF43AAD6C2EA4 /* countdown-go.wav */; };
 		A38920EA98DC7E2D995DA1BE /* RaceEffectsBatch.swift in Sources */ = {isa = PBXBuildFile; fileRef = AFAA130AECF2FCDFF12F9465 /* RaceEffectsBatch.swift */; };
 		A64DC0B6337962DD7F0D70E3 /* coast_trim_mask.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 2FBC08A9270F0E9467FAC4A8 /* coast_trim_mask.jpg */; };
@@ -274,6 +275,7 @@
 		DE69D78435324C529489C85C /* RaceStageDesertSurfaces.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1D586E648EE537507A4F20A /* RaceStageDesertSurfaces.swift */; };
 		E071C08C03A5D16AD7BCF832 /* RaceRenderBudget.swift in Sources */ = {isa = PBXBuildFile; fileRef = A988E52EC0A0881F3B44FCBF /* RaceRenderBudget.swift */; };
 		E075A8B6EC047C4DFBC48B6C /* harbor_waves_norm.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 33C4CD2310BEE29C9AD04C42 /* harbor_waves_norm.jpg */; };
+		E129A3B16358E17FF6772E29 /* music-menu.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 07DB26655FE316C6C48BEF42 /* music-menu.m4a */; };
 		E16D90FE9A89071A5C7131B3 /* SmoothMini.usdz in Resources */ = {isa = PBXBuildFile; fileRef = D21266C0A989ECD07BD10103 /* SmoothMini.usdz */; };
 		E4EE5B14451ECE7B9637F140 /* RaceRenderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF8B3C5CE0F52D7FDDA27442 /* RaceRenderTests.swift */; };
 		E5553E9A18EFBB2A6EE852D1 /* RaceHUDControls.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74931F2C409EF757D0826778 /* RaceHUDControls.swift */; };
@@ -301,6 +303,7 @@
 		F8167E287ABDD1B435E71091 /* RaceFeedback.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF90FAB0557CA05E0B8811C3 /* RaceFeedback.swift */; };
 		FA6111DC9A27AAC173747966 /* GamePersistence.swift in Sources */ = {isa = PBXBuildFile; fileRef = 76E346AAEE55B8C7CF5D256C /* GamePersistence.swift */; };
 		FC5786D1A491D3CCA72D04D5 /* RaceStageHarbor.swift in Sources */ = {isa = PBXBuildFile; fileRef = C08A5D72FF71C27A9828E694 /* RaceStageHarbor.swift */; };
+		FC9FC05684391A086667B9E2 /* music-race-a.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 8C2445E0B670ED38F4DDAAB8 /* music-race-a.m4a */; };
 		FD0CACE4763C757E3EE86EDC /* nitro-loop.wav in Resources */ = {isa = PBXBuildFile; fileRef = AF57CF87AEAE4097B1A14272 /* nitro-loop.wav */; };
 		FE9141069E9ADBB21B9BE403 /* desert_dune_diff.jpg in Resources */ = {isa = PBXBuildFile; fileRef = D6229D26CFF7885423244F2D /* desert_dune_diff.jpg */; };
 		FFCC1AA038A610264A6E0B83 /* RacePaint.swift in Sources */ = {isa = PBXBuildFile; fileRef = BEAEF3564309BDD8A4E2774D /* RacePaint.swift */; };
@@ -335,6 +338,7 @@
 		06805FD110C81A1DF5A80A87 /* SmoothSUV.usdz */ = {isa = PBXFileReference; lastKnownFileType = file.usdz; path = SmoothSUV.usdz; sourceTree = "<group>"; };
 		06B933EE04A8C44CA3D4BAEA /* ground_gravel_norm.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = ground_gravel_norm.jpg; sourceTree = "<group>"; };
 		07C35B9AF2BC4B553CABEB48 /* SmoothConcept.usdz */ = {isa = PBXFileReference; lastKnownFileType = file.usdz; path = SmoothConcept.usdz; sourceTree = "<group>"; };
+		07DB26655FE316C6C48BEF42 /* music-menu.m4a */ = {isa = PBXFileReference; path = "music-menu.m4a"; sourceTree = "<group>"; };
 		0853D1A865C27185410EC2EB /* alpine_turf_diff.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = alpine_turf_diff.jpg; sourceTree = "<group>"; };
 		09330FFEF1DE9E4A188F0DE5 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		09869690346BD704E4BEA809 /* RaceStageCoastSea.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceStageCoastSea.swift; sourceTree = "<group>"; };
@@ -475,6 +479,7 @@
 		867012A1D2B4C9AEAF7AA8F9 /* ground_rock_norm.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = ground_rock_norm.jpg; sourceTree = "<group>"; };
 		86F2D674DF9BAE409B0E40FD /* city_walls.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = city_walls.jpg; sourceTree = "<group>"; };
 		87E84F29198A3F5264B2F79A /* coast_rock_norm.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = coast_rock_norm.jpg; sourceTree = "<group>"; };
+		8C2445E0B670ED38F4DDAAB8 /* music-race-a.m4a */ = {isa = PBXFileReference; path = "music-race-a.m4a"; sourceTree = "<group>"; };
 		8D196AA135DE86093230B66C /* city_people.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = city_people.png; sourceTree = "<group>"; };
 		8DF3CDACA0E4B0B99208D244 /* RaceStageDesert.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceStageDesert.swift; sourceTree = "<group>"; };
 		8E053FA77315E16973C46908 /* RaceStageCoastFlora.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceStageCoastFlora.swift; sourceTree = "<group>"; };
@@ -502,6 +507,7 @@
 		9D99837B254F26CFF6F69BD7 /* RaceStageAlpineLand.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceStageAlpineLand.swift; sourceTree = "<group>"; };
 		9DA956BA101F4B8167DEA5DC /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "zh-Hans.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
 		9DC891718D4FE56BB39CB5EC /* harbor_sky.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = harbor_sky.jpg; sourceTree = "<group>"; };
+		9DEE52F0FEDB0C6D8434A3A4 /* music-race-b.m4a */ = {isa = PBXFileReference; path = "music-race-b.m4a"; sourceTree = "<group>"; };
 		9E114CA5C81C89E71D5CC834 /* RaceStageDesertTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceStageDesertTests.swift; sourceTree = "<group>"; };
 		9E1B4FD859D954265DA91348 /* RaceStageKitStyle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceStageKitStyle.swift; sourceTree = "<group>"; };
 		A0A14055C494377617FD5798 /* RaceTrack.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceTrack.swift; sourceTree = "<group>"; };
@@ -936,6 +942,9 @@
 				1B7D357A65AAEF8C31995691 /* kit_crowd.png */,
 				B604CEE67FE172D6B59E4EB4 /* kit_foliage.png */,
 				6095E46F91AC2639415664F5 /* kit_steel_diff.jpg */,
+				07DB26655FE316C6C48BEF42 /* music-menu.m4a */,
+				8C2445E0B670ED38F4DDAAB8 /* music-race-a.m4a */,
+				9DEE52F0FEDB0C6D8434A3A4 /* music-race-b.m4a */,
 				AF57CF87AEAE4097B1A14272 /* nitro-loop.wav */,
 				2C329114A8D3959C23C5CE32 /* nitro-release.wav */,
 				E2073AFB7BB4DCAEC5C62758 /* nitro-thump.wav */,
@@ -1229,6 +1238,9 @@
 				52DC3747320939DE0ED96FEF /* kit_crowd.png in Resources */,
 				048502E78E10FBE28D7DF2CA /* kit_foliage.png in Resources */,
 				5CC62F6D1A508818B75F7859 /* kit_steel_diff.jpg in Resources */,
+				E129A3B16358E17FF6772E29 /* music-menu.m4a in Resources */,
+				FC9FC05684391A086667B9E2 /* music-race-a.m4a in Resources */,
+				A24A78CB5C29AF39D270AACC /* music-race-b.m4a in Resources */,
 				FD0CACE4763C757E3EE86EDC /* nitro-loop.wav in Resources */,
 				29F66867625EFA679C975D9F /* nitro-release.wav in Resources */,
 				F74DDED2487F6E863251A58A /* nitro-thump.wav in Resources */,

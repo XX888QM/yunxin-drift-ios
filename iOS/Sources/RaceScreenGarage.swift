@@ -494,7 +494,7 @@ struct RaceCarStats {
         frameCar(left: stage.minX + rowWidth + 14 * s, top: stage.minY + 52, bottom: stage.maxY - line(.heading) - 10 * s)
     }
 
-    private var rowWidth: CGFloat { min(stage.width * 0.58, 480 * s) }
+    private var rowWidth: CGFloat { min(stage.width * (L10n.isChinese ? 0.58 : 0.66), 480 * s) }
 
     private struct Effect { let name: String; let before: String; let after: String? }
 
@@ -548,15 +548,17 @@ struct RaceCarStats {
             }
             let caption = text(L10n.text("Lv.%ld / 3", item.3), .micro, CGRect(x: icon + 14 * s, y: height * 0.16 + headLine + 18 * s, width: 100 * s, height: line(.micro)), color: RaceUI.tertiary, in: row)
             caption.accessibilityIdentifier = "upgrade.level.\(index)"
-            let left = max(icon + 104 * s, icon + 24 * s + headings), room = width - left - buttonWidth - 14 * s
+            let left = max(icon + 104 * s, icon + 32 * s + headings), room = width - left - buttonWidth - 14 * s
             let changes = effects(item.0, skin, save.upgrades)
-            let labels = min(room * 0.52, (changes.map { ($0.name as NSString).size(withAttributes: [.font: RaceUI.font(.caption)]).width }.max() ?? 0) + 2)
+            let figures = changes.map(compare), figureWidth = (figures.map { $0.size().width }.max() ?? 0) + 2
+            let names = (changes.map { ($0.name as NSString).size(withAttributes: [.font: RaceUI.font(.caption)]).width }.max() ?? 0) + 2
+            let labels = min(names, max(room * 0.3, room - 10 * s - figureWidth))
             for (order, effect) in changes.enumerated() {
                 let small = line(.caption)
                 let lineY = height * 0.5 + (order == 0 ? -small - 5 * s : 5 * s)
                 text(effect.name, .caption, CGRect(x: left, y: lineY, width: labels, height: small), color: RaceUI.secondary, in: row)
                 let number = UILabel()
-                number.attributedText = compare(effect)
+                number.attributedText = figures[order]
                 number.adjustsFontSizeToFitWidth = true
                 number.minimumScaleFactor = 0.6
                 put(number, CGRect(x: left + labels + 10 * s, y: lineY - 1, width: room - labels - 10 * s, height: small + 2), in: row)

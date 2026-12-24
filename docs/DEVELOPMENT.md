@@ -87,7 +87,7 @@ tools/balance/run.sh circuit
 
 声音由 `FeedbackController`（`RaceFeedback.swift`）统一管理。`RaceSoundModel` 按车速、挡位、油门、侧滑、贴墙和附近对手算出每种声音该多响，`RaceSoundMixer` 实时混音，`RaceSoundOutput` 负责播放和音频会话。发动机声为四缸、六缸、八缸、十缸四套合成音色，每套按七个转速、收油和给油两种状态衔接。风声、路噪、路肩、擦墙、氮气和大部分提示音也是合成的，只有按钮声、重撞击、氮气点火和胎叫来自 CC0 录音。音效为 `iOS/Resources/Racing` 下的单声道 44.1 kHz WAV。
 
-背景音乐在 `FeedbackController.Music` 中按场景选择。菜单和展厅播放《Afterglow Garage》，白天的竞速与闯关播放《Apex Current》，午夜街区、漂移挑战及自由驾驶播放《Carbon Switch》，均为 44.1 kHz 双声道 AAC 循环。音效和音乐开关相互独立，震动跟随音效开关。音频会话为 `.ambient`，遵循静音开关；其他 App 正在播放音乐时不播放背景音乐。
+背景音乐在 `FeedbackController.Music` 中按场景选择。菜单和展厅播放《Showroom Glow》，白天的竞速与闯关播放《Golden Apex》，午夜街区、漂移挑战及自由驾驶播放《Midnight Slip》，均为 44.1 kHz 双声道 AAC 循环。音效和音乐开关相互独立，震动跟随音效开关。音频会话为 `.ambient`，遵循静音开关；其他 App 正在播放音乐时不播放背景音乐。
 
 ## 素材和生成脚本
 
