@@ -106,6 +106,27 @@ import UIKit
         XCTAssertFalse(car.entity.findEntity(named: "BodyCenterStop")?.isEnabled ?? false)
     }
 
+    func testReverseLightsTrackWheelTravelOnEveryCar() throws {
+        for id in VehicleSkin.catalog.indices {
+            let car = try RaceVehicleModel(id: id)
+            let lamp = try XCTUnwrap(car.entity.findEntity(named: "BodyReverse"), car.assetName)
+            XCTAssertFalse(lamp.isEnabled)
+            let left = try XCTUnwrap(car.reverseLamps.first { $0.center.x < 0 })
+            let right = try XCTUnwrap(car.reverseLamps.first { $0.center.x > 0 })
+            XCTAssertLessThan(left.center.z, 0, car.assetName)
+            XCTAssertEqual(left.center.x, -right.center.x, accuracy: 0.001, car.assetName)
+            XCTAssertEqual(left.center.y, right.center.y, accuracy: 0.001, car.assetName)
+            XCTAssertEqual(left.center.z, right.center.z, accuracy: 0.001, car.assetName)
+            XCTAssertGreaterThan(right.center.x - left.center.x, left.half.x + right.half.x, car.assetName)
+            for speed in [-3.0, 0.0, -2.0, 12.0] {
+                car.animate(speed: abs(speed), steering: 0, slip: 0, braking: true, boost: false, dt: 1 / 60, rollingSpeed: speed)
+                XCTAssertEqual(lamp.isEnabled, speed < 0, car.assetName)
+                XCTAssertEqual(car.reversing, speed < 0, car.assetName)
+                if speed < 0 { XCTAssertFalse(car.stopping) }
+            }
+        }
+    }
+
     func testEveryPaintFinishBuildsItsOwnLacquer() throws {
         let finishes = Dictionary(grouping: RacePaint.catalog, by: \.finish).compactMapValues(\.first)
         let looks = finishes.mapValues { RaceMaterials.bodywork($0) }
@@ -380,6 +401,8 @@ import UIKit
             XCTAssertGreaterThan(bounds.extents.z, 3.8, car.assetName)
             XCTAssertLessThan(bounds.extents.z, 6, car.assetName)
             XCTAssertGreaterThan(bounds.extents.x, 1.7, car.assetName)
+            XCTAssertLessThan(max(abs(bounds.min.z), abs(bounds.max.z)), Float(RaceTrack.gridHalfLength), car.assetName)
+            XCTAssertLessThan(max(abs(bounds.min.x), abs(bounds.max.x)), Float(RaceTrack.gridHalfWidth), car.assetName)
             let front = try XCTUnwrap(car.entity.findEntity(named: "BodyHeadlights"))
             let rear = try XCTUnwrap(car.entity.findEntity(named: "BodyTaillights"))
             XCTAssertGreaterThan(front.visualBounds(relativeTo: car.entity).center.z,

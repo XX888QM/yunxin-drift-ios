@@ -26,13 +26,21 @@ func season(skill: Double, name: String) -> Season {
         }) else { log.finished = event - 1; break }
         tries["\(pick)", default: 0] += 1
         let save = career.save
+        let step = career.missionStep(trackID: pick.0, mode: pick.1)
         let outcome: Outcome
         if pick.1 == .drift {
-            outcome = skill > 0.8 ? playArtist(track: pick.0, vehicle: save.skin) : playSlide(track: pick.0)
+            outcome = skill > 0.8
+                ? playArtist(track: pick.0, vehicle: save.skin, upgrades: save.upgrades, missionStep: step)
+                : playSlide(track: pick.0, vehicle: save.skin, upgrades: save.upgrades, missionStep: step)
         } else {
-            outcome = playHuman(track: pick.0, mode: pick.1, vehicle: save.skin, upgrades: save.upgrades, skill: skill)
+            outcome = playHuman(track: pick.0, mode: pick.1, vehicle: save.skin, upgrades: save.upgrades, skill: skill, missionStep: step)
         }
         let paid = outcome.race.result.map { career.settle($0) } ?? 0
+        precondition(outcome.race.missionStep == step)
+        if let result = outcome.race.result {
+            precondition(result.reward > 0 || paid == 0)
+            precondition(career.settle(result) == 0)
+        }
         let stars = outcome.race.result.map(RaceObjectives.stars) ?? 0
         var bought = [String]()
         if let car = career.affordableCar, RaceCareer.rating(of: VehicleSkin.catalog[car]) > RaceCareer.rating(of: VehicleSkin.catalog[career.save.skin]) + 0.02 {

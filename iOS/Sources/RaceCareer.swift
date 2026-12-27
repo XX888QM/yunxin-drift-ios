@@ -5,19 +5,23 @@ struct RaceRecord: Codable {
     var bestScore: Int
     var completions: Int
     var wins: Int
+    var eliteWins: Int?
     var stars: Int?
     var rules: Int?
 
-    func isComparable(in mode: RaceMode) -> Bool { rules == RaceObjectives.rules || mode != .drift && (5..<RaceObjectives.rules).contains(rules ?? 0) }
+    func isComparable(in mode: RaceMode) -> Bool {
+        let oldest = mode == .drift ? 7 : 5
+        return (oldest...RaceObjectives.rules).contains(rules ?? 0)
+    }
 }
 
 enum RaceObjectives {
-    static let rules = 7
+    static let rules = 11
 
     static func driftThresholds(trackID: Int) -> [Int] { RaceTrack.with(id: trackID).driftStars }
 
     static func driftThresholds(trackID: Int, rules: Int?) -> [Int]? {
-        if rules == Self.rules { return driftThresholds(trackID: trackID) }
+        if let rules, (7...Self.rules).contains(rules) { return driftThresholds(trackID: trackID) }
         if rules == 6 {
             let lines = [[2_000, 3_600, 8_000], [5_000, 8_500, 20_000], [3_500, 6_500, 13_000], [1_400, 2_400, 4_400], [5_000, 8_500, 22_000]]
             return lines.indices.contains(trackID) ? lines[trackID] : nil
@@ -73,7 +77,7 @@ final class RaceCareer {
            decoded.records.values.allSatisfy({ $0.bestTime.isFinite && $0.bestTime >= 0 &&
                Int(exactly: ($0.bestTime * 100).rounded(.towardZero)) != nil && $0.bestScore >= 0 &&
                (0...1_000_000).contains($0.completions) && (0...$0.completions).contains($0.wins) &&
-               ($0.stars == nil || (0...3).contains($0.stars!)) }) {
+               (0...$0.wins).contains($0.eliteWins ?? 0) && ($0.stars == nil || (0...3).contains($0.stars!)) }) {
             archive = decoded
         } else {
             SaveStore.preserveInvalidValue(in: defaults, forKey: archiveKey)
@@ -184,12 +188,25 @@ final class RaceCareer {
         return totalStars >= RaceTrack.catalog[trackID].unlockStars
     }
 
+    func eliteWins(trackID: Int) -> Int {
+        record(trackID: trackID, mode: .circuit)?.eliteWins ?? 0
+    }
+
+    func canRaceElite(trackID: Int) -> Bool {
+        isUnlocked(trackID: trackID) && stars(trackID: trackID, mode: .circuit) == 3
+    }
+
+    func missionStep(trackID: Int, mode: RaceMode) -> Int {
+        record(trackID: trackID, mode: mode)?.completions ?? 0
+    }
+
     @discardableResult func settle(_ result: RaceResult) -> Int {
-        if !result.completed { return payCollectedCoins(result) }
-        guard result.completed, !archive.paidRaces.contains(result.id), RaceTrack.catalog.indices.contains(result.trackID),
+        guard result.completed, result.mode != .free, !archive.paidRaces.contains(result.id),
+              RaceTrack.catalog.indices.contains(result.trackID), result.missionStep >= 0,
+              !result.elite || result.mode == .circuit && canRaceElite(trackID: result.trackID),
               result.time.isFinite, result.time >= 0,
               Int(exactly: (result.time * 100).rounded(.towardZero)) != nil, (1...4).contains(result.position),
-              result.driftScore >= 0, result.coinsCollected >= 0,
+              result.driftScore >= 0,
               result.mode != .checkpoint || result.checkpoint?.passed == RaceSimulation.checkpointCount &&
                   (0...RaceSimulation.checkpointCount).contains(result.checkpoint?.precision ?? -1)
         else { return 0 }
@@ -197,7 +214,7 @@ final class RaceCareer {
         var record = archive.records[key] ?? RaceRecord(bestTime: result.time, bestScore: 0, completions: 0, wins: 0, stars: 0)
         let previousStars = stars(trackID: result.trackID, mode: result.mode)
         let earnedStars = max(previousStars, RaceObjectives.stars(for: result))
-        let masteryBonus = (earnedStars - previousStars) * 75
+        let masteryBonus = result.reward > 0 ? (earnedStars - previousStars) * 75 : 0
         let (payout, payoutOverflow) = result.reward.addingReportingOverflow(masteryBonus)
         guard !payoutOverflow else { return 0 }
         var save = store.load()
@@ -209,27 +226,12 @@ final class RaceCareer {
         record.bestScore = comparable ? max(record.bestScore, score) : score
         record.rules = RaceObjectives.rules
         record.completions = min(999_999, record.completions) + 1
-        if result.position == 1 && result.mode == .circuit { record.wins = min(999_999, record.wins) + 1 }
+        if result.position == 1 && result.mode == .circuit {
+            record.wins = min(999_999, record.wins) + 1
+            if result.elite { record.eliteWins = min(999_999, record.eliteWins ?? 0) + 1 }
+        }
         record.stars = earnedStars
         archive.records[key] = record
-        archive.paidRaces.append(result.id)
-        archive.paidRaces = Array(archive.paidRaces.suffix(64))
-        save.coins = coins
-        store.save(save)
-        if let data = try? JSONEncoder().encode(archive) { defaults.set(data, forKey: archiveKey) }
-        return payout
-    }
-
-    private func payCollectedCoins(_ result: RaceResult) -> Int {
-        guard !archive.paidRaces.contains(result.id),
-              RaceTrack.catalog.indices.contains(result.trackID),
-              result.time.isFinite, result.time >= 0, result.coinsCollected >= 0, result.driftScore >= 0
-        else { return 0 }
-        let payout = max(0, min(300, result.coinsCollected))
-        guard payout == result.reward, payout > 0 else { return 0 }
-        var save = store.load()
-        let (coins, overflow) = save.coins.addingReportingOverflow(payout)
-        guard !overflow else { return 0 }
         archive.paidRaces.append(result.id)
         archive.paidRaces = Array(archive.paidRaces.suffix(64))
         save.coins = coins

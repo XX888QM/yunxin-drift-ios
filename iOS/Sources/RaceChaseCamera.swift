@@ -5,8 +5,8 @@ enum RaceFeel {
 
     static func targetFieldOfView(speed: Double, topSpeed: Double, boosting: Bool) -> Float {
         let fraction = Float(min(1.35, max(0, speed / max(topSpeed, 1))))
-        let wide = min(1, fraction) * 15 + max(0, fraction - 1) * 6
-        return restFieldOfView + wide + (boosting ? 9 : 0)
+        let wide = min(1, fraction) * 12 + max(0, fraction - 1) * 3
+        return restFieldOfView + wide + (boosting ? 7 : 0)
     }
 
     static func shakeAmplitude(speed: Double, topSpeed: Double, reduceMotion: Bool) -> Float {

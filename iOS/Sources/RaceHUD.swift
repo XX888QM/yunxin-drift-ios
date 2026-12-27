@@ -166,7 +166,7 @@ struct RaceTutorial {
         }
         guard race.phase == .racing, !finished else { return }
         if current == .launch {
-            if race.elapsed > 0.4 { close(.launch, learned: true) }
+            if race.elapsed > 0.4 { close(.launch, learned: performed(.launch, race: race, input: input)) }
             return
         }
         let car = race.player
@@ -195,12 +195,38 @@ struct RaceTutorial {
 
     private func performed(_ step: Step, race: RaceSimulation, input: RaceInput) -> Bool {
         switch step {
-        case .launch: race.elapsed > 0.4
+        case .launch: race.launch == .perfect
         case .gas: input.throttle > 0
         case .steer: abs(input.steering) > 0.15
         case .brake: input.brake > 0
         case .drift: race.driftActive
         case .nitro: race.player.boosting
+        }
+    }
+}
+
+enum RaceResetPrompt: Equatable {
+    case free, endsRun, penalty(Int)
+
+    init(_ race: RaceSimulation) {
+        let cost = race.resetCost
+        if cost <= 0 {
+            self = .free
+        } else if race.mode == .checkpoint && cost >= race.checkpointTimeRemaining {
+            self = .endsRun
+        } else {
+            let hundredths = max(1, Int((cost * 100).rounded(.toNearestOrEven)))
+            self = .penalty(race.mode == .circuit ? hundredths : -hundredths)
+        }
+    }
+
+    var title: String {
+        switch self {
+        case .free: return L10n.text("Back on track")
+        case .endsRun: return L10n.text("Reset ends run")
+        case .penalty(let hundredths):
+            let seconds = (Double(abs(hundredths)) / 100).formatted(.number)
+            return L10n.text("Reset car (%@s)", (hundredths > 0 ? "+" : "−") + seconds)
         }
     }
 }
@@ -220,6 +246,9 @@ struct RaceTutorial {
     private let field: RaceReadout
     private let clock: RaceReadout
     private let lap: RaceTag
+    private let missionTitle: RaceTag
+    private let missionStatus: RaceTag
+    private let elite: RaceTag
     private let feedback: RaceReadout
     private let starTrack = RaceStarTrack()
     private let pips = RaceGatePips(count: RaceSimulation.checkpointCount)
@@ -237,6 +266,8 @@ struct RaceTutorial {
     var tutorial: RaceTutorial.Step?
     var reduceMotion = false
     var sliderSteering = false
+    var automaticThrottle = true
+    private var resetPrompt: RaceResetPrompt = .free
     private var mode = RaceMode.circuit
     private var raceID: UUID?
     private var shownLap = 1
@@ -246,7 +277,13 @@ struct RaceTutorial {
     private var lowClock = false
     private var calledFinalSeconds = false
     private var calledDeadline = false
+    private var calledDuel = false
+    private var nextMissionUpdate = 0.0
+    private var lastFeedback: Double?
     private var launch = RaceLaunch.waiting
+    private var lesson: (speed: RaceButton, follow: RaceButton, cue: UILabel, wait: UILabel)?
+    private var guidedLesson = false
+    private var lessonKey = ""
 
     init(frame: CGRect = .zero, onPause: @escaping () -> Void, onRescue: @escaping () -> Void) {
         scale = min(1.36, max(0.84, min(max(frame.width, 1) / 780, max(frame.height, 1) / 392)))
@@ -263,7 +300,11 @@ struct RaceTutorial {
         field = RaceReadout(font: RaceUI.digits(21 * s, weight: .bold))
         clock = RaceReadout(font: RaceUI.digits(20 * s, weight: .bold), id: "race.clock")
         lap = RaceTag(font: .systemFont(ofSize: 12.5 * s, weight: .bold), id: "race.lap")
-        feedback = RaceReadout(font: RaceUI.digits(24 * s, weight: .black))
+        let missionFont = UIFont.systemFont(ofSize: max(11, 13 * s), weight: .bold)
+        missionTitle = RaceTag(font: missionFont, id: "race.mission")
+        missionStatus = RaceTag(font: missionFont, id: "race.missionStatus")
+        elite = RaceTag(font: missionFont, id: "race.elite")
+        feedback = RaceReadout(font: RaceUI.digits(24 * s, weight: .black), id: "race.timeFeedback")
         condition = RaceTag(font: RaceUI.digits(14 * s, weight: .bold), id: "race.condition")
         super.init(frame: frame)
         topShade.colors = [UIColor.black.withAlphaComponent(0.46).cgColor, UIColor.black.withAlphaComponent(0.20).cgColor, UIColor.clear.cgColor]
@@ -281,7 +322,13 @@ struct RaceTutorial {
         }
         for shade in [topShade, cornerShade, bottomShade, orderPlate, mapPlate, gaugePlate] { layer.addSublayer(shade) }
         for view in [map, order, starTrack, pips, place, field, clock, lap, feedback, conditionMark, condition,
-                     gauge, drift, banner, callouts, lights, hint, pauseButton, rescueButton] { addSubview(view) }
+                     missionTitle, missionStatus, elite, gauge, drift, banner, callouts, lights, hint, pauseButton, rescueButton] { addSubview(view) }
+        missionTitle.alignment = .right
+        missionStatus.alignment = .right
+        elite.alignment = .center
+        elite.backgroundColor = RaceUI.background.withAlphaComponent(0.8)
+        elite.layer.cornerRadius = 4 * s
+        elite.set(L10n.text("Elite"), color: RaceUI.accentLight)
         pauseButton.accessibilityLabel = L10n.text("Pause")
         rescueButton.isHidden = true
         condition.isHidden = true
@@ -296,6 +343,7 @@ struct RaceTutorial {
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
 
     func install(_ race: RaceSimulation, names: [String]) {
+        endLesson()
         raceID = race.id
         mode = race.mode
         shownLap = race.lap
@@ -305,6 +353,12 @@ struct RaceTutorial {
         clock.layer.removeAnimation(forKey: "pulse")
         calledFinalSeconds = false
         calledDeadline = false
+        calledDuel = false
+        nextMissionUpdate = 0
+        elite.isHidden = !race.elite || mode == .free
+        missionTitle.isHidden = race.mission == nil || mode == .free
+        missionStatus.isHidden = missionTitle.isHidden
+        missionTitle.set(race.mission?.title ?? "")
         launch = race.launch
         let s = scale
         order.isHidden = mode != .circuit
@@ -332,12 +386,115 @@ struct RaceTutorial {
         animate(race, dt: 0)
     }
 
+    func showLesson(_ input: RaceInput, race: RaceSimulation, slow: Bool, guided: Bool = false, waiting: Bool = false,
+                    onToggleGuided: (() -> Void)? = nil, onToggleSpeed: @escaping () -> Void) {
+        if lesson == nil {
+            let speed = RaceButton("", id: "lesson.speed", action: onToggleSpeed)
+            speed.accessibilityHint = L10n.text("Toggle half speed")
+            let follow = RaceButton("", kind: .primary, face: .strong, id: "lesson.follow") { onToggleGuided?() }
+            follow.isHidden = onToggleGuided == nil
+            let cue = RaceUI.label("", .strong)
+            cue.accessibilityIdentifier = "lesson.cue"
+            let wait = RaceUI.label("", .caption)
+            wait.accessibilityIdentifier = "lesson.wait"
+            wait.isHidden = true
+            for label in [cue, wait] {
+                label.textAlignment = .center
+                label.backgroundColor = RaceUI.background.withAlphaComponent(0.9)
+                label.layer.cornerRadius = 10 * scale
+                label.layer.cornerCurve = .continuous
+                label.clipsToBounds = true
+            }
+            lesson = (speed, follow, cue, wait)
+            addSubview(speed)
+            addSubview(follow)
+            addSubview(cue)
+            addSubview(wait)
+            missionTitle.isHidden = true
+            missionStatus.isHidden = true
+            rescueButton.isHidden = true
+            hint.hide(reduceMotion: true)
+            callouts.clear()
+            setNeedsLayout()
+            layoutIfNeeded()
+        }
+        guard let lesson else { return }
+        let rate = slow ? "0.5×" : "1×"
+        if lesson.speed.accessibilityValue != rate {
+            lesson.speed.setTitle(lesson.follow.isHidden ? "\(L10n.text("Drift lesson"))  \(rate)" : rate)
+            lesson.speed.accessibilityLabel = L10n.text("Playback speed")
+            lesson.speed.accessibilityValue = rate
+            lesson.speed.tone = slow ? RaceUI.gold : .white
+        }
+        let paused = guided && waiting
+        let left = input.steering > 0
+        let key: String
+        if paused {
+            if input.steering == 0 { key = input.brake > 0 ? "Press BRAKE" : "Press DRIFT" }
+            else if input.drift { key = left ? "LEFT + DRIFT" : "RIGHT + DRIFT" }
+            else if input.brake > 0 { key = left ? "LEFT + BRAKE" : "RIGHT + BRAKE" }
+            else if input.steering * race.player.slip < -0.05 { key = left ? "Countersteer left" : "Countersteer right" }
+            else { key = left ? "Press LEFT" : "Press RIGHT" }
+        } else if guided {
+            key = "Watch for lit buttons"
+        } else if race.phase == .countdown {
+            key = "Watch the buttons"
+        } else if input.drift && input.brake == 0 && input.steering != 0 {
+            key = left ? "Drift left" : "Drift right"
+        } else if input.steering * race.player.slip < -0.05 {
+            if input.brake > 0 { key = left ? "Brake + steer left" : "Brake + steer right" }
+            else { key = left ? "Countersteer left" : "Countersteer right" }
+        } else if input.brake > 0 {
+            key = "Brake before turning"
+        } else if input.steering != 0 {
+            key = left ? "Steer left" : "Steer right"
+        } else {
+            key = abs(race.player.slip) > 0.08 ? "Straighten up" : "Auto throttle"
+        }
+        let changed = guidedLesson != guided || lesson.wait.isHidden == paused
+        guard changed || key != lessonKey else { return }
+        if changed {
+            guidedLesson = guided
+            lesson.wait.isHidden = !paused
+            lesson.cue.backgroundColor = paused ? RaceUI.gold : RaceUI.background.withAlphaComponent(0.9)
+            setNeedsLayout()
+            layoutIfNeeded()
+        }
+        lessonKey = key
+        lesson.follow.setTitle(L10n.text(guided ? "Demo" : "Follow"))
+        lesson.cue.text = L10n.text(key)
+        if paused {
+            let pair = input.steering != 0 && (input.brake > 0 || input.drift)
+            lesson.wait.text = L10n.text(pair ? "Paused · Press both together" : "Paused · Press the lit button")
+            lesson.cue.textColor = RaceUI.ink
+            if UIAccessibility.isVoiceOverRunning {
+                UIAccessibility.post(notification: .announcement, argument: [lesson.cue.text, lesson.wait.text].compactMap { $0 }.joined(separator: ", "))
+            }
+        } else {
+            lesson.cue.textColor = guided ? .white : input.brake > 0 ? RaceUI.gold : input.drift ? RaceUI.ice : .white
+        }
+    }
+
+    func endLesson() {
+        guard let lesson else { return }
+        lesson.speed.removeFromSuperview()
+        lesson.follow.removeFromSuperview()
+        lesson.cue.removeFromSuperview()
+        lesson.wait.removeFromSuperview()
+        self.lesson = nil
+        guidedLesson = false
+        lessonKey = ""
+        missionTitle.isHidden = missionTitle.text.isEmpty
+        missionStatus.isHidden = missionTitle.isHidden
+        setNeedsLayout()
+    }
+
     func animate(_ race: RaceSimulation, dt: Double) {
         gauge.update(race.player, live: race.phase == .racing, dt: dt)
     }
 
     func celebrate(_ skill: RaceSkill) {
-        guard skill != .driftBanked else { return }
+        guard lesson == nil, skill != .driftBanked else { return }
         let color: UIColor = skill == .perfectStart ? RaceUI.gold : skill == .slipstream ? RaceUI.ice : .white
         placeCallouts()
         callouts.show(L10n.text(skill.title), color: color, reduceMotion: reduceMotion)
@@ -355,9 +512,33 @@ struct RaceTutorial {
         lights.update(race, reduceMotion: reduceMotion)
         updateCondition(race)
         updateLap(race)
-        updateGuidance(race, dt: min(0.25, step))
+        if lesson == nil { updateGuidance(race, dt: min(0.25, step)) }
         map.update(race)
         placeCallouts()
+        updateChallenge(race)
+    }
+
+    private func updateChallenge(_ race: RaceSimulation) {
+        guard race.elapsed >= nextMissionUpdate else { return }
+        nextMissionUpdate = race.elapsed + 0.25
+        if !missionStatus.isHidden, let mission = race.mission {
+            let met = mission.isMet(in: race)
+            if met {
+                missionStatus.set(L10n.text("Target met"), color: RaceUI.positive)
+            } else if case .score(let target) = mission, Int(race.driftScore) >= target {
+                missionStatus.set(L10n.text("Bank your drift"), color: RaceUI.gold)
+            } else {
+                missionStatus.set(mission.progress(in: race) ?? L10n.text("Finish to confirm"), color: RaceUI.glance)
+            }
+        }
+        guard !calledDuel, mode == .circuit, race.phase == .racing, race.lap == RaceSimulation.lapCount,
+              !banner.showing, callouts.idle, hint.shown == nil, rescueButton.isHidden, wrongWay == 0,
+              race.player.speed > 2,
+              let leader = race.opponents.max(by: { $0.progress < $1.progress }), leader.finishTime == nil,
+              abs(leader.progress - race.player.progress) <= 20 else { return }
+        calledDuel = true
+        let message = race.ranking == 1 ? L10n.text("Hold the lead") : L10n.text("Take the lead")
+        callouts.show(message, color: RaceUI.accentLight, reduceMotion: reduceMotion)
     }
 
     private func updateStanding(_ race: RaceSimulation) {
@@ -370,9 +551,9 @@ struct RaceTutorial {
             order.update(race, reduceMotion: reduceMotion)
         case .drift:
             let lines = RaceObjectives.driftThresholds(trackID: race.track.id)
-            let score = Int(race.driftScore), banked = Int(max(0, race.driftScore - race.chainScore))
+            let banked = race.bankedDriftScore
             place.set(RaceUI.grouped(banked))
-            place.spoken = L10n.text("DRIFT %ld / %ld", score, lines.first { $0 > score } ?? lines.last ?? 0)
+            place.spoken = L10n.text("DRIFT %ld / %ld", banked, lines.first { $0 > banked } ?? lines.last ?? 0)
             starTrack.set(score: banked, lines: lines, reduceMotion: reduceMotion)
             lap.set(L10n.text("Time left"), color: RaceUI.glance)
         case .checkpoint:
@@ -382,8 +563,9 @@ struct RaceTutorial {
             pips.set(race.checkpointsPassed)
             lap.set(L10n.text("Blue lanes %ld", race.precisionGates), color: race.precisionGates > 0 ? RaceUI.ice : RaceUI.glance)
         case .free:
-            place.set(RaceUI.grouped(Int(max(0, race.driftScore - race.chainScore))))
-            place.spoken = L10n.text("DRIFT %ld", Int(race.driftScore))
+            let banked = race.bankedDriftScore
+            place.set(RaceUI.grouped(banked))
+            place.spoken = L10n.text("DRIFT %ld", banked)
             lap.set(L10n.text("Free drive"), color: RaceUI.glance)
         }
     }
@@ -409,7 +591,7 @@ struct RaceTutorial {
                 clock.layer.add(pulse, forKey: "pulse")
             }
         }
-        if mode == .drift, low, !calledFinalSeconds {
+        if mode == .drift, low, !calledFinalSeconds, lesson == nil {
             calledFinalSeconds = true
             callouts.show(L10n.text("Last 10 seconds"), color: RaceUI.gold, reduceMotion: reduceMotion)
         }
@@ -419,8 +601,9 @@ struct RaceTutorial {
                         hold: 2.6, reduceMotion: reduceMotion)
         }
         if let change = race.timeFeedback {
-            let text = change > 0 ? "+\(change)" : "−\(abs(change))"
-            if feedback.text != text || feedback.alpha == 0 {
+            if lastFeedback != change || feedback.alpha == 0 {
+                lastFeedback = change
+                let text = (change > 0 ? "+" : "−") + abs(change).formatted(.number.precision(.fractionLength(0...2)))
                 feedback.set(text, color: change > 0 && mode == .checkpoint ? RaceUI.ice : RaceUI.danger)
                 feedback.transform = reduceMotion ? .identity : CGAffineTransform(translationX: 0, y: 14)
                 RaceUI.animate(0.3, reduced: reduceMotion) {
@@ -456,7 +639,7 @@ struct RaceTutorial {
         let finished = shownLap
         shownLap = race.lap
         guard race.lap > finished else { return }
-        let past = max(0, race.player.progress - race.track.length * Double(finished)) / max(1, race.player.speed)
+        let past = max(0, race.player.progress - race.track.line(afterLaps: finished)) / max(1, race.player.speed)
         let split = max(0, race.elapsed - min(0.25, past))
         banner.show(L10n.text("Final lap"), detail: L10n.text("Lap %ld  %@", finished, RaceUI.time(split)), icon: "flag",
                     hold: 2.2, reduceMotion: reduceMotion)
@@ -477,6 +660,13 @@ struct RaceTutorial {
         } else if warnedWrongWay {
             warnedWrongWay = false
             banner.hide(reduceMotion: reduceMotion)
+        }
+        if stuck {
+            let prompt = RaceResetPrompt(race)
+            if prompt != resetPrompt {
+                resetPrompt = prompt
+                rescueButton.setTitle(prompt.title)
+            }
         }
         if rescueButton.isHidden == stuck {
             rescueButton.isHidden = !stuck
@@ -507,9 +697,10 @@ struct RaceTutorial {
     }
 
     var fixtures: [CGRect] {
-        let instruments = [gauge, map, order, pauseButton, place, field, clock, lap, starTrack, pips].filter { !$0.isHidden }.map(\.frame)
+        let instruments = [gauge, map, order, pauseButton, place, field, clock, lap, starTrack, pips, missionTitle, missionStatus, elite].filter { !$0.isHidden }.map(\.frame)
         let pads = [RaceControls.Action.left, .right, .gas, .brake, .drift, .nitro].map(anchor)
-        return (instruments + panels + pads).filter { !$0.isEmpty }
+        let teaching = lesson.map { [$0.speed, $0.follow, $0.cue, $0.wait].filter { !$0.isHidden }.map(\.frame) } ?? []
+        return (instruments + panels + pads + teaching).filter { !$0.isEmpty }
     }
 
     private var stage: [CGRect] {
@@ -562,12 +753,12 @@ struct RaceTutorial {
 
     private func message(for step: RaceTutorial.Step) -> String {
         switch step {
-        case .launch: "Press NITRO as the lights go green"
+        case .launch: automaticThrottle ? "Press NITRO as the lights go green" : "Hold GAS, press NITRO on green"
         case .gas: "Hold the tall pedal to accelerate"
         case .steer: sliderSteering ? "Drag left or right to steer" : "Hold a side to steer"
         case .brake: "Sharp corner: hold the wide pedal to brake"
         case .drift: mode == .free ? "Hold DRIFT and steer to start a slide." : "Hold DRIFT and steer into the corner"
-        case .nitro: "Straight ahead: hold NITRO"
+        case .nitro: automaticThrottle ? "Straight ahead: hold NITRO" : "Hold GAS and NITRO together"
         }
     }
 
@@ -595,7 +786,9 @@ struct RaceTutorial {
 
         pauseButton.frame = CGRect(x: w - 44, y: 2, width: 44, height: 44)
         let mapSize = CGSize(width: 122 * s, height: 84 * s)
-        map.frame = CGRect(x: w - mapSize.width, y: 54 * max(1, s * 0.96), width: mapSize.width, height: mapSize.height)
+        let mapY = lesson == nil ? 54 * max(1, s * 0.96) : 54 + (guidedLesson ? 65 : 40) * s
+        let mapHeight = lesson == nil ? mapSize.height : max(0, min(mapSize.height, h * 0.5 - mapY))
+        map.frame = CGRect(x: w - mapSize.width, y: mapY, width: mapSize.width, height: mapHeight)
 
         CATransaction.begin()
         CATransaction.setDisableActions(true)
@@ -641,6 +834,21 @@ struct RaceTutorial {
         let driftSize = RaceDriftReadout.size(s)
         let driftWidth = min(driftSize.width, w - 2 * max(column, mapSize.width) - 24)
         drift.frame = CGRect(x: (w - driftWidth) / 2, y: 0, width: driftWidth, height: driftSize.height)
+        let right = pauseButton.frame.minX - (lesson == nil ? 8 * s : 4)
+        let left = max(right - 180 * s, (mode == .checkpoint ? feedback.frame.maxX : drift.frame.maxX) + (lesson == nil ? 6 * s : 2))
+        let row = max(17, 18 * s)
+        let tag = elite.isHidden ? 0 : elite.contentWidth + 10 * s
+        missionTitle.frame = CGRect(x: left, y: 4, width: max(0, right - left), height: row)
+        if let lesson {
+            let speedWidth = lesson.follow.isHidden ? right - left : min(right - left - 48, max(44, 62 * s))
+            lesson.speed.frame = CGRect(x: right - speedWidth, y: 2, width: speedWidth, height: 44)
+            lesson.follow.frame = CGRect(x: left, y: 2, width: max(0, lesson.speed.frame.minX - left - 4), height: 44)
+            let cueHeight = guidedLesson && lesson.wait.isHidden ? 60 * s : 34 * s
+            lesson.cue.frame = CGRect(x: left, y: 54, width: w - left, height: cueHeight)
+            lesson.wait.frame = CGRect(x: left, y: lesson.cue.frame.maxY + 2 * s, width: w - left, height: 24 * s)
+        }
+        elite.frame = CGRect(x: right - tag, y: 6 + row, width: tag, height: row)
+        missionStatus.frame = CGRect(x: left, y: 6 + row, width: max(0, right - left - tag - (elite.isHidden ? 0 : 6 * s)), height: row)
         let wide = max(orderPlate.frame.maxX, w - mapPlate.frame.minX) + 10 * s
         banner.frame = CGRect(x: 0, y: h * 0.26, width: w, height: 76 * s).insetBy(dx: wide, dy: 0)
         placeCallouts()

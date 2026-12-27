@@ -119,7 +119,7 @@ struct RaceLayout {
 
     static func time(_ value: Double) -> String {
         guard value.isFinite, value >= 0,
-              let hundredths = Int(exactly: (value * 100).rounded(.towardZero)) else { return "--:--.--" }
+              let hundredths = Int(exactly: (value * 100).rounded(.toNearestOrEven)) else { return "--:--.--" }
         return String(format: "%02ld:%02ld.%02ld", hundredths / 6000, hundredths / 100 % 60, hundredths % 100)
     }
 

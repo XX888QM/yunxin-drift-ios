@@ -30,7 +30,9 @@ final class RaceSimulation {
     let mode: RaceMode
     let upgrades: UpgradeState
     let checkpointGates: [CheckpointGate]
-    let tokens: [Double]
+    let elite: Bool
+    let missionStep: Int
+    let mission: RaceMission?
     let id = UUID()
     private(set) var phase = RacePhase.countdown
     private(set) var countdown = 3.0
@@ -49,8 +51,6 @@ final class RaceSimulation {
     private(set) var skillCounts = [RaceSkill: Int]()
     private(set) var launch = RaceLaunch.waiting
     private(set) var finishDeadline: Double?
-    private(set) var coinsCollected = 0
-    private(set) var collectedTokens = Set<Int>()
     private(set) var result: RaceResult?
     private(set) var collisionCount = 0
     private(set) var playerContactCount = 0
@@ -60,10 +60,9 @@ final class RaceSimulation {
     private(set) var checkpointsPassed = 0
     private(set) var precisionGates = 0
     private(set) var checkpointTimeRemaining: Double
-    private(set) var timeFeedback: Int?
+    private(set) var timeFeedback: Double?
 
     private let handling: RaceHandling
-    private let tokenPositions: [SIMD2<Double>]
     private var order: [Int]
     private var drivers = [RaceDriver]()
     private var chauffeur: RaceDriver?
@@ -73,13 +72,17 @@ final class RaceSimulation {
     private var slowTime = 0.0
     private var wrongWayTime = 0.0
     private var driftChain = 0.0
+    private var chainSkillScore = 0.0
     private var driftGrace = 0.0
     private var farthest = -Double.infinity
     private var straySlide = 0.0
     private var steeringReversals = 0.0
+    private var heldSteering = 0.0
+    private var uncorrectedSlide = 0.0
+    private var brakingTime = 0.0
+    private var brakeCredit = 0.0
     private var steeringSide = 0.0
     private var chainCorners = Set<Int>()
-    private var lastCoinLap = 0
     private var timeFeedbackRemaining = 0.0
     private var contactSoundCooldown = 0.0
     private var impactLockout = 0.0
@@ -87,13 +90,14 @@ final class RaceSimulation {
     private var launchSpoiled = false
     private var events = [GameEvent]()
 
+    var bankedDriftScore: Int { result?.driftScore ?? Int(max(0, driftScore - chainScore)) }
     var slipstream: Double { player.draft }
     var touchingWall: Bool { player.touchingWall }
-    var lap: Int { min(Self.lapCount, max(1, Int(max(0, player.progress) / track.length) + 1)) }
+    var lap: Int { min(Self.lapCount, Int(max(0, player.progress - RaceTrack.startLine) / track.length) + 1) }
     var elapsed: Double { clock + penalty }
     var remaining: Double { max(0, Self.driftDuration - elapsed) }
     var recoverCost: Int { upgrades.revive == 0 ? 50 : Int(UpgradeKind.revive.levels[upgrades.revive - 1].value) }
-    private var finishDistance: Double { track.length * Double(Self.lapCount) }
+    private var finishDistance: Double { track.line(afterLaps: Self.lapCount) }
 
     var ranking: Int { 1 + (order.firstIndex(of: 0) ?? 0) }
 
@@ -118,6 +122,20 @@ final class RaceSimulation {
 
     private func car(_ index: Int) -> RaceCar { index == 0 ? player : opponents[index - 1] }
 
+    func rivalVisibility(at index: Int) -> Float {
+        let rival = opponents[index]
+        if rival.finishTime == nil && player.finishTime == nil && shelter == 0 { return 1 }
+        var gap = simd_distance(rival.position, player.position)
+        var share = 1.0
+        if rival.finishTime != nil {
+            share = min(1, (finishDistance + 45 - rival.progress) / 20)
+            for other in opponents.indices where other != index && opponents[other].finishTime == nil {
+                gap = min(gap, simd_distance(rival.position, opponents[other].position))
+            }
+        }
+        return Float(max(0, min(share, (gap - 5.7) / 4)))
+    }
+
     private func rank() {
         for _ in 1..<max(2, order.count) {
             for place in order.indices.dropLast() where Self.leads(car(order[place + 1]), car(order[place])) {
@@ -129,30 +147,29 @@ final class RaceSimulation {
     static func checkpointStartTime(trackID: Int) -> Double { RaceTrack.with(id: trackID).checkpointStartTime }
     static func gateBonus(trackID: Int) -> Int { RaceTrack.with(id: trackID).gateBonus }
 
-    init(trackID: Int, mode: RaceMode, vehicleID: Int, upgrades: UpgradeState, seed: UInt64 = 0) {
+    init(trackID: Int, mode: RaceMode, vehicleID: Int, upgrades: UpgradeState, seed: UInt64 = 0, elite: Bool = false, missionStep: Int = 0) {
         let track = mode == .free ? RaceTrack.arena : RaceTrack.with(id: trackID)
         self.track = track
         self.mode = mode
         self.upgrades = upgrades
         handling = RaceHandling(track: track, mode: mode)
-        let tokens = mode == .free ? [] : Array(stride(from: 35.0, to: track.length, by: 42.0))
-        self.tokens = tokens
-        tokenPositions = tokens.map { track.sample(at: $0).position }
+        self.elite = mode == .circuit && elite
+        self.missionStep = missionStep
+        mission = RaceMission.goal(trackID: track.id, mode: mode, step: missionStep, elite: self.elite)
         checkpointGates = mode == .checkpoint
             ? zip([0.12, 0.29, 0.46, 0.63, 0.80, 0.97], [3.2, -3.2, 3.2, -3.2, 3.2, -3.2])
                 .map { CheckpointGate(distance: $0.0 * track.length, bonusLateral: $0.1) }
             : []
         checkpointTimeRemaining = mode == .checkpoint ? track.checkpointStartTime : 0
         func gridCar(vehicleID: Int, slot: Int, tuning: RaceCarTuning) -> RaceCar {
-            let distance = -Double(slot) * 7
+            let (distance, lateral) = RaceTrack.gridSlot(slot)
             let sample = track.sample(at: distance)
-            let lateral = slot % 2 == 0 ? 2.2 : -2.2
             return RaceCar(vehicleID: vehicleID, position: sample.position + sample.right * lateral,
                            heading: atan2(sample.forward.x, sample.forward.y), progress: distance,
                            lastAlong: track.nearest(to: sample.position).along, lateral: lateral, tuning: tuning)
         }
         let playerVehicle = min(VehicleSkin.catalog.count - 1, max(0, vehicleID))
-        let rivals = mode == .circuit ? track.rivals : []
+        let rivals = mode == .circuit ? RaceRival.forRace(on: track, elite: self.elite, seed: seed) : []
         let player = gridCar(vehicleID: playerVehicle, slot: rivals.count, tuning: RaceCarTuning(upgrades: upgrades))
         let opponents = rivals.enumerated().map { gridCar(vehicleID: $0.element.vehicleID, slot: $0.offset, tuning: $0.element.tuning) }
         self.player = player
@@ -175,7 +192,7 @@ final class RaceSimulation {
                 coast(input: input, dt: dt)
                 continue
             }
-            watchLaunch(nitro: input.nitro, dt: dt)
+            watchLaunch(nitro: input.nitro, accelerating: input.throttle > 0 && input.brake == 0, dt: dt)
             if phase == .countdown {
                 countdown = max(0, countdown - dt)
                 if countdown <= 0.00001 {
@@ -185,11 +202,11 @@ final class RaceSimulation {
                 continue
             }
             guard phase == .racing else { break }
-            advanceRace(input: input, dt: dt)
+            advanceRace(input: input, dt: mode == .drift ? min(dt, remaining) : dt)
         }
     }
 
-    private func watchLaunch(nitro: Bool, dt: Double) {
+    private func watchLaunch(nitro: Bool, accelerating: Bool, dt: Double) {
         let pressed = nitro && !nitroHeld
         nitroHeld = nitro
         guard launch == .waiting else { return }
@@ -199,10 +216,10 @@ final class RaceSimulation {
             return
         }
         guard mode != .free else { launch = .clean; return }
-        if nitro, launchSpoiled {
+        if nitro, accelerating, launchSpoiled {
             launch = .wheelspin
             player.wheelspin = Self.wheelspinDuration
-        } else if nitro {
+        } else if nitro, accelerating, elapsed <= Self.launchWindow {
             launch = .perfect
             player.launchBoost = Self.launchDuration
             award(.perfectStart)
@@ -219,7 +236,11 @@ final class RaceSimulation {
         if mode == .checkpoint { checkpointTimeRemaining = max(0, checkpointTimeRemaining - dt) }
         let progressBefore = player.progress
         let positionBefore = player.position
-        let hit = handling.advance(&player, input: input, canReverse: true, dt: dt)
+        let hit = handling.advance(&player, input: input, canReverse: true, playerControlled: true, dt: dt)
+        if hit.touching {
+            player.driftCharge = 0
+            player.exitBoost = 0
+        }
         wallHintRemaining = max(0, wallHintRemaining - dt)
         if hit.counted {
             collisionCount += 1
@@ -231,27 +252,30 @@ final class RaceSimulation {
             driftScore -= chainScore * (1 - Self.impactKeep)
             chainScore *= Self.impactKeep
         }
-        if shelter > 0 { shelter = max(opponents.contains { simd_distance($0.position, player.position) < 5.8 } ? 0.02 : 0, shelter - dt) }
+        if shelter > 0 { shelter = max(opponents.contains { $0.finishTime == nil && simd_distance($0.position, player.position) < 5.8 } ? 0.02 : 0, shelter - dt) }
         var touched = false
         if mode == .circuit {
-            driveRivals(dt: dt)
-            touched = meetCars()
+            touched = driveRivals(dt: dt)
             player.draft = RaceSkillTracker.draft(for: player, behind: opponents, skipping: nil, dt: dt)
         }
         rank()
-        updateDrift(dt: dt, collision: hit.counted || touched, steering: input.steering)
+        updateDrift(dt: dt, collision: hit.counted || touched, input: input)
         for skill in skills.update(player: player, opponents: opponents, track: track, lap: lap, hitRail: hit.counted, dt: dt) where mode != .free {
             award(skill)
         }
-        collectCoins()
         watchForTrouble(dt: dt)
         conclude(progressBefore: progressBefore, positionBefore: positionBefore, hit: hit.counted, dt: dt)
     }
 
-    private func driveRivals(dt: Double) {
+    private func driveRivals(dt: Double) -> Bool {
+        let before = opponents.map(\.progress)
+        let racingPlayer = player.finishTime == nil ? player : nil
         for index in opponents.indices {
-            let before = opponents[index].progress
-            let input = drivers[index].input(for: opponents[index], player: player, others: opponents, selfIndex: index,
+            if opponents[index].finishTime != nil {
+                if racingPlayer != nil { coastRival(index, dt: dt) }
+                continue
+            }
+            let input = drivers[index].input(for: opponents[index], player: racingPlayer, others: opponents, selfIndex: index,
                                              track: track, elapsed: clock, dt: dt)
             _ = handling.advance(&opponents[index], input: input, canReverse: true, dt: dt)
             opponents[index].draft = max(RaceSkillTracker.draft(for: opponents[index], behind: opponents, skipping: index, dt: dt),
@@ -260,10 +284,12 @@ final class RaceSimulation {
                 let gain = opponents[index].tailLoose ? Self.nitroDrift : Self.nitroIdle
                 opponents[index].nitro = min(1, opponents[index].nitro + gain * dt)
             }
-            if opponents[index].finishTime == nil, opponents[index].progress >= finishDistance {
-                opponents[index].finishTime = crossing(finishDistance, from: before, to: opponents[index].progress, dt: dt)
-            }
         }
+        let touched = meetCars()
+        for index in opponents.indices where opponents[index].finishTime == nil && opponents[index].progress >= finishDistance {
+            opponents[index].finishTime = crossing(finishDistance, from: before[index], to: opponents[index].progress, dt: dt)
+        }
+        return touched
     }
 
     private func coast(input: RaceInput, dt: Double) {
@@ -274,18 +300,20 @@ final class RaceSimulation {
         chauffeur = guide
         _ = handling.advance(&player, input: RaceInput(steering: line.steering, brake: max(input.brake, line.brake)), canReverse: false, dt: dt)
         player.integrity = integrity
-        for index in opponents.indices {
-            let car = opponents[index]
-            var drive = drivers[index].input(for: car, player: player, others: opponents, selfIndex: index, track: track, elapsed: clock, dt: dt)
-            if car.progress > finishDistance {
-                let over = car.speed - Self.cooldownPace
-                let hurry = car.speed - clearPace(for: index)
-                drive = RaceInput(steering: drive.steering, throttle: hurry > -0.5 ? 0 : min(drive.throttle, max(0, -over * 0.2)),
-                                  brake: max(over > 3 ? 0.25 : 0, drive.brake, min(1, hurry * 0.5)))
-            }
-            _ = handling.advance(&opponents[index], input: drive, canReverse: false, dt: dt)
-        }
+        for index in opponents.indices { coastRival(index, dt: dt) }
         _ = pushCars()
+    }
+
+    private func coastRival(_ index: Int, dt: Double) {
+        let car = opponents[index]
+        var drive = drivers[index].input(for: car, player: player, others: opponents, selfIndex: index, track: track, elapsed: clock, dt: dt)
+        if car.progress > finishDistance {
+            let over = car.speed - Self.cooldownPace
+            let hurry = car.speed - clearPace(for: index)
+            drive = RaceInput(steering: drive.steering, throttle: hurry > -0.5 ? 0 : min(drive.throttle, max(0, -over * 0.2)),
+                              brake: max(over > 3 ? 0.25 : 0, drive.brake, min(1, hurry * 0.5)))
+        }
+        _ = handling.advance(&opponents[index], input: drive, canReverse: false, dt: dt)
     }
 
     private func clearPace(for index: Int) -> Double {
@@ -312,7 +340,7 @@ final class RaceSimulation {
     private func pushCars() -> Double? {
         var hardest: Double?
         for _ in 0..<2 {
-            for index in opponents.indices where shelter == 0 {
+            for index in opponents.indices where shelter == 0 && player.finishTime == nil && opponents[index].finishTime == nil {
                 if let impact = handling.collide(&player, &opponents[index]) {
                     skills.touched(index)
                     hardest = max(hardest ?? 0, impact)
@@ -320,6 +348,7 @@ final class RaceSimulation {
             }
             for first in opponents.indices {
                 for second in opponents.indices where second > first {
+                    guard (opponents[first].finishTime == nil) == (opponents[second].finishTime == nil) else { continue }
                     var one = opponents[first], other = opponents[second]
                     guard handling.collide(&one, &other) != nil else { continue }
                     opponents[first] = one
@@ -333,6 +362,11 @@ final class RaceSimulation {
     private func meetCars() -> Bool {
         guard let hardest = pushCars() else { return false }
         playerContactCount += 1
+        if hardest > 5 {
+            player.steeringHold = 0
+            player.driftCharge = 0
+            player.exitBoost = 0
+        }
         if hardest > 5, contactSoundCooldown == 0 {
             player.impact = max(player.impact, min(1, hardest / 18))
             events.append(.crash)
@@ -381,7 +415,10 @@ final class RaceSimulation {
             finishDeadline = max(0, deadline)
             if deadline <= 0 { finish(completed: false) }
         case .drift:
-            if remaining <= 0 { finish(completed: true) }
+            if remaining <= 0.000001 {
+                clock = Self.driftDuration - penalty
+                finish(completed: true)
+            }
         case .free:
             break
         }
@@ -389,9 +426,20 @@ final class RaceSimulation {
 
     private func bringHomeRivals() {
         guard penalty > 0, let finish = player.finishTime else { return }
-        for index in opponents.indices where opponents[index].finishTime == nil && opponents[index].progress > 0 {
-            let arrival = clock * finishDistance / opponents[index].progress
-            if arrival < finish { opponents[index].finishTime = arrival }
+        let originalClock = clock
+        let field = opponents
+        let originalDrivers = drivers
+        while clock < finish, opponents.contains(where: { $0.finishTime == nil }) {
+            let dt = min(1.0 / 120, finish - clock)
+            clock += dt
+            _ = driveRivals(dt: dt)
+        }
+        clock = originalClock
+        drivers = originalDrivers
+        for index in opponents.indices {
+            let time = opponents[index].finishTime
+            opponents[index] = field[index]
+            opponents[index].finishTime = time
         }
     }
 
@@ -399,6 +447,7 @@ final class RaceSimulation {
         guard phase == .racing || phase == .countdown else { return }
         previousPhase = phase
         phase = .paused
+        player.steeringHold = 0
         player.boosting = false
     }
 
@@ -406,20 +455,39 @@ final class RaceSimulation {
 
     func resetCar() {
         guard phase != .finished else { return }
+        if !hasRecovered, mode != .free, phase == .countdown || (phase == .paused && previousPhase == .countdown) { return }
         place(along: player.progress, lateral: freeLane(at: player.progress), speed: 0)
         clearDriftChain(banked: false)
+        brakingTime = 0
+        brakeCredit = 0
         shelter = 2.5
-        guard mode != .free, phase == .racing || (phase == .paused && previousPhase == .racing) else { return }
+        timeFeedback = nil
+        timeFeedbackRemaining = 0
+        guard resetCost > 0 else { return }
         let cost = penalize()
-        if finishDeadline == nil, cost >= 1 { showTimeFeedback(Int(mode == .circuit ? cost : -cost)) }
+        if finishDeadline == nil { showTimeFeedback(mode == .circuit ? cost : -cost) }
         if mode == .checkpoint {
-            checkpointTimeRemaining = max(0, checkpointTimeRemaining - Self.resetPenalty)
+            checkpointTimeRemaining = max(0, checkpointTimeRemaining - cost)
             if checkpointTimeRemaining == 0 { finish(completed: false) }
         }
     }
 
+    var resetCost: Double {
+        guard phase == .racing || phase == .paused && previousPhase == .racing else { return 0 }
+        return penaltyCost
+    }
+
+    var penaltyCost: Double {
+        switch mode {
+        case .free: 0
+        case .circuit: Self.resetPenalty
+        case .checkpoint: min(Self.resetPenalty, checkpointTimeRemaining)
+        case .drift: remaining > Self.resetPenalty + 0.000001 ? min(Self.resetPenalty, remaining - Self.resetPenalty) : 0
+        }
+    }
+
     @discardableResult private func penalize() -> Double {
-        let cost = mode == .drift ? min(Self.resetPenalty, max(0, remaining - Self.resetPenalty)) : Self.resetPenalty
+        let cost = penaltyCost
         penalty += cost
         return cost
     }
@@ -437,7 +505,7 @@ final class RaceSimulation {
         player.boosting = false
         player.touchingWall = false
         player.railHold = 0
-        player.railTime = 1
+        player.railTime = RaceHandling.railContactWindow
         player.wallGuide = 0
         player.reverseHold = 0
         player.draft = 0
@@ -459,7 +527,7 @@ final class RaceSimulation {
     }
 
     private func room(at point: SIMD2<Double>) -> Double {
-        min(6, opponents.map { simd_distance($0.position, point) }.min() ?? 6)
+        opponents.reduce(6.0) { $1.finishTime == nil ? min($0, simd_distance($1.position, point)) : $0 }
     }
 
     func recover() -> Bool {
@@ -495,11 +563,11 @@ final class RaceSimulation {
         if precision { precisionGates += 1 }
         let bonus = track.gateBonus + (precision ? Self.precisionBonus : 0)
         checkpointTimeRemaining += Double(bonus)
-        showTimeFeedback(bonus)
+        showTimeFeedback(Double(bonus))
         events.append(.gate)
     }
 
-    private func showTimeFeedback(_ value: Int) {
+    private func showTimeFeedback(_ value: Double) {
         timeFeedback = value
         timeFeedbackRemaining = 1.2
     }
@@ -527,22 +595,45 @@ final class RaceSimulation {
         return true
     }
 
-    private func trialQuality(sliding: Bool, steering: Double, dt: Double) -> Double {
+    private func trialQuality(sliding: Bool, input: RaceInput, dt: Double) -> Double {
+        let steering = input.steering
         guard mode == .drift else { return 1 }
+        brakingTime = impactLockout == 0 && input.brake > 0.5 && input.throttle == 0 && player.speed > 12 ? brakingTime + dt : 0
+        if impactLockout > 0 {
+            brakeCredit = 0
+        } else if brakingTime >= 0.1 {
+            brakeCredit = min(2.25, brakeCredit + dt * 12)
+        } else {
+            brakeCredit = max(0, brakeCredit - dt * 0.2)
+        }
+        if player.driftCharge == 0 || brakeCredit > 0.5 {
+            uncorrectedSlide = 0
+            heldSteering = steering
+        } else if abs(steering) < 0.2 || steering * player.slip < 0 {
+            uncorrectedSlide = max(0, uncorrectedSlide - dt * 3)
+        } else if abs(steering - heldSteering) > 0.07 {
+            uncorrectedSlide = 0
+            heldSteering = steering
+        } else {
+            uncorrectedSlide = min(0.95, uncorrectedSlide + dt)
+        }
         if sliding, slidingOnAStraight() {
-            straySlide = min(Self.strayAllowance + Self.strayFade, straySlide + dt)
-        } else if abs(player.slip) < 0.2 {
-            straySlide = max(0, straySlide - dt * 0.08)
+            straySlide = min(Self.strayAllowance + Self.strayFade, straySlide + dt * 1.75)
+        } else if !input.drift && abs(player.slip) < 0.2 && impactLockout == 0 && !player.touchingWall {
+            let recovery = abs(steering) > 0.2 ? 2.0 : 0.05
+            straySlide = max(0, straySlide - dt * recovery)
         }
         let side = abs(steering) < 0.05 ? steeringSide : steering > 0 ? 1.0 : -1.0
         if side != steeringSide, steeringSide != 0 { steeringReversals = min(8, steeringReversals + 1) }
         steeringSide = side
-        steeringReversals = max(0, steeringReversals - dt * 3)
+        steeringReversals = max(0, steeringReversals - dt * (input.drift ? 0.8 : 5))
         return (1 - min(1, max(0, straySlide - Self.strayAllowance) / Self.strayFade))
             * (1 - min(1, max(0, steeringReversals - 4) / 4))
+            * (1 - min(1, max(0, uncorrectedSlide - 0.32) * 2.5))
     }
 
-    private func updateDrift(dt: Double, collision: Bool, steering: Double) {
+    private func updateDrift(dt: Double, collision: Bool, input: RaceInput) {
+        let steering = input.steering
         let handsOff = abs(steering) < 0.05
         let rebounding = player.wallGuide > 0
         impactLockout = collision ? Self.impactLockout : max(0, impactLockout - dt)
@@ -552,10 +643,10 @@ final class RaceSimulation {
             let gain = sliding ? Self.nitroDrift * min(1, abs(player.slip) / 0.35) : Self.nitroIdle
             player.nitro = min(1, player.nitro + dt * gain)
         }
-        let quality = trialQuality(sliding: sliding, steering: steering, dt: dt)
+        let quality = trialQuality(sliding: sliding, input: input, dt: dt)
         farthest = max(farthest, player.progress)
         let advancing = mode == .free || player.progress > farthest - Self.retraceAllowance
-        guard sliding, advancing, let scoring = scoringCorner(slip: player.slip), scoring.weight > 0 else {
+        guard sliding, advancing, quality > 0, let scoring = scoringCorner(slip: player.slip), scoring.weight > 0 else {
             driftGrace = max(0, driftGrace - dt)
             chainRemaining = driftGrace / Self.chainWindow
             let sawing = mode != .free && sliding && scoringCorner(slip: -player.slip) != nil
@@ -568,14 +659,18 @@ final class RaceSimulation {
         }
         if chainCorners.insert(scoring.corner).inserted, chainCorners.count > 1 { cornersLinked = min(3, cornersLinked + 1) }
         chainCut = false
-        driftChain += dt * scoring.weight
+        driftChain += dt * scoring.weight * quality
         driftGrace = Self.chainWindow
         chainRemaining = 1
         let raised = min(5, 1 + Int(driftChain / 1.5) + cornersLinked)
         if raised > combo { events.append(.perfect(combo: raised)) }
         combo = raised
         let angle = min(abs(player.slip), 0.35)
-        let earned = dt * player.speed * angle * 100 * Double(combo) * (1 + Double(cornersLinked) * 0.15) * scoring.weight * quality
+        let baseBonus = mode == .drift ? 6.5 * max(0, 1 - driftScore / (2 * Double(track.driftStars[1]))) : 0
+        let multiplier = Double(combo) * (1 + brakeCredit) + baseBonus
+        let points = dt * player.speed * angle * 100 * (1 + Double(cornersLinked) * 0.15) * scoring.weight * quality
+        chainSkillScore += points * Double(combo)
+        let earned = points * multiplier
         chainScore += earned
         driftScore += earned
     }
@@ -583,38 +678,25 @@ final class RaceSimulation {
     private func clearDriftChain(banked: Bool) {
         if chainScore > 0 {
             lastChainScore = chainScore
-            if banked, chainScore >= RaceSkillTracker.bankScore { award(.driftBanked) }
+            if banked, chainSkillScore >= RaceSkillTracker.bankScore { award(.driftBanked) }
         }
         driftChain = 0
         driftGrace = 0
         chainScore = 0
+        chainSkillScore = 0
         chainRemaining = 0
         chainCorners.removeAll(keepingCapacity: true)
         cornersLinked = 0
         combo = 1
     }
 
-    private func collectCoins() {
-        let completedLaps = max(0, Int(player.progress / track.length))
-        if completedLaps > lastCoinLap {
-            collectedTokens.removeAll(keepingCapacity: true)
-            lastCoinLap = completedLaps
-        }
-        for index in tokenPositions.indices
-        where simd_distance_squared(player.position, tokenPositions[index]) < 3.2 * 3.2 && !collectedTokens.contains(index) {
-            collectedTokens.insert(index)
-            coinsCollected += 3
-            events.append(.coin)
-        }
-    }
-
     private func finish(completed: Bool) {
         rank()
         result = RaceResult(id: id, trackID: track.id, mode: mode, completed: completed, time: player.finishTime ?? elapsed,
-                            position: ranking, driftScore: Int(driftScore), coinsCollected: coinsCollected,
+                            position: ranking, driftScore: Int(driftScore),
                             cleanLaps: collisionCount == 0 ? lap : 0,
                             checkpoint: mode == .checkpoint ? CheckpointSummary(passed: checkpointsPassed, precision: precisionGates) : nil,
-                            skills: skillCounts)
+                            skills: skillCounts, elite: elite, missionStep: missionStep)
         phase = .finished
         player.boosting = false
         driftActive = false

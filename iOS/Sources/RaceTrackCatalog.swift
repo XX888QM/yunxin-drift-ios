@@ -63,8 +63,8 @@ extension RaceTrack {
         ]),
         RaceTrack(id: 2, name: "Midnight district", subtitle: "City lights · Long straights", theme: .city, unlockStars: 7,
                   rivals: [RaceRival(name: "Rook", temper: .guardian, vehicleID: 6, paint: 9, topSpeed: 43.0, acceleration: 1.04, grip: 17.2, pace: 0.805),
-                           RaceRival(name: "Neon", temper: .showman, vehicleID: 11, paint: 10, topSpeed: 44.0, acceleration: 1.06, grip: 17.2, pace: 0.835),
-                           RaceRival(name: "Vesper", temper: .ace, vehicleID: 3, paint: 12, topSpeed: 44.6, acceleration: 1.07, grip: 17.2, pace: 0.845)],
+                           RaceRival(name: "Neon", temper: .showman, vehicleID: 11, paint: 10, topSpeed: 44.5, acceleration: 1.07, grip: 17.4, pace: 0.84),
+                           RaceRival(name: "Vesper", temper: .ace, vehicleID: 3, paint: 12, topSpeed: 45.1, acceleration: 1.08, grip: 17.4, pace: 0.85)],
                   driftStars: [1_500, 2_500, 19_500], checkpointStartTime: 11, gateBonus: 11, controls: [
             [11.7, -205.8, 0.00], [26.7, -205.8, 0.00], [101.7, -205.8, 0.00], [176.7, -205.8, 0.00], [191.7, -205.8, 0.00],
             [199.0, -205.6, 0.00], [206.2, -204.4, 0.00], [212.8, -201.2, 0.00], [217.9, -196.1, 0.00], [221.1, -189.5, 0.01],
@@ -85,9 +85,9 @@ extension RaceTrack {
             [-173.3, -205.8, 0.00], [-116.6, -205.8, 0.00], [-59.9, -205.8, 0.00], [-3.3, -205.8, 0.00]
         ]),
         RaceTrack(id: 3, name: "Desert canyon", subtitle: "Long straights · Rolling dunes", theme: .desert, unlockStars: 12,
-                  rivals: [RaceRival(name: "Flint", temper: .guardian, vehicleID: 14, paint: 9, topSpeed: 43.4, acceleration: 1.05, grip: 17.6, pace: 0.81),
-                           RaceRival(name: "Dune", temper: .cool, vehicleID: 12, paint: 4, topSpeed: 44.4, acceleration: 1.07, grip: 17.6, pace: 0.84),
-                           RaceRival(name: "Cinder", temper: .hunter, vehicleID: 10, paint: 2, topSpeed: 45.0, acceleration: 1.08, grip: 17.6, pace: 0.85)],
+                  rivals: [RaceRival(name: "Flint", temper: .guardian, vehicleID: 14, paint: 9, topSpeed: 43.4, acceleration: 1.04, grip: 17.6, pace: 0.70),
+                           RaceRival(name: "Dune", temper: .cool, vehicleID: 12, paint: 4, topSpeed: 45.4, acceleration: 1.08, grip: 18.0, pace: 0.74),
+                           RaceRival(name: "Cinder", temper: .hunter, vehicleID: 10, paint: 2, topSpeed: 46.0, acceleration: 1.09, grip: 18.0, pace: 0.75)],
                   driftStars: [1_000, 1_900, 6_100], checkpointStartTime: 12, gateBonus: 12, controls: [
             [-178.3, -266.6, 0.06], [-163.3, -266.6, 0.02], [-88.3, -266.6, 0.00], [-13.3, -266.6, 0.00], [1.7, -266.6, 0.00],
             [29.5, -265.9, 0.00], [56.7, -260.7, 0.00], [81.9, -249.0, 0.00], [103.3, -231.4, 0.03], [121.8, -210.6, 0.28],
@@ -110,8 +110,8 @@ extension RaceTrack {
         ]),
         RaceTrack(id: 4, name: "Harbor docks", subtitle: "Tight hairpins · Container yard", theme: .harbor, unlockStars: 18,
                   rivals: [RaceRival(name: "Rook", temper: .guardian, vehicleID: 8, paint: 9, topSpeed: 43.8, acceleration: 1.04, grip: 18.0, pace: 0.82),
-                           RaceRival(name: "Cinder", temper: .hunter, vehicleID: 10, paint: 2, topSpeed: 45.0, acceleration: 1.06, grip: 18.0, pace: 0.85),
-                           RaceRival(name: "Vesper", temper: .ace, vehicleID: 3, paint: 1, topSpeed: 45.4, acceleration: 1.07, grip: 18.0, pace: 0.86)],
+                           RaceRival(name: "Cinder", temper: .hunter, vehicleID: 10, paint: 2, topSpeed: 46.0, acceleration: 1.08, grip: 18.4, pace: 0.88),
+                           RaceRival(name: "Vesper", temper: .ace, vehicleID: 3, paint: 1, topSpeed: 46.4, acceleration: 1.09, grip: 18.4, pace: 1.0)],
                   driftStars: [2_000, 3_100, 27_000], checkpointStartTime: 12.6, gateBonus: 12, controls: [
             [-89.1, -139.2, 0.00], [-74.1, -139.2, 0.00], [-19.1, -139.2, 0.00], [35.9, -139.2, 0.00], [50.9, -139.2, 0.00],
             [56.8, -139.3, 0.00], [62.6, -140.2, 0.00], [68.1, -142.2, 0.00], [73.1, -145.2, 0.00], [77.6, -148.9, 0.00],

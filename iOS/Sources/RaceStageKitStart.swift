@@ -204,19 +204,20 @@ extension RaceStage {
         }
         for column in 0..<20 {
             for row in 0..<3 {
-                let x = -7.0 + Double(column) * 0.7, z = -1.05 + Double(row) * 0.7
+                let x = -7.0 + Double(column) * 0.7, z = RaceTrack.startLine - 1.05 + Double(row) * 0.7
                 tile((column + row).isMultiple(of: 2) ? .white : .black, x, x + 0.7, z, z + 0.7)
             }
         }
-        for slot in 0...max(3, track.rivals.count) {
-            let x = slot.isMultiple(of: 2) ? 2.2 : -2.2, z = -Double(slot) * 7
-            let front = z + 2.62
-            if slot > 0 {
-                tile(.white, x - 1.45, x + 1.45, front, front + 0.16)
-                tile(.white, x - 1.45, x - 1.30, front - 1.3, front)
-                tile(.white, x + 1.30, x + 1.45, front - 1.3, front)
-                tile(.orange, x - 0.5, x + 0.5, front - 5.3, front - 5.16)
-            }
+        for slot in 0...track.rivals.count {
+            let (z, x) = RaceTrack.gridSlot(slot)
+            let left = x - RaceTrack.gridHalfWidth, right = x + RaceTrack.gridHalfWidth
+            let rear = z - RaceTrack.gridHalfLength, front = z + RaceTrack.gridHalfLength
+            tile(.white, left - 0.15, right + 0.15, front, front + 0.15)
+            tile(.white, left - 0.15, left, rear, front)
+            tile(.white, right, right + 0.15, rear, front)
+            tile(.white, left - 0.15, x - 0.55, rear - 0.15, rear)
+            tile(.orange, x - 0.55, x + 0.55, rear - 0.15, rear)
+            tile(.white, x + 0.55, right + 0.15, rear - 0.15, rear)
         }
     }
 

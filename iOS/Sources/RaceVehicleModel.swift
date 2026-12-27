@@ -437,7 +437,7 @@ struct RaceMesh {
 
     func warmVeil() { show(0.996) }
 
-    private func show(_ share: Float) {
+    func show(_ share: Float) {
         guard abs(share - shown) > 0.0039 || (share == 1 || share == 0) && shown != share else { return }
         shown = share
         entity.isEnabled = share > 0
@@ -643,6 +643,8 @@ struct RaceMesh {
             reverse.isEnabled = false
             reverseLamps = lamps(in: reverse, rear: true)
             reverseLamp = reverse
+        } else {
+            installReverseLenses()
         }
         if let headlights = asset.findEntity(named: "BodyHeadlights") {
             litHeadlightLensCount = Self.setMaterial(on: headlights, material: Self.headLamp)
@@ -684,6 +686,25 @@ struct RaceMesh {
     private static let tailLamp = RaceMaterials.glow(UIColor(red: 0.8, green: 0.012, blue: 0.025, alpha: 1), intensity: 1.2)
     private static let idleLamp = RaceMaterials.glow(UIColor(red: 0.42, green: 0.008, blue: 0.014, alpha: 1), intensity: 0.35)
     private static let stopLamp = RaceMaterials.glow(UIColor(red: 1, green: 0.20, blue: 0.09, alpha: 1), intensity: 16)
+
+    private static let reverseLensMesh = MeshResource.generateBox(width: 0.09, height: 0.04, depth: 0.016)
+
+    private func installReverseLenses() {
+        guard let lamp = tailLamps.min(by: { abs(abs($0.center.x) - 0.6) < abs(abs($1.center.x) - 0.6) }) else { return }
+        let offset = max(0.1, abs(lamp.center.x))
+        let holder = Entity()
+        holder.name = "BodyReverse"
+        reverseLamps = [-offset, offset].map { x in
+            let center = SIMD3(x, lamp.center.y, lamp.center.z - 0.03)
+            let lens = ModelEntity(mesh: Self.reverseLensMesh, materials: [Self.reverseGlow])
+            lens.position = center
+            holder.addChild(lens)
+            return Lamp(center: center, facing: SIMD3(0, 0, -1), half: SIMD2(0.045, 0.02))
+        }
+        holder.isEnabled = false
+        body.addChild(holder)
+        reverseLamp = holder
+    }
 
     private func collectBrakeLights(in node: Entity) {
         if let model = node as? ModelEntity { brakeLights.append(model) }

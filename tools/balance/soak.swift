@@ -73,6 +73,13 @@ func overlap(_ first: RaceCar, _ second: RaceCar) -> Double {
     return axes.map { radius(first, $0) + radius(second, $0) - abs(simd_dot(delta, $0)) }.min()!
 }
 
+func visibleOverlap(_ race: RaceSimulation, _ first: Int, _ second: Int, _ depth: Double) -> Bool {
+    guard depth > 0.5 else { return false }
+    if first > 0, race.opponents[first - 1].finishTime == nil, race.opponents[second - 1].finishTime == nil { return true }
+    if first > 0 && race.rivalVisibility(at: first - 1) == 0 { return false }
+    return race.rivalVisibility(at: second - 1) > 0
+}
+
 func coastHome(_ race: RaceSimulation, _ entry: Case, fault: (String) -> Void) {
     _ = race.consumeEvents()
     let result = race.result, score = race.driftScore, rank = race.ranking
@@ -97,7 +104,7 @@ func coastHome(_ race: RaceSimulation, _ entry: Case, fault: (String) -> Void) {
             if abs(near.lateral) + radius(one, across) > race.track.halfWidth + 1.5 { fault("coast car \(order) outside the rail") }
             if simd_distance(one.position, last[order].position) > max(one.speed, last[order].speed) * frame + 2.8 { fault("coast car \(order) teleported") }
             if entry.pilot.tidy, one.speed > last[order].speed + 34 * frame + 8 { fault("coast car \(order) shoved from \(f(last[order].speed)) to \(f(one.speed)) with gaps \(field.enumerated().filter { $0.offset != order }.map { "\(f(simd_distance($0.element.position, one.position))) at \(f(last[$0.offset].speed)) m/s" })") }
-            for (other, rival) in field.enumerated() where other > order && overlap(one, rival) > 0.5 { fault("coast cars \(order) and \(other) overlap") }
+            for (other, rival) in field.enumerated() where other > order && visibleOverlap(race, order, other, overlap(one, rival)) { fault("coast cars \(order) and \(other) overlap") }
         }
         let yaw = raceAngle(race.player.heading - last[0].heading) / frame
         if yaw * lastYaw < 0, abs(yaw - lastYaw) > 0.8 { wobbles += 1 }
@@ -239,7 +246,7 @@ func soak(_ entry: Case) -> Report {
         }
 
         for (order, one) in field.enumerated() {
-            for (other, rival) in field.enumerated() where other > order && (order > 0 || race.shelter == 0) && overlap(one, rival) > 0.5 { fault("cars \(order) and \(other) overlap by \(f(overlap(one, rival)))") }
+            for (other, rival) in field.enumerated() where other > order && visibleOverlap(race, order, other, overlap(one, rival)) { fault("cars \(order) and \(other) overlap by \(f(overlap(one, rival)))") }
             let before = order == 0 ? old : oldRivals[order - 1]
             if one.boosting != before.boosting, order > 0 || input.throttle > 0 && lastThrottle > 0 { flames[order].append(time) }
             flames[order].removeAll { time - $0 > 1 }

@@ -127,19 +127,23 @@ import simd
 
     private func follow(_ race: RaceSimulation, dt: Double, snap: Bool) -> Pose {
         let car = race.player, track = race.track
-        let position = flat(car.position, height: Float(track.height(at: car.lastAlong)))
+        let road = track.sample(at: car.lastAlong)
+        let position = flat(car.position, height: Float(road.height))
         let live = (race.phase == .racing || race.phase == .finished) && dt > 0
         let calm = reduceMotion
         let drift = car.tailLoose ? min(1, car.driftAmount) : 0
         let travel = car.speed > 2 && simd_dot(car.velocity, car.forward) >= 0 ? atan2(car.velocity.x, car.velocity.y) : car.heading
 
-        var bend = 0.0
+        let alignment = simd_dot(road.forward, SIMD2(sin(travel), cos(travel)))
+        let preview = 10 + min(30, car.speed * 0.76)
+        var bend = 0.0, grade = 0.0
         if track.id != RaceTrack.arena.id {
-            let ahead = track.sample(at: car.lastAlong + 8 + car.speed * 0.62)
+            let ahead = track.sample(at: car.lastAlong + preview)
             let spot = ahead.position + ahead.right * car.lateral * 0.4 - car.position
-            bend = max(-0.55, min(0.55, raceAngle(atan2(spot.x, spot.y) - travel))) * min(1, car.speed / 11)
+            bend = max(-0.55, min(0.55, raceAngle(atan2(spot.x, spot.y) - travel))) * min(1, car.speed / 11) * max(0, alignment)
+            grade = (ahead.height - road.height) / preview * alignment
         }
-        let wanted = travel + bend * (calm ? 0.30 : 0.22) + (calm ? 0 : car.slip * 0.10 * drift)
+        let wanted = travel + bend * (calm ? 0.30 : 0.26) + (calm ? 0 : car.slip * 0.10 * drift)
         var turning = heading ?? Follow(value: wanted)
         if snap { anchor = position; speed = car.speed; lastSpeed = car.speed }
         else {
@@ -147,17 +151,18 @@ import simd
             let blend = 1 - exp(-dt * 9)
             let predicted = live ? anchor + flat(car.velocity) * Float(dt) : anchor
             anchor = predicted + (position - predicted) * Float(blend)
+            anchor.y = position.y
             speed += (car.speed - speed) * blend
         }
         heading = turning
         let view = turning.value
 
-        let aimed = calm ? 0 : max(-0.12, min(0.12, bend * (0.26 + 0.10 * drift)))
+        let aimed = calm ? 0 : max(-0.15, min(0.15, bend * (0.32 + 0.10 * drift)))
         let swung = calm ? 0 : max(-1, min(1, car.slip * 1.5)) * drift
         let boosting = live && car.boosting && !calm
         if snap { aim = Follow(value: aimed); sway = Follow(value: swung) }
         else {
-            aim.chase(aimed, pace: 4.2, dt: dt)
+            aim.chase(aimed, pace: 6, dt: dt)
             sway.chase(swung, pace: 4.6, dt: dt)
             push.chase(boosting ? 1 : 0, pace: boosting ? 8.5 : 5.2, damping: boosting ? 0.62 : 1, dt: dt)
             let change = Float((car.speed - lastSpeed) / dt)
@@ -179,22 +184,30 @@ import simd
         if snap { clearance = Follow(value: obstructed) } else { clearance.chase(obstructed, pace: 5, dt: dt) }
         let over = Float(max(0, clearance.value))
 
-        let widened = tan(RaceFeel.restFieldOfView * .pi / 360) / tan(fieldOfView * .pi / 360)
-        let shape = RaceVehicleModel.size(of: car.vehicleID) - RaceVehicleModel.usualSize
+        let opened = RaceFeel.targetFieldOfView(speed: speed, topSpeed: car.maximumSpeed, boosting: boosting) - slide * 1.5
+        fieldOfView = snap ? opened : fieldOfView + (opened - fieldOfView) * Float(1 - exp(-dt * (boosting ? 7 : 4)))
+        let size = RaceVehicleModel.size(of: car.vehicleID)
+        let shape = size - RaceVehicleModel.usualSize
         let taller = max(-0.25, min(0.60, shape.y)), longer = max(-0.7, min(0.5, shape.z))
-        let back = (6.05 + longer * 0.42 + max(0, taller) * 0.55) * pow(widened, 0.52) + nitro * 0.40 + inertia * 0.30 - grid * 1.25 + slide * 0.12 - over * 0.30 + Float(max(-1.05, lunge.value))
-        let height = 1.98 + taller * 0.62 - fraction * 0.16 - nitro * 0.10 - grid * 1.02 + slide * 0.06 + over * 0.95
-        let behind = Float(track.height(at: car.lastAlong - Double(back))) - position.y
-        let front = Float(track.height(at: car.lastAlong + 11)) - position.y
-        let slope = SIMD2(behind, front)
+        let lift = fraction * 0.14 + nitro * 0.26 + max(0, taller) * (fraction + nitro) * 0.22
+        let height = min(4.25, 3.2 + taller * 0.85 + lift + slide * 0.13 + over * 0.72 - grid * 1.55)
+        let pitch = (16.0 - fraction * 1.15 - nitro * 0.45 + over * 2.6 - grid * 8.5) * .pi / 180
+        let framing = pitch + atan(tan(fieldOfView * .pi / 360) * 0.86)
+        let minimumBack = size.z * 0.5 + (height - 0.08) / tan(framing)
+        let normalBack = 6.6 + longer * 0.42 + max(0, taller) * 0.85 + nitro * 0.48 + slide * 0.20 + over * 0.25
+        let back = max(minimumBack, normalBack + inertia * 0.16 - grid * 1.15 + Float(max(-0.65, lunge.value)))
+        let behind = Float(track.height(at: car.lastAlong - 6.5 * alignment) - road.height)
+        let slope = SIMD2(behind, Float(grade))
         rise = snap ? slope : rise + (slope - rise) * Float(1 - exp(-dt * 6))
 
         var eye = anchor - direction * back + side * (Float(sway.value) * 0.46 + grid * 2.25)
-        eye.y = anchor.y + rise.x * 0.85 + height
+        eye.y = anchor.y + rise.x * (back / 6.5) + height
         let gaze = Float(aim.value) * (1 - grid)
         let look = SIMD3<Float>(Float(sin(view + Double(gaze))), 0, Float(cos(view + Double(gaze))))
-        var target = eye + look * (back + 6.4 - grid * 5.2) - side * grid * 2.25
-        target.y = anchor.y + rise.y * 0.55 + 0.14 + max(0, taller) * 0.42 + fraction * 0.08 + grid * 0.52 - over * 0.62
+        let reach = back + 5 - grid * 4.8
+        var target = eye + look * reach - side * grid * 2.25
+        let incline = atan(rise.y * 0.55 - rise.x * (0.45 / 6.5))
+        target.y = eye.y - reach * tan(pitch - incline)
         var roll = calm ? 0 : Float(max(-0.026, min(0.026, turning.rate * -0.020)))
 
         if live, !calm {
@@ -210,8 +223,6 @@ import simd
             roll += shock * 0.055 * sin(time * 41 + 0.3)
         }
 
-        let opened = RaceFeel.targetFieldOfView(speed: speed, topSpeed: car.maximumSpeed, boosting: boosting) - slide * 1.5
-        fieldOfView = snap ? opened : fieldOfView + (opened - fieldOfView) * Float(1 - exp(-dt * (boosting ? 7 : 4)))
         return Pose(eye: eye, target: target, fieldOfView: fieldOfView, roll: roll)
     }
 
@@ -250,7 +261,13 @@ import simd
             eye.x = Float(inside.x)
             eye.z = Float(inside.y)
         }
-        var floor = Float(track.height(at: near.along)) + 0.42
+        let road = Float(track.height(at: near.along))
+        if track.id != RaceTrack.arena.id, eye.y > road + 4 {
+            let lights = abs(near.along - 9)
+            let gap = Float(min(lights, track.length - lights))
+            eye.y = min(eye.y, road + 4 + max(0, gap - 2) * 0.035)
+        }
+        var floor = road + 0.42
         if let terrain { floor = max(floor, Float(terrain.height(at: SIMD2(Double(eye.x), Double(eye.z)))) + 0.42) }
         eye.y = max(eye.y, floor)
         return eye

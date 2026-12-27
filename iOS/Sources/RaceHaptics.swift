@@ -3,7 +3,7 @@ import UIKit
 
 final class RaceHaptics: @unchecked Sendable {
     enum Moment: Equatable {
-        case tap, coin, gate, skill(step: Int), impact(strength: Float), nitro, drift, countdown, go, reward, win, lose
+        case tap, gate, skill(step: Int), impact(strength: Float), nitro, drift, countdown, go, reward, win, lose
     }
 
     private let queue = DispatchQueue(label: "com.yunxin.drift.haptics", qos: .userInteractive)
@@ -44,7 +44,6 @@ final class RaceHaptics: @unchecked Sendable {
     static func events(for moment: Moment) -> [CHHapticEvent] {
         switch moment {
         case .tap: [hit(0, 0.42, 0.55)]
-        case .coin: [hit(0, 0.34, 0.85)]
         case .gate: [hit(0, 0.55, 0.45), hit(0.075, 0.75, 0.70)]
         case .skill(let step):
             [hit(0, 0.42 + 0.07 * Float(min(4, max(0, step))), 0.62), hit(0.07, 0.36 + 0.07 * Float(min(4, max(0, step))), 0.80)]

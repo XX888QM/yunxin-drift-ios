@@ -1,7 +1,6 @@
 import Foundation
 import simd
 
-
 func touchScale(_ speed: Double) -> Double { 0.64 + 0.36 / (1 + min(60, max(0, speed)) * 0.125) }
 func f(_ value: Double) -> String { String(format: "%.1f", value) }
 
@@ -53,8 +52,8 @@ struct Outcome {
 }
 
 func play(track: Int, mode: RaceMode, vehicle: Int = 0, upgrades: UpgradeState = UpgradeState(), limit: Double = 400,
-          fps: Int = 60, driver: (RaceSimulation, Double, Double) -> RaceInput) -> Outcome {
-    let race = RaceSimulation(trackID: track, mode: mode, vehicleID: vehicle, upgrades: upgrades)
+          fps: Int = 60, missionStep: Int = 0, driver: (RaceSimulation, Double, Double) -> RaceInput) -> Outcome {
+    let race = RaceSimulation(trackID: track, mode: mode, vehicleID: vehicle, upgrades: upgrades, missionStep: missionStep)
     var time = 0.0
     var peak = 0.0
     let dt = 1.0 / Double(fps)
@@ -67,19 +66,19 @@ func play(track: Int, mode: RaceMode, vehicle: Int = 0, upgrades: UpgradeState =
 }
 
 func playHuman(track: Int, mode: RaceMode, vehicle: Int = 0, upgrades: UpgradeState = UpgradeState(), skill: Double,
-               digital: Bool = true, nitro: Bool = true, drift: Bool = true, limit: Double = 400) -> Outcome {
+               digital: Bool = true, nitro: Bool = true, drift: Bool = true, limit: Double = 400, missionStep: Int = 0) -> Outcome {
     var bot: HumanBot?
-    return play(track: track, mode: mode, vehicle: vehicle, upgrades: upgrades, limit: limit) { race, _, dt in
+    return play(track: track, mode: mode, vehicle: vehicle, upgrades: upgrades, limit: limit, missionStep: missionStep) { race, _, dt in
         if bot == nil { bot = HumanBot(race: race, skill: skill, digital: digital, nitro: nitro, drift: drift) }
         return bot!.input(race, dt: dt)
     }
 }
 
-func playSlide(track: Int, fps: Int = 60) -> Outcome {
+func playSlide(track: Int, fps: Int = 60, vehicle: Int = 0, upgrades: UpgradeState = UpgradeState(), missionStep: Int = 0) -> Outcome {
     var pilot: HumanBot?
     var holdUntil = 0.0
     var held = RaceInput()
-    return play(track: track, mode: .drift, fps: fps) { race, time, dt in
+    return play(track: track, mode: .drift, vehicle: vehicle, upgrades: upgrades, fps: fps, missionStep: missionStep) { race, time, dt in
         if pilot == nil { pilot = HumanBot(race: race, skill: 0.82, nitro: false, drift: false) }
         let grip = pilot!.input(race, dt: dt)
         if time < holdUntil { return held }
@@ -96,11 +95,11 @@ func playSlide(track: Int, fps: Int = 60) -> Outcome {
     }
 }
 
-func playArtist(track: Int, fps: Int = 60, vehicle: Int = 0, margin: Double = 1.2, widest: Double = 60, base: Double = 0.35) -> Outcome {
+func playArtist(track: Int, fps: Int = 60, vehicle: Int = 0, margin: Double = 1.2, widest: Double = 60, base: Double = 0.35, upgrades: UpgradeState = UpgradeState(), missionStep: Int = 0) -> Outcome {
     let line = RaceLine.through(RaceTrack.catalog[track])
     var pilot: HumanBot?
     var side = 0.0
-    return play(track: track, mode: .drift, vehicle: vehicle, fps: fps) { race, _, dt in
+    return play(track: track, mode: .drift, vehicle: vehicle, upgrades: upgrades, fps: fps, missionStep: missionStep) { race, _, dt in
         if pilot == nil { pilot = HumanBot(race: race, skill: 0.85, digital: false, nitro: false, drift: false) }
         var input = pilot!.input(race, dt: dt)
         let car = race.player
@@ -146,7 +145,10 @@ func playHold(track: Int, vehicle: Int = 0, gate: Double, lag: Double, fps: Int 
         queue.append(abs(bend) > gate
             ? RaceInput(steering: (bend > 0 ? 1 : -1) * touchScale(car.speed), throttle: 1, drift: true)
             : RaceInput(steering: buttons(centreLine(race), speed: car.speed), throttle: 1))
-        return queue.count > Int(lag * Double(fps)) ? queue.removeFirst() : RaceInput(throttle: 1)
+        let held = queue.count > Int(lag * Double(fps)) ? queue.removeFirst() : RaceInput()
+        let direction = held.steering == 0 ? 0.0 : held.steering > 0 ? 1.0 : -1.0
+        return RaceInput(steering: direction * touchScale(car.speed), throttle: 1, drift: held.drift,
+                         automaticThrottle: true, steeringButton: direction != 0)
     }
 }
 
@@ -172,7 +174,8 @@ func brief(_ outcome: Outcome) -> String {
     let state = race.phase == .wrecked ? "WRECK" : "P\(race.result?.position ?? race.ranking)"
     let gap: String
     if let time = race.result?.time, race.result?.position == 1, lead < 0 {
-        let speed = max(1, race.track.length * 2 / time)
+        let distance = race.track.line(afterLaps: RaceSimulation.lapCount) - RaceTrack.gridSlot(race.opponents.count).along
+        let speed = max(1, distance / time)
         gap = String(format: " gap%.1fs", -lead / speed)
     } else { gap = "" }
     return "\(state) \(f(race.elapsed))s lead\(lead >= 0 ? "+" : "")\(Int(lead))m\(gap) hit\(race.collisionCount) dmg\(Int((1 - race.player.integrity) * 100))%"

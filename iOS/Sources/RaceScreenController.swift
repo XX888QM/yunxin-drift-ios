@@ -12,6 +12,91 @@ private final class DisplayLinkProxy: NSObject {
     }
 }
 
+private final class DriftLessonPlayback {
+    let race: RaceSimulation
+    let originalSetup: RaceSteeringSetup
+    private var driver: DriftLessonDriver
+    private var frames = 0.0
+    private(set) var input = RaceInput()
+    private(set) var elapsedStep = 0.0
+    var slow = false
+    var guided = false
+    private var pending: RaceInput?
+    private var matched = false
+    private var needsTurn = true
+    private var needsCountersteer = false
+    private var lastBrake = -Double.infinity
+    private var lastDrift = -Double.infinity
+
+    var waiting: Bool { guided && pending != nil }
+
+    func confirm() {
+        if waiting { matched = true }
+    }
+
+    func cancelPress() {
+        matched = false
+    }
+
+    private func needsPress(_ next: RaceInput) -> Bool {
+        guard guided, race.phase == .racing, race.player.speed > 10 else { return false }
+        let time = race.elapsed
+        if next.drift && !input.drift && time - lastDrift > 1 {
+            lastDrift = time
+            needsTurn = false
+            needsCountersteer = true
+            return true
+        }
+        if needsCountersteer && !next.drift {
+            needsCountersteer = false
+            if next.steering * race.player.slip < -0.05 { return true }
+        }
+        if next.brake > 0 && input.brake == 0 && time - lastBrake > 2.5 && time - lastDrift > 1 {
+            lastBrake = time
+            needsTurn = true
+            return true
+        }
+        if needsTurn && next.steering != 0 && next.brake == 0 && !next.drift {
+            needsTurn = false
+            return true
+        }
+        return false
+    }
+
+    init(setup: RaceSteeringSetup) {
+        originalSetup = setup
+        race = RaceSimulation(trackID: 0, mode: .drift, vehicleID: 0, upgrades: UpgradeState())
+        driver = DriftLessonDriver(race: race)
+    }
+
+    func advance(_ dt: Double) {
+        elapsedStep = 0
+        guard dt.isFinite, dt > 0 else { return }
+        if let pending {
+            guard !guided || matched else { return }
+            self.pending = nil
+            matched = false
+            race.step(1.0 / 60, input: pending)
+            elapsedStep = 1.0 / 60
+            return
+        }
+        frames += min(0.1, dt) * (slow ? 30 : 60)
+        while frames >= 1 - 1e-8, race.phase == .countdown || race.phase == .racing {
+            frames -= 1
+            let next = driver.input(race)
+            let stop = needsPress(next)
+            input = race.phase == .countdown ? RaceInput() : next
+            if stop {
+                pending = next
+                frames = 0
+                return
+            }
+            race.step(1.0 / 60, input: next)
+            elapsedStep += 1.0 / 60
+        }
+    }
+}
+
 final class RacingGameViewController: UIViewController {
     enum Screen { case home, garage, showcase, paint, upgrades, events, settings, guide, loading, race, pause, result, wrecked }
     enum Flow: Equatable { case intro(Double), live, outro(Double) }
@@ -32,8 +117,14 @@ final class RacingGameViewController: UIViewController {
     var guideReturnsTo = Screen.events
     var guideStartsRace = false
     var settingsReturnsTo = Screen.home
-    var selectedTrack = 0
-    var selectedMode = RaceMode.circuit
+    var selectedTrack = 0 { didSet { if selectedTrack != oldValue { eliteSelected = false } } }
+    var selectedMode = RaceMode.circuit { didSet { if selectedMode != oldValue { eliteSelected = false } } }
+    var eliteSelected = false
+    var canRaceElite: Bool { selectedMode == .circuit && career.canRaceElite(trackID: selectedTrack) }
+    var selectedMission: RaceMission? {
+        RaceMission.goal(trackID: selectedTrack, mode: selectedMode,
+                         step: career.missionStep(trackID: selectedTrack, mode: selectedMode), elite: eliteSelected && canRaceElite)
+    }
     private var modeBeforeQuickDrive: RaceMode?
     var selectedBodyFilter: String?
     var previewVehicle = 0
@@ -50,6 +141,9 @@ final class RacingGameViewController: UIViewController {
     private(set) var hud = RaceHUD(onPause: {}, onRescue: {})
     let feedback = FeedbackController()
     private var tutorial: RaceTutorial
+    private var lesson: DriftLessonPlayback?
+    var isGuidedLesson: Bool { lesson?.guided == true }
+    var waitingForLessonInput: Bool { lesson?.waiting == true }
     var automaticThrottle: Bool
     var soundEnabled: Bool
     var musicEnabled: Bool
@@ -137,6 +231,11 @@ final class RacingGameViewController: UIViewController {
         view.addSubview(controls)
         controls.setup = RaceSteeringSetup(store: preferences)
         controls.onUserInteraction = { [weak self] in self?.feedback.resumeAudioIfSuspended() }
+        controls.onLessonMatch = { [weak self] in
+            guard let self, self.screen == .race, self.flow == .live, self.waitingForLessonInput else { return }
+            self.lesson?.confirm()
+            self.playClick()
+        }
         view.addSubview(menu)
         menu.addSubview(backdrop)
         showroomPan.cancelsTouchesInView = false
@@ -225,7 +324,7 @@ final class RacingGameViewController: UIViewController {
         lastLayout = layout.safeBounds
         RaceUI.scale = layout.scale
         controls.frame = layout.hudBounds
-        controls.automaticThrottle = automaticThrottle
+        controls.automaticThrottle = lesson != nil || automaticThrottle
         rebuildHUD()
         layoutShowroom()
         cover?.arrange(layout)
@@ -236,6 +335,7 @@ final class RacingGameViewController: UIViewController {
         let shown = hud.alpha
         hud.removeFromSuperview()
         hud = RaceHUD(frame: layout.hudBounds, onPause: { [weak self] in self?.pauseRace() }, onRescue: { [weak self] in self?.rescueFromWall() })
+        hud.automaticThrottle = lesson != nil || automaticThrottle
         hud.anchor = { [weak self] action in
             guard let self else { return .zero }
             self.controls.layoutIfNeeded()
@@ -245,7 +345,10 @@ final class RacingGameViewController: UIViewController {
         hud.sliderSteering = controls.setup.method == .slider
         hud.alpha = shown
         view.insertSubview(hud, aboveSubview: controls)
-        if let race { hud.install(race, names: fieldNames(race)) }
+        if let race {
+            hud.install(race, names: fieldNames(race))
+            if let lesson, screen == .race && flow == .live { showLessonInput(lesson) }
+        }
         showDriving(screen == .race && flow == .live, animated: false)
     }
 
@@ -405,24 +508,30 @@ final class RacingGameViewController: UIViewController {
             world.update(simulation: nil, dt: dt)
             return
         }
+        var sceneStep = dt
         var input = RaceInput()
         if screen == .race {
             switch flow {
             case .intro(let time): advanceIntro(time, dt: dt)
-            case .live: input = advanceRace(race, dt: dt)
+            case .live:
+                input = advanceRace(race, dt: dt)
+                if let lesson {
+                    sceneStep = lesson.elapsedStep
+                    guard sceneStep > 0 else { return }
+                }
             case .outro(let time): advanceOutro(time, dt: dt)
             }
         }
-        if race.phase == .finished { race.step(dt, input: RaceInput(brake: 0.35)) }
-        let live = screen == .race && flow == .live && race.phase == .racing
+        if race.phase == .finished { race.step(sceneStep, input: RaceInput(brake: 0.35)) }
+        let live = screen == .race && flow == .live && race.phase == .racing && !waitingForLessonInput
         controls.setNitroState(charge: race.player.nitro, boosting: live && race.player.boosting)
         feedback.effectsEnabled = soundEnabled
-        feedback.updateRacing(car: race.player, input: input, driving: live, active: screen != .pause && (soundEnabled || musicEnabled), dt: dt,
+        feedback.updateRacing(car: race.player, input: input, driving: live, active: screen != .pause && (soundEnabled || musicEnabled), dt: sceneStep,
                               race: screen == .race && flow == .live || race.phase == .finished ? race : nil)
         let moving = screen == .race || screen == .result
-        world.update(simulation: race, dt: moving ? dt : 0)
+        world.update(simulation: race, dt: moving ? sceneStep : 0)
         guard screen == .race, flow == .live else { return }
-        hud.animate(race, dt: dt)
+        hud.animate(race, dt: sceneStep)
         if timestamp - lastHUDUpdate > 0.05 {
             hud.update(race)
             lastHUDUpdate = timestamp
@@ -463,21 +572,55 @@ final class RacingGameViewController: UIViewController {
         countdownTick = nil
         lastHUDUpdate = 0
         if let race { hud.update(race) }
+        if let lesson { showLessonInput(lesson) }
         showDriving(true, animated: true)
         becomeFirstResponder()
     }
 
-    private func advanceRace(_ race: RaceSimulation, dt: Double) -> RaceInput {
+    private func showLessonInput(_ lesson: DriftLessonPlayback) {
+        let keys = lesson.guided && !lesson.waiting ? RaceInput() : lesson.input
+        controls.showLessonInput(keys, waiting: lesson.waiting)
+        hud.showLesson(lesson.input, race: lesson.race, slow: lesson.slow, guided: lesson.guided,
+                       waiting: lesson.waiting, onToggleGuided: { [weak self] in
+            guard let self, let current = self.lesson, self.screen == .race, self.flow == .live else { return }
+            current.guided.toggle()
+            current.cancelPress()
+            self.showLessonInput(current)
+            self.playClick()
+        }) { [weak self] in
+            guard let self, let current = self.lesson, self.screen == .race, self.flow == .live else { return }
+            current.slow.toggle()
+            self.showLessonInput(current)
+            self.playClick()
+        }
+    }
+
+    @discardableResult func advanceRace(_ race: RaceSimulation, dt: Double) -> RaceInput {
+        guard screen == .race, flow == .live, self.race === race else { return RaceInput() }
         controls.forwardSpeed = race.player.speed
-        var input = controls.input
-        #if DEBUG
-        if let piloted = autopilotInput(race, dt: dt) { input = piloted }
-        #endif
-        race.step(dt, input: input)
-        tutorial.update(race, input: input, automaticThrottle: automaticThrottle, dt: dt)
-        hud.tutorial = tutorial.current
+        var input: RaceInput
+        if let lesson {
+            let wasWaiting = lesson.waiting
+            lesson.advance(dt)
+            input = lesson.input
+            if lesson.waiting, !wasWaiting {
+                feedback.stopRaceAudio()
+                hud.update(race)
+            }
+            showLessonInput(lesson)
+        } else {
+            input = dt > 0 ? controls.consumeInput() : controls.input
+            #if DEBUG
+            if let piloted = autopilotInput(race, dt: dt) { input = piloted }
+            #endif
+            race.step(dt, input: input)
+            tutorial.update(race, input: input, automaticThrottle: automaticThrottle, dt: dt)
+            hud.tutorial = tutorial.current
+        }
         let events = race.consumeEvents()
-        for event in events { if case .skill(let skill) = event { hud.celebrate(skill) } }
+        if lesson == nil {
+            for event in events { if case .skill(let skill) = event { hud.celebrate(skill) } }
+        }
         let tick = race.phase == .countdown ? Int(race.countdown.rounded(.up)) : 0
         if tick != countdownTick {
             countdownTick = tick
@@ -488,6 +631,7 @@ final class RacingGameViewController: UIViewController {
             feedback.play(events.filter { !($0 == .revive && race.phase == .countdown) && !($0 == .record && lost) })
             if lost && (race.phase == .wrecked || race.phase == .finished) { feedback.play(.finishLose) }
         }
+        if lesson != nil, race.phase == .wrecked { race.abandon() }
         if race.phase == .finished {
             beginOutro(race)
         } else if race.phase == .wrecked {
@@ -501,7 +645,7 @@ final class RacingGameViewController: UIViewController {
 
     private func beginOutro(_ race: RaceSimulation) {
         guard flow == .live, let result = race.result else { return }
-        settle(result)
+        if lesson == nil { settle(result) }
         controls.releaseAll()
         flow = .outro(0)
         world.shot = .outro(time: 0)
@@ -516,7 +660,7 @@ final class RacingGameViewController: UIViewController {
             title = result.completed ? L10n.text("All gates cleared") : race.player.integrity <= 0 ? L10n.text("Car wrecked") : L10n.text("Out of time")
             detail = result.completed ? RaceUI.time(result.time) : L10n.text("GATES %ld / %ld", result.checkpoint?.passed ?? 0, RaceSimulation.checkpointCount)
         case .drift, .free:
-            title = L10n.text("Time is up")
+            title = L10n.text(lesson == nil ? "Time is up" : isGuidedLesson ? "Practice complete" : "Lesson complete")
             detail = L10n.text("%@ points", RaceUI.grouped(result.driftScore))
         }
         let card = RaceFinishCard(layout: layout, title: title, detail: detail, won: result.completed && RaceObjectives.stars(for: result) == 3)
@@ -583,6 +727,7 @@ final class RacingGameViewController: UIViewController {
     private func makePage() -> RaceScreenView? {
         guard cover == nil else { return nil }
         if worldError != nil, screen != .race { return RaceErrorScreen(game: self) }
+        if lesson != nil, screen == .pause || screen == .result { return DriftLessonScreen(game: self) }
         switch screen {
         case .home: return RaceHomeScreen(game: self)
         case .garage: return RaceGarageScreen(game: self)
@@ -732,6 +877,7 @@ final class RacingGameViewController: UIViewController {
     func setAutomaticThrottle(_ enabled: Bool) {
         automaticThrottle = enabled
         controls.automaticThrottle = enabled
+        hud.automaticThrottle = enabled
         followControls()
         preferences.set(enabled, forKey: "race.autoThrottle")
     }
@@ -761,6 +907,7 @@ final class RacingGameViewController: UIViewController {
     func continueCareer() {
         guard screen == .home else { return }
         guard let goal = RaceMilestone.next(for: career) else { navigate(.events); return }
+        eliteSelected = false
         selectedTrack = goal.trackID
         selectedMode = goal.mode
         requestRaceStart()
@@ -786,6 +933,39 @@ final class RacingGameViewController: UIViewController {
         if guideStartsRace { queueRaceStart() } else { navigate(guideReturnsTo) }
     }
 
+    func startDriftLesson(guided: Bool? = nil) {
+        guard !raceStartQueued, screen == .home || (lesson != nil && (screen == .pause || screen == .result)) else { return }
+        let playback = DriftLessonPlayback(setup: lesson?.originalSetup ?? controls.setup)
+        playback.slow = lesson?.slow ?? false
+        playback.guided = guided ?? isGuidedLesson
+        lesson = playback
+        queueRaceStart()
+    }
+
+    private func endDriftLesson() {
+        guard let lesson else { return }
+        self.lesson = nil
+        hud.endLesson()
+        controls.showLessonInput(nil)
+        controls.setup = lesson.originalSetup
+        controls.automaticThrottle = automaticThrottle
+        hud.automaticThrottle = automaticThrottle
+        hud.sliderSteering = controls.setup.method == .slider
+    }
+
+    func practiceDrift() {
+        guard lesson != nil, screen == .result, !raceStartQueued else { return }
+        endDriftLesson()
+        selectedTrack = 0
+        selectedMode = .drift
+        eliteSelected = false
+        queueRaceStart()
+    }
+
+    private var startingTrack: RaceTrack {
+        lesson?.race.track ?? (selectedMode == .free ? RaceTrack.arena : RaceTrack.with(id: selectedTrack))
+    }
+
     func queueRaceStart() {
         guard !raceStartQueued else { return }
         raceStartQueued = true
@@ -798,7 +978,7 @@ final class RacingGameViewController: UIViewController {
         showTitleCard()
         rebuildMenu(animated: true)
         CATransaction.flush()
-        let track = selectedMode == .free ? RaceTrack.arena : RaceTrack.with(id: selectedTrack)
+        let track = startingTrack
         Task { [weak self] in
             await RaceGraphs.warm(RaceGraphs.names(for: track))
             guard let self else { return }
@@ -820,9 +1000,11 @@ final class RacingGameViewController: UIViewController {
 
     private func showTitleCard() {
         titleCard?.removeFromSuperview()
-        let track = selectedMode == .free ? RaceTrack.arena : RaceTrack.with(id: selectedTrack)
-        let card = RaceTitleCard(layout: layout, track: track, mode: selectedMode,
-                                 stars: selectedMode == .free ? 0 : career.stars(trackID: selectedTrack, mode: selectedMode)) { [weak self] in
+        let mode = lesson?.race.mode ?? selectedMode
+        let card = RaceTitleCard(layout: layout, track: startingTrack, mode: mode,
+                                 stars: mode == .free || lesson != nil ? 0 : career.stars(trackID: selectedTrack, mode: mode),
+                                 mission: lesson == nil ? selectedMission : nil, elite: lesson == nil && eliteSelected && canRaceElite,
+                                 lesson: lesson != nil, guided: isGuidedLesson) { [weak self] in
             guard let self, self.warmFrames == 0, self.screen == .race else { return }
             self.beginCountdown()
         }
@@ -881,13 +1063,13 @@ final class RacingGameViewController: UIViewController {
         beginCountdown()
         guard let race else { return }
         let step = 1.0 / 60
-        var time = 0.0
         let limit = launch.screen == "finish" ? 240 : launch.skip
-        while time < limit, race.phase == .racing || race.phase == .countdown {
+        for frame in 0..<Int(ceil(limit / step)) {
+            guard race.phase == .racing || race.phase == .countdown else { break }
+            let time = Double(frame) * step
             let crash = launch.screen == "wrecked" && fmod(time, 5) > 3.6
             race.step(step, input: crash ? RaceInput(steering: 1, throttle: 1) : autopilotInput(race, dt: step) ?? RaceInput())
             if race.phase != .finished { _ = race.consumeEvents() }
-            time += step
         }
         world.resetChase()
         hud.install(race, names: fieldNames(race))
@@ -910,7 +1092,9 @@ final class RacingGameViewController: UIViewController {
 
     func startRace() {
         controls.releaseAll()
-        let next = RaceSimulation(trackID: selectedTrack, mode: selectedMode, vehicleID: career.save.skin, upgrades: career.save.upgrades, seed: nextSeed)
+        let next = lesson?.race ?? RaceSimulation(trackID: selectedTrack, mode: selectedMode, vehicleID: career.save.skin, upgrades: career.save.upgrades,
+                                  seed: nextSeed, elite: eliteSelected && canRaceElite,
+                                  missionStep: career.missionStep(trackID: selectedTrack, mode: selectedMode))
         if soundEnabled { feedback.prepareRaceAudio(vehicleID: next.player.vehicleID) }
         world.shot = .intro(progress: 0)
         do {
@@ -926,7 +1110,9 @@ final class RacingGameViewController: UIViewController {
             titleCard = nil
             race = nil
             showGarageWorld()
-            if screen == .loading { navigate(.events) }
+            let destination: Screen = lesson == nil ? .events : .home
+            endDriftLesson()
+            if screen == .loading { navigate(destination) }
             toast(L10n.text("Unable to load the track. Please try again."))
             return
         }
@@ -953,8 +1139,18 @@ final class RacingGameViewController: UIViewController {
         didSetRecord = false
         settingsReturnsTo = .home
         countdownTick = nil
-        tutorial.startRace()
-        controls.automaticThrottle = automaticThrottle
+        if let lesson {
+            var setup = RaceSteeringSetup()
+            setup.leftHanded = lesson.originalSetup.leftHanded
+            controls.setup = setup
+            controls.showLessonInput(RaceInput())
+            hud.tutorial = nil
+            hud.sliderSteering = false
+        } else {
+            tutorial.startRace()
+        }
+        controls.automaticThrottle = lesson != nil || automaticThrottle
+        hud.automaticThrottle = controls.automaticThrottle
         controls.setNitroState(charge: next.player.nitro, boosting: false)
         lastFrame = nil
         if soundEnabled || musicEnabled {
@@ -968,7 +1164,8 @@ final class RacingGameViewController: UIViewController {
 
     func pauseRace() {
         guard screen == .race, flow == .live, let race, race.phase == .racing || race.phase == .countdown else { return }
-        race.pause()
+        if lesson == nil { race.pause() }
+        lesson?.cancelPress()
         controls.releaseAll()
         feedback.setActive(false)
         showDriving(false, animated: true)
@@ -979,7 +1176,7 @@ final class RacingGameViewController: UIViewController {
     func resumeRace() {
         guard let race, screen == .pause else { return }
         controls.releaseAll()
-        race.resume()
+        if lesson == nil { race.resume() }
         screen = .race
         lastFrame = nil
         if soundEnabled || musicEnabled {
@@ -989,12 +1186,20 @@ final class RacingGameViewController: UIViewController {
         if soundEnabled { feedback.playClick(resumeAudio: true) }
         rebuildMenu(animated: true)
         hud.update(race)
+        if let lesson { showLessonInput(lesson) }
         showDriving(true, animated: true)
         becomeFirstResponder()
     }
 
-    func resetFromPause() {
-        guard let race, screen == .pause else { return }
+    func resetFromPause(confirmed: Bool = false) {
+        guard lesson == nil, let race, screen == .pause else { return }
+        if !confirmed, RaceResetPrompt(race) == .endsRun {
+            ask(title: L10n.text("Reset ends run"), message: L10n.text("The reset penalty will use all your remaining time."),
+                confirm: L10n.text("End run"), danger: true, cancel: L10n.text("Cancel")) { [weak self] in
+                self?.resetFromPause(confirmed: true)
+            }
+            return
+        }
         race.resetCar()
         world.resetChase()
         resumeRace()
@@ -1020,11 +1225,8 @@ final class RacingGameViewController: UIViewController {
 
     func leaveRace(destination: Screen = .home, preview: Int? = nil) {
         controls.releaseAll()
-        if let activeRace = race {
-            let wasWrecked = activeRace.phase == .wrecked
-            activeRace.abandon()
-            if wasWrecked, let result = activeRace.result { _ = career.settle(result) }
-        }
+        race?.abandon()
+        endDriftLesson()
         race = nil
         flow = .live
         world.shot = .chase
@@ -1059,7 +1261,12 @@ final class RacingGameViewController: UIViewController {
     }
 
     func rescueFromWall() {
-        guard screen == .race, flow == .live, let race else { return }
+        guard lesson == nil, screen == .race, flow == .live, let race else { return }
+        if RaceResetPrompt(race) == .endsRun {
+            pauseRace()
+            resetFromPause()
+            return
+        }
         race.resetCar()
         world.resetChase()
         hud.update(race)
@@ -1080,7 +1287,7 @@ final class RacingGameViewController: UIViewController {
     }
 
     func shareResult(from source: UIView? = nil) {
-        guard let result = race?.result else { return }
+        guard lesson == nil, let result = race?.result, result.canShare else { return }
         let text = result.mode == .circuit
             ? L10n.text("I finished %@ in %@, position %ld/4. Yunxin Drift!", L10n.text(RaceTrack.with(id: result.trackID).name), RaceUI.time(result.time), result.position)
             : result.mode == .checkpoint
@@ -1169,16 +1376,18 @@ final class RacingGameViewController: UIViewController {
 
     override func pressesBegan(_ presses: Set<UIPress>, with event: UIPressesEvent?) {
         var unhandled = Set<UIPress>()
+        var actions = Set<RaceControls.Action>()
         for press in presses {
             guard let key = press.key else { unhandled.insert(press); continue }
             if key.keyCode == .keyboardEscape {
                 escape()
             } else if screen == .race, flow == .live, let action = driveAction(key) {
-                controls.set(action, pressed: true, keyboard: true)
+                actions.insert(action)
             } else {
                 unhandled.insert(press)
             }
         }
+        if screen == .race, flow == .live { controls.pressKeys(actions) }
         if !unhandled.isEmpty { super.pressesBegan(unhandled, with: event) }
     }
 

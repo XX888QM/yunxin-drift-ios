@@ -1,5 +1,4 @@
 import math
-import os
 import tempfile
 from collections import defaultdict
 from pathlib import Path
@@ -282,11 +281,19 @@ LOOKS = {"stop": "tail", "bore_l": "bore", "bore_r": "bore"}
 
 
 def write_usdz(path, nodes, wheels, palette):
-    from pxr import Gf, Sdf, Usd, UsdGeom, UsdShade, UsdUtils, Vt
-    path = Path(path).resolve()
-    path.parent.mkdir(parents=True, exist_ok=True)
-    folder = tempfile.mkdtemp(prefix=".car-", dir=path.parent)
-    crate = os.path.join(folder, path.stem + ".usdc")
+    from pxr import Sdf, UsdUtils
+    path = Path(path)
+    with tempfile.TemporaryDirectory(dir=path.parent) as folder:
+        crate = str(Path(folder) / path.with_suffix(".usdc").name)
+        _write_stage(crate, nodes, wheels, palette)
+        bundle = Path(folder) / "bundle.usdz"
+        if not UsdUtils.CreateNewUsdzPackage(Sdf.AssetPath(crate), str(bundle)):
+            raise RuntimeError("Packaging failed")
+        bundle.replace(path)
+
+
+def _write_stage(crate, nodes, wheels, palette):
+    from pxr import Gf, Sdf, Usd, UsdGeom, UsdShade, Vt
     stage = Usd.Stage.CreateNew(crate)
     UsdGeom.SetStageUpAxis(stage, UsdGeom.Tokens.y)
     UsdGeom.SetStageMetersPerUnit(stage, 1.0)
@@ -349,9 +356,3 @@ def write_usdz(path, nodes, wheels, palette):
         for part, (material, shell) in parts.items():
             mesh(f"/Vehicle/{name}/{name}_{part}", shell, material)
     stage.GetRootLayer().Save()
-    bundle = os.path.join(folder, "bundle.usdz")
-    if not UsdUtils.CreateNewUsdzPackage(Sdf.AssetPath(crate), bundle):
-        raise RuntimeError("Packaging failed")
-    os.replace(bundle, path)
-    os.remove(crate)
-    os.rmdir(folder)

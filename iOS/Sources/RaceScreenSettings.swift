@@ -101,7 +101,8 @@ import UIKit
              : "Hold a side to steer. The wide pedal brakes; use it before a tight corner.", [.left, .right, .brake]),
             ("Drift", free ? "Hold DRIFT and steer to swing the tail out. Let go to straighten up."
              : "Hold DRIFT and steer into the corner. Link corners before the bar empties to raise the multiplier.", [.drift]),
-            ("Nitro", "Drifting fills the tank. Hold NITRO once the road runs straight.", [.nitro])
+            ("Nitro", game.automaticThrottle ? "Drifting fills the tank. Hold NITRO once the road runs straight."
+             : "Drift to refill. Hold GAS and NITRO together on straights.", game.automaticThrottle ? [.nitro] : [.gas, .nitro])
         ]
         let gap = 26 * s
         let width = (rect.width - gap * 2) / 3

@@ -100,7 +100,7 @@ struct RaceTrackShape {
             context.setLineWidth(2.6)
             context.strokePath()
             guard !arena else { return }
-            let start = race.track.sample(at: 0)
+            let start = race.track.sample(at: RaceTrack.startLine)
             let half = race.track.halfWidth * 1.9
             let a = next.transform(start.position - start.right * half * 2.2, start.height)
             let b = next.transform(start.position + start.right * half * 2.2, start.height)

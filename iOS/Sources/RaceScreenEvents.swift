@@ -1,5 +1,9 @@
 import UIKit
 
+extension RaceMission {
+    var offer: String { title + "  +" + L10n.text("%ld coins", bonus) }
+}
+
 @MainActor enum RaceCircuitArt {
     static func name(_ theme: RaceTrack.Theme) -> String {
         switch theme {
@@ -231,19 +235,29 @@ import UIKit
     private var strip: RaceStrip?
     private var pad: UIView?
     private var summary: UILabel?
+    private var mission: UILabel?
+    private var elite: RaceButton?
     private var goals = UIView()
     private var start: RaceButton?
 
     override func build() {
         let rect = stage
         header(L10n.text("Events")) { [weak game] in game?.navigate(.home) }
-        wallet(endingAt: rect.maxX)
+        let walletX = wallet(endingAt: rect.maxX)
+        let eliteWidth = min(195 * s, walletX - rect.minX - 58 - rect.width * 0.36 - 14 * s)
+        elite = put(RaceButton("", icon: "gauge", face: .strong, id: "event.elite") { [weak self] in
+            guard let self, self.game.canRaceElite else { return }
+            self.game.playClick()
+            self.game.eliteSelected.toggle()
+            self.refresh()
+        }, CGRect(x: walletX - eliteWidth - 14 * s, y: rect.minY, width: eliteWidth, height: 44))
         let tabY = rect.minY + 44 + 12 * s, tabHeight = max(38, 40 * s)
         let tabs = RaceTabs(RaceMode.allCases.map { L10n.text($0.title) }, selected: game.selectedMode.rawValue, id: "event.mode") { [weak self] in self?.choose(mode: $0) }
         let tabWidth = min(rect.width * 0.62, tabs.fittingWidth * 1.1)
         put(tabs, CGRect(x: rect.minX, y: tabY, width: tabWidth, height: tabHeight))
-        summary = text("", .caption, CGRect(x: rect.minX + tabWidth + 18 * s, y: tabY, width: rect.width - tabWidth - 18 * s, height: tabHeight),
-                       color: RaceUI.secondary, lines: 2, align: .right)
+        let info = CGRect(x: rect.minX + tabWidth + 12 * s, y: tabY, width: rect.width - tabWidth - 12 * s, height: tabHeight / 2)
+        mission = text("", .strong, info, color: RaceUI.gold, align: .right, id: "event.mission")
+        summary = text("", .caption, info.offsetBy(dx: 0, dy: info.height), color: RaceUI.secondary, align: .right)
         let footHeight = max(54, 60 * s)
         let footY = rect.maxY - footHeight
         let stripY = tabY + tabHeight + 14 * s
@@ -334,8 +348,22 @@ import UIKit
         strip?.isHidden = free
         pad?.isHidden = !free
         cards.forEach { $0.refresh(career: game.career, mode: mode, selected: $0.track.id == game.selectedTrack) }
-        summary?.text = L10n.text(["Two laps against three rivals.", "Ninety seconds. Link corner drifts to raise the multiplier.",
-                                   "One lap against the clock. Every gate buys time.", "No timer, no rivals, no damage."][mode.rawValue])
+        let selected = game.canRaceElite && game.eliteSelected
+        elite?.isHidden = mode != .circuit
+        elite?.isEnabled = game.canRaceElite
+        elite?.isSelected = selected
+        elite?.tone = selected ? RaceUI.gold : nil
+        elite?.setTitle(selected ? L10n.text("Elite on · Wins %ld", game.career.eliteWins(trackID: game.selectedTrack))
+            : L10n.text(game.canRaceElite ? "Elite rematch" : "Win to unlock Elite"))
+        mission?.text = game.selectedMission?.offer
+        mission?.isHidden = free
+        switch mode {
+        case .circuit: summary?.text = L10n.text("2 laps · 3 rivals · Win +%ld", RaceResult.victoryBonus(elite: selected))
+        case .drift: summary?.text = L10n.text("90s · Chain drifts for a multiplier")
+        case .checkpoint: summary?.text = L10n.text("1 lap · Pass gates to gain time")
+        case .free: summary?.text = L10n.text("No timer, no rivals, no damage.")
+        }
+        if let mission { summary?.center.y = mission.frame.maxY + (free ? 0 : mission.frame.height / 2) }
         start?.setTitle(L10n.text(free ? "Start driving" : "Start race"))
         fillGoals(mode)
     }
@@ -373,10 +401,10 @@ import UIKit
         let record = game.career.currentBest(trackID: game.selectedTrack, mode: mode)
         let result = record.map { mode.usesFinishTime ? L10n.text("BEST  %@", RaceUI.time($0.bestTime)) : L10n.text("BEST  %@", RaceUI.grouped($0.bestScore)) }
             ?? L10n.text("Set your first record")
-        let bonus = earned < 3 ? "  ·  " + L10n.text("+75 coins per new star") : ""
+        let bonus = earned < 3 ? "  ·  " + L10n.text("Mission or win · +75 per new star") : ""
         let foot = text(result + bonus, .caption, CGRect(x: 0, y: half + 3 * s, width: goals.bounds.width, height: 21 * s), color: RaceUI.tertiary, in: goals)
         foot.accessibilityIdentifier = "event.best"
-        goals.accessibilityLabel = (lines + [result]).joined(separator: ", ")
+        goals.accessibilityLabel = (lines + [result + bonus]).joined(separator: ", ")
     }
 }
 
@@ -387,7 +415,7 @@ import UIKit
     private let content = UIView()
     private let hint: UILabel
 
-    init(layout: RaceLayout, track: RaceTrack, mode: RaceMode, stars: Int, onTap: @escaping () -> Void) {
+    init(layout: RaceLayout, track: RaceTrack, mode: RaceMode, stars: Int, mission: RaceMission?, elite: Bool, lesson: Bool = false, guided: Bool = false, onTap: @escaping () -> Void) {
         map = RaceTrackLine(track, color: RaceUI.accent)
         hint = RaceUI.label(L10n.text("Loading the circuit"), .caption, color: RaceUI.secondary)
         super.init(frame: layout.bounds)
@@ -398,12 +426,12 @@ import UIKit
         let name = L10n.text(track.name)
         let facts: [String]
         switch mode {
-        case .circuit: facts = [L10n.text(mode.title), L10n.text("%ld laps", RaceSimulation.lapCount), L10n.text("%ld cars", track.rivals.count + 1)]
-        case .drift: facts = [L10n.text(mode.title), L10n.text("%ld seconds", Int(RaceSimulation.driftDuration))]
+        case .circuit: facts = [L10n.text(elite ? "Elite rematch" : mode.title), L10n.text("%ld laps", RaceSimulation.lapCount), L10n.text("%ld cars", track.rivals.count + 1)]
+        case .drift: facts = lesson ? [L10n.text("Drift lesson"), L10n.text(guided ? "Guided practice" : "Three-star demo")]
+            : [L10n.text(mode.title), L10n.text("%ld seconds", Int(RaceSimulation.driftDuration))]
         case .checkpoint: facts = [L10n.text(mode.title), L10n.text("%ld gates", RaceSimulation.checkpointCount)]
         case .free: facts = [L10n.text(mode.title)]
         }
-        accessibilityLabel = name + ", " + facts.joined(separator: ", ")
         veil.backgroundColor = RaceUI.background
         veil.frame = bounds
         shade.colors = [0, 0.50, 0.92].map { RaceUI.background.withAlphaComponent($0).cgColor }
@@ -419,11 +447,20 @@ import UIKit
         title.font = L10n.isChinese ? .systemFont(ofSize: 46 * s, weight: .black) : .systemFont(ofSize: 50 * s, weight: .black, width: .condensed)
         let line = ceil(title.font.lineHeight), body = ceil(RaceUI.font(.heading).lineHeight)
         let bottom = rect.maxY - 4
-        let goal = RaceUI.label(free ? L10n.text("Drive any way you like") : stars >= 3 ? L10n.text("All three stars earned. Beat your best.") : L10n.text("Next star: %@", RaceMilestone.objective(trackID: track.id, mode: mode, star: stars)), .body, color: RaceUI.secondary)
+        let goal = RaceUI.label(lesson ? L10n.text(guided ? "Press the lit buttons to continue." : "Tap Follow to pause at key moves and press the lit buttons.")
+            : free ? L10n.text("Drive any way you like") : stars >= 3 ? L10n.text("All three stars earned. Beat your best.") : L10n.text("Next star: %@", RaceMilestone.objective(trackID: track.id, mode: mode, star: stars)), .body, color: RaceUI.secondary)
         let small = ceil(goal.font.lineHeight)
         goal.frame = CGRect(x: rect.minX, y: bottom - small, width: rect.width * 0.6, height: small)
         let info = RaceUI.label(facts.joined(separator: "  ·  "), .heading)
-        info.frame = CGRect(x: rect.minX, y: goal.frame.minY - body - 5 * s, width: rect.width * 0.62, height: body)
+        var infoBottom = goal.frame.minY
+        if let mission {
+            let target = RaceUI.label(mission.offer, .strong, color: RaceUI.gold)
+            target.frame = CGRect(x: rect.minX, y: infoBottom - small - 3 * s, width: rect.width * 0.60, height: small)
+            content.addSubview(target)
+            infoBottom = target.frame.minY
+        }
+        accessibilityLabel = ([name] + facts + [mission?.offer, goal.text].compactMap { $0 }).joined(separator: ", ")
+        info.frame = CGRect(x: rect.minX, y: infoBottom - body - 5 * s, width: rect.width * 0.62, height: body)
         title.frame = CGRect(x: rect.minX, y: info.frame.minY - line - 2, width: rect.width * 0.62, height: line)
         hint.textAlignment = .right
         hint.frame = CGRect(x: rect.maxX - rect.width * 0.3, y: bottom - small, width: rect.width * 0.3, height: small)

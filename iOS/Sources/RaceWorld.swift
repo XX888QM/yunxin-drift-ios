@@ -131,7 +131,6 @@ import simd
     func resetChase() {
         chase.reset()
         effects?.reset()
-        pickups?.refresh()
     }
 
     func update(simulation: RaceSimulation?, dt: Double) {

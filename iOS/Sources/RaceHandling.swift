@@ -21,6 +21,7 @@ struct RaceHandling {
     static let exitCharge = 0.5
     static let exitShare = 0.4
     static let hitThreshold = 2.0
+    static let railContactWindow = 1.5
     static let railFriction = 0.86
     static let railScrape = 0.42
     private static let wheelbase = 2.45
@@ -35,7 +36,7 @@ struct RaceHandling {
         openPad = mode == .free
     }
 
-    func advance(_ car: inout RaceCar, input: RaceInput, canReverse: Bool, dt: Double) -> RaceContact {
+    func advance(_ car: inout RaceCar, input: RaceInput, canReverse: Bool, playerControlled: Bool = false, dt: Double) -> RaceContact {
         car.collisionCooldown = max(0, car.collisionCooldown - dt)
         car.impact = max(0, car.impact - dt * 2.5)
         car.launchBoost = max(0, car.launchBoost - dt)
@@ -61,10 +62,11 @@ struct RaceHandling {
         } else if forwardSpeed < -0.05 {
             rollBack(&car, input: input, speed: -forwardSpeed, dt: dt)
         } else {
-            drive(&car, input: input, dt: dt)
+            drive(&car, input: input, playerControlled: playerControlled, dt: dt)
         }
         car.position += car.velocity * dt
         let contact = meetRail(&car, input: input, backingUp: backingUp, dt: dt)
+        if contact.touching { car.steeringHold = 0 }
         refreshSlip(&car, dt: dt)
         return contact
     }
@@ -141,7 +143,46 @@ struct RaceHandling {
         if car.boosting { car.nitro = max(0, car.nitro - dt * RaceSimulation.nitroBurn) }
     }
 
-    private func drive(_ car: inout RaceCar, input: RaceInput, dt: Double) {
+    private func cornerAssist(_ car: RaceCar, input: RaceInput, road: RaceTrack.Sample, speed: Double, slip: Double) -> Double {
+        let entryLimit = 0.55
+        guard !openPad, !car.touchingWall, car.railHold == 0, car.driftCharge < entryLimit,
+              input.steering * car.steering > 0, input.steering * slip >= 0,
+              abs(input.steering) > 0.15, abs(car.steering) > 0.3, simd_dot(car.velocity, road.forward) > 0 else { return 0 }
+        let side: Double = input.steering > 0 ? 1 : -1
+        let inward = simd_dot(car.velocity, road.right) * side
+        let near = track.curvature(at: car.lastAlong + 4) * side
+        let ahead = track.curvature(at: car.lastAlong + 11) * side
+        let demand = speed * speed * max(near, ahead) / car.lateralGrip
+        guard demand > 1.45, inward < 4 else { return 0 }
+        let turnIn = min(1, (abs(car.steering) - 0.3) / 0.37) * min(1, abs(car.steering) * 1.6)
+        let entry = min(1, (entryLimit - car.driftCharge) / 0.18)
+        return turnIn * min(1, (4 - inward) / 2) * entry * min(1, (demand - 1.45) / 1.1)
+    }
+
+    private func buttonTurn(_ car: inout RaceCar, input: RaceInput, road: RaceTrack.Sample, speed: Double, dt: Double) -> (grip: Double, lift: Double) {
+        guard input.steeringButton, input.steering != 0, !input.drift, !car.tailLoose, !car.touchingWall, car.railHold == 0 else {
+            car.steeringHold = 0
+            return (0, 0)
+        }
+        let side: Double = input.steering > 0 ? 1 : -1
+        let held = min(0.22, max(0, car.steeringHold * side) + dt)
+        car.steeringHold = side * held
+        guard held > 0.08, car.steering * side > 0, speed > 17 else { return (0, 0) }
+        let strength = min(1, max(0, (abs(input.steering) - 0.45) * 10))
+        let ramp = (held - 0.08) / 0.14 * min(1, (speed - 17) / 5) * strength
+        let base = 0.42 * min(1, max(0, (speed - 20) / 11))
+        guard !openPad, simd_dot(car.velocity, road.forward) > 0 else { return (ramp * base, 0) }
+        let near = track.curvature(at: car.lastAlong + 3) * side
+        let ahead = track.curvature(at: car.lastAlong + 11) * side
+        let demand = speed * speed * max(near, ahead) / car.lateralGrip
+        let inward = simd_dot(car.velocity, road.right) * side
+        let alignment = min(1, max(0, (2.6 - inward) / 3))
+        let gain = min(2.2, max(0, (demand - 1) * 1.2)) * alignment
+        let lift = min(1, max(0, (demand - 0.8) / 0.9)) * alignment
+        return (ramp * max(base, gain), ramp * 0.96 * lift)
+    }
+
+    private func drive(_ car: inout RaceCar, input: RaceInput, playerControlled: Bool, dt: Double) {
         let speed = car.speed
         let travel = speed > 1 ? atan2(car.velocity.x, car.velocity.y) : car.heading
         let slip = speed > 3 ? raceAngle(car.heading - travel) : 0
@@ -151,16 +192,23 @@ struct RaceHandling {
         burn(&car, input: input, dt: dt)
         car.braking = input.brake > 0.1
         let power = car.skin.raceAccelerationMultiplier * car.tuning.power
+        let road = track.sample(at: car.lastAlong)
+        let assist = playerControlled && handbrake ? cornerAssist(car, input: input, road: road, speed: speed, slip: slip) : 0
+        let button = playerControlled ? buttonTurn(&car, input: input, road: road, speed: speed, dt: dt) : (grip: 0.0, lift: 0.0)
+        if playerControlled && (car.tailLoose || input.brake > 0 || car.touchingWall) { car.exitBoost = 0 }
+        let exit = playerControlled && !car.boosting ? 6 * min(1, car.exitBoost / 0.4) : 0
         let extra = (car.boosting ? Self.boostThrust : 0) + car.draft * Self.draftThrust + (car.launchBoost > 0 ? Self.launchThrust : 0)
-            + (car.exitBoost > 0 ? Self.exitThrust : 0)
+            + (car.exitBoost > 0 ? Self.exitThrust + exit : 0)
         let bite = car.wheelspin > 0 ? 0.38 : car.shaken > 0 ? 0.62 : 1
-        let thrust = input.throttle * (10 * bite + extra) * power * (car.touchingWall ? 0.6 : 1)
-        let slope = 9.81 * Self.slopeEffect * track.sample(at: car.lastAlong).grade
+        let throttle = input.automaticThrottle && !car.boosting ? input.throttle * (1 - 0.425 * assist - button.lift) : input.throttle
+        let thrust = throttle * (10 * bite + extra) * power * (car.touchingWall ? 0.6 : 1)
+        let slope = 9.81 * Self.slopeEffect * road.grade
         let pull = speed < 1 && input.throttle == 0 ? max(0, slope) : slope
         let scrub = car.tailLoose
             ? (handbrake ? 2.2 : 0) + abs(sin(slip)) * (2 + 0.014 * speed * speed) + thrust * (1 - cos(slip))
             : (0.5 + 0.0022 * speed * speed) * car.cornerLoad * car.cornerLoad
-        let acceleration = thrust - 0.07 * speed - 0.0032 * speed * speed - input.brake * 22 - scrub - pull
+        let turnDrag = 10 * button.grip * car.cornerLoad * (1 - input.brake)
+        let acceleration = thrust - 0.07 * speed - 0.0032 * speed * speed - input.brake * 22 - scrub - turnDrag - pull
         let ceiling = car.maximumSpeed + (car.boosting ? Self.boostHeadroom : 0) + car.draft * Self.draftHeadroom
         var next = max(0, speed + acceleration * dt)
         if next > ceiling {
@@ -169,7 +217,7 @@ struct RaceHandling {
         }
 
         let newTravel = alongRail(&car, input: input, travel: travel, dt: dt)
-            ?? turn(&car, input: input, handbrake: handbrake, speed: speed, travel: travel, slip: slip, dt: dt)
+            ?? turn(&car, input: input, handbrake: handbrake, speed: speed, travel: travel, slip: slip, assist: assist, gripGain: button.grip, dt: dt)
         car.velocity = SIMD2(sin(newTravel), cos(newTravel)) * next
     }
 
@@ -181,7 +229,9 @@ struct RaceHandling {
         if car.tailLoose || flicked {
             car.flickLoad = 0
         } else {
-            car.flickLoad += (car.yawRate * speed / car.lateralGrip - car.flickLoad) * eased(dt, 6)
+            let load = car.yawRate * speed / car.lateralGrip
+            let flickLoad = car.steeringHold == 0 ? load : min(1, max(-1, load))
+            car.flickLoad += (flickLoad - car.flickLoad) * eased(dt, 6)
         }
         if handbrake { car.flicked = false } else if flicked { car.flicked = true }
         if handbrake {
@@ -229,11 +279,11 @@ struct RaceHandling {
         return raceAngle(travel + raceAngle(rail + outward * min(0.03, nose) - travel) * eased(dt, 17))
     }
 
-    private func turn(_ car: inout RaceCar, input: RaceInput, handbrake: Bool, speed: Double, travel: Double, slip: Double, dt: Double) -> Double {
+    private func turn(_ car: inout RaceCar, input: RaceInput, handbrake: Bool, speed: Double, travel: Double, slip: Double, assist: Double, gripGain: Double, dt: Double) -> Double {
         let steer = car.steering
         let bite = steer < 0 ? -(1 - pow(1 + steer, 2.2)) : 1 - pow(1 - steer, 2.2)
         if car.tailLoose {
-            let lateral = car.lateralGrip * (0.42 * bite + 0.72 * tanh(4.5 * slip))
+            let lateral = car.lateralGrip * ((0.42 + 1.4 * assist) * bite + 0.72 * tanh(4.5 * slip))
             let turn = lateral / max(13, speed)
             car.cornerLoad = min(1.3, abs(turn) * speed / car.lateralGrip)
             let pace = min(1, max(0, (speed - 8) / 12))
@@ -251,7 +301,7 @@ struct RaceHandling {
         let wheel = 0.55 * car.skin.raceSteeringMultiplier
         let braking = sqrt(1 - 0.36 * input.brake * input.brake)
         let geometric = speed / Self.wheelbase * tan(wheel)
-        let gripped = car.lateralGrip * braking / max(4, speed)
+        let gripped = car.lateralGrip * (1 + gripGain) * braking / max(4, speed)
         let available = geometric * gripped / pow(pow(geometric, 4) + pow(gripped, 4) + 1e-12, 0.25)
         let wanted = bite * available - (abs(slip) > 0.12 ? slip * 2 : 0)
         car.yawRate += (wanted - car.yawRate) * eased(dt, 26)
@@ -275,6 +325,7 @@ struct RaceHandling {
         let limit = railLimit(heading: car.heading, road: near.tangent)
         if abs(near.lateral) > limit {
             car.railHold = 0.2
+            let approach = car.railTime
             car.railTime = 0
             let side: Double = near.lateral < 0 ? -1 : 1
             let outward = SIMD2(near.tangent.y, -near.tangent.x) * side
@@ -282,7 +333,8 @@ struct RaceHandling {
             let leaning = input.steering * side * way > 0.2
             let closing = simd_dot(car.velocity, outward)
             if closing > 0 {
-                let struck = closing > (leaning && car.railTime < 1.5 ? 6 : Self.hitThreshold)
+                let grazing = abs(car.slip) > 0.2 && closing < min(3, car.speed * 0.08)
+                let struck = !grazing && closing > (leaning && approach < Self.railContactWindow ? 6 : Self.hitThreshold)
                 let counted = struck && !backingUp && car.collisionCooldown <= 0
                 let bounce = struck ? (leaning ? 0.12 : 0.36 - min(0.14, closing * 0.007)) : 0
                 let tangent = car.velocity - outward * closing

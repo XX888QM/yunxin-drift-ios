@@ -1,5 +1,74 @@
 import UIKit
 
+@MainActor final class DriftLessonScreen: RaceScreenView {
+    override var backdrop: RaceBackdrop.Look {
+        guard game.race?.result != nil else { return .paused }
+        var look = RaceBackdrop.Look.result
+        look.left = 0.68
+        return look
+    }
+
+    override func build() {
+        guard let race = game.race else { return }
+        let rect = stage, finished = race.result != nil
+        let gap = 12 * s, row = max(50, 56 * s)
+        let y = rect.maxY - row
+        let right = rect.width * 0.43, x = rect.maxX - right
+        let left = x - rect.minX - gap * 2
+        let guided = game.isGuidedLesson
+        let title = guided ? (finished ? "Practice complete" : "Practice paused") : (finished ? "Lesson complete" : "Lesson paused")
+        let heading = text(L10n.text(title), .display,
+                           CGRect(x: rect.minX, y: rect.minY, width: left, height: line(.display)), id: "lesson.title")
+        heading.accessibilityTraits = .header
+        text("\(L10n.text(race.track.name)) · \(L10n.text(guided ? "Guided practice" : "Drift lesson"))", .strong,
+             CGRect(x: rect.minX, y: heading.frame.maxY + 4 * s, width: left, height: line(.strong)), color: RaceUI.secondary)
+
+        let labelHeight = line(.strong)
+        let noteHeight = line(.body) * (finished ? 3 : 4)
+        let scoreHeight = 72 * s, detailHeight = 32 * s
+        let block = labelHeight + scoreHeight + detailHeight + gap + noteHeight
+        let top = rect.minY + max(0, (y - rect.minY - block) / 2)
+        text(L10n.text("Drift points"), .strong, CGRect(x: x, y: top, width: right, height: labelHeight), color: RaceUI.secondary)
+        let score = RaceUI.number(RaceUI.grouped(race.bankedDriftScore), size: 62 * s, weight: .black)
+        score.accessibilityIdentifier = "lesson.score"
+        score.accessibilityLabel = L10n.text("DRIFT %ld", race.bankedDriftScore)
+        put(score, CGRect(x: x, y: top + labelHeight, width: right, height: scoreHeight))
+        let detailY = score.frame.maxY
+        if let result = race.result {
+            put(RaceStars(RaceObjectives.stars(for: result), id: "lesson.stars"),
+                CGRect(x: x, y: detailY, width: detailHeight * 3.2, height: detailHeight))
+        } else {
+            text("\(L10n.text("Time left"))  \(RaceUI.time(race.remaining))", .heading,
+                 CGRect(x: x, y: detailY, width: right, height: detailHeight), color: RaceUI.gold)
+        }
+        let note: String
+        if guided {
+            note = finished ? "Guided practice does not count toward your career."
+                            : "The car pauses at key moments. Press the lit buttons together to continue."
+        } else {
+            note = finished ? "Demo scores and stars do not count toward your career."
+                            : "The car drives itself. Watch the lit buttons. Pause or switch to half speed anytime."
+            put(RaceButton(L10n.text("Start guided practice"), icon: "route", id: "lesson.startFollow") { [weak game] in
+                game?.startDriftLesson(guided: true)
+            }, CGRect(x: rect.minX, y: heading.frame.maxY + line(.strong) + 18 * s, width: min(left, 192 * s), height: 44))
+        }
+        let hint = text(L10n.text(note), .body, CGRect(x: x, y: detailY + detailHeight + gap, width: right, height: noteHeight),
+                        color: RaceUI.secondary, lines: 0)
+        hint.frame.size.height = min(noteHeight, ceil(hint.sizeThatFits(CGSize(width: right, height: 1000)).height))
+        hint.adjustsFontSizeToFitWidth = true
+
+        let primary = rect.width * 0.4, secondary = (rect.width - primary - gap * 2) / 2
+        put(RaceButton(L10n.text(finished ? "Try it yourself" : guided ? "Resume practice" : "Resume lesson"), icon: finished ? "flag" : "play", kind: .primary,
+                       id: finished ? "lesson.practice" : "pause.resume") { [weak game] in
+            if finished { game?.practiceDrift() } else { game?.resumeRace() }
+        }, CGRect(x: rect.minX, y: y, width: primary, height: row))
+        put(RaceButton(L10n.text(guided ? "Repeat practice" : "Watch again"), icon: "rotate-ccw", id: "lesson.replay") { [weak game] in game?.startDriftLesson() },
+            CGRect(x: rect.minX + primary + gap, y: y, width: secondary, height: row))
+        put(RaceButton(L10n.text("Back to Home"), icon: "chevron-left", id: "lesson.exit") { [weak game] in game?.leaveRace() },
+            CGRect(x: rect.maxX - secondary, y: y, width: secondary, height: row))
+    }
+}
+
 @MainActor final class RacePauseScreen: RaceScreenView {
     override var backdrop: RaceBackdrop.Look { .paused }
 
@@ -13,20 +82,20 @@ import UIKit
         let block = titleLine + small + 24 * s + row * 1.12 + (row + gap) * 2
         let top = rect.minY + max(0, (rect.height - block) / 2)
         text(L10n.text("PAUSED"), .display, CGRect(x: rect.minX, y: top, width: width, height: titleLine)).accessibilityTraits = .header
-        text("\(L10n.text(race.track.name)) · \(L10n.text(race.mode.title))", .body, CGRect(x: rect.minX, y: top + titleLine + 2, width: width, height: small), color: RaceUI.secondary)
+        text("\(L10n.text(race.track.name)) · \(L10n.text(race.elite ? "Elite rematch" : race.mode.title))", .body, CGRect(x: rect.minX, y: top + titleLine + 2, width: width, height: small), color: RaceUI.secondary)
         var y = top + titleLine + small + 24 * s
         put(RaceButton(L10n.text("Resume"), icon: "play", kind: .primary, id: "pause.resume") { [weak game] in game?.resumeRace() },
             CGRect(x: rect.minX, y: y, width: width, height: row * 1.12))
         y += row * 1.12 + gap
         let half = (width - gap) / 2
         let items: [(String, String, String, () -> Void)] = [
-            ("Restart", "rotate-cw", "pause.restart", { [weak game] in game?.queueRaceStart() }),
-            (free ? "Back on track" : race.mode == .circuit ? "Reset car (+5s)" : "Reset car (−5s)", "undo-2", "pause.reset", { [weak game] in game?.resetFromPause() }),
-            ("Settings", "settings", "pause.settings", { [weak game] in game?.openSettings() }),
-            ("Leave race", "x", "pause.leave", { [weak game] in game?.confirmLeave() })
+            (L10n.text("Restart"), "rotate-cw", "pause.restart", { [weak game] in game?.queueRaceStart() }),
+            (RaceResetPrompt(race).title, "undo-2", "pause.reset", { [weak game] in game?.resetFromPause() }),
+            (L10n.text("Settings"), "settings", "pause.settings", { [weak game] in game?.openSettings() }),
+            (L10n.text("Leave race"), "x", "pause.leave", { [weak game] in game?.confirmLeave() })
         ]
         RaceButton.level(items.enumerated().map { index, item in
-            put(RaceButton(L10n.text(item.0), icon: item.1, face: .caption, id: item.2, action: item.3),
+            put(RaceButton(item.0, icon: item.1, face: .caption, id: item.2, action: item.3),
                 CGRect(x: rect.minX + CGFloat(index % 2) * (half + gap), y: y + CGFloat(index / 2) * (row + gap), width: half, height: row))
         })
         guard !free else { return }
@@ -44,7 +113,7 @@ import UIKit
             unit = "/\(race.opponents.count + 1)"
             facts = [("Lap", "\(race.lap)/\(RaceSimulation.lapCount)"), ("Time", RaceUI.time(race.elapsed))]
         case .drift:
-            main = RaceUI.grouped(Int(race.driftScore))
+            main = RaceUI.grouped(race.bankedDriftScore)
             unit = ""
             facts = [("Time left", RaceUI.time(race.remaining))]
         default:
@@ -52,8 +121,11 @@ import UIKit
             unit = "/\(RaceSimulation.checkpointCount)"
             facts = [("Time left", RaceUI.time(race.checkpointTimeRemaining)), ("Blue lanes", "\(race.precisionGates)")]
         }
-        facts.append(("Coins", "\(race.coinsCollected)"))
         let number = RaceUI.number(main, size: big, weight: .black)
+        if race.mode == .drift {
+            number.accessibilityIdentifier = "pause.driftScore"
+            number.accessibilityLabel = L10n.text("DRIFT %ld", race.bankedDriftScore)
+        }
         let width = min(frame.width, ceil(number.intrinsicContentSize.width) + 2)
         put(number, CGRect(x: frame.minX, y: frame.minY - 6 * s, width: width, height: big * 1.1))
         let tail = RaceUI.number(unit, size: 24 * s, color: RaceUI.secondary, weight: .bold)
@@ -64,6 +136,11 @@ import UIKit
             text(L10n.text(fact.0), .body, CGRect(x: frame.minX, y: y, width: frame.width * 0.5, height: height), color: RaceUI.secondary)
             let value = RaceUI.number(fact.1, size: 18 * s, weight: .bold)
             put(value, CGRect(x: frame.minX + frame.width * 0.5, y: y, width: frame.width * 0.5, height: height))
+            y += height
+        }
+        if let mission = race.mission {
+            let height = line(.strong) + 8 * s
+            text(mission.offer, .strong, CGRect(x: frame.minX, y: y + 3 * s, width: frame.width, height: height), color: RaceUI.gold, id: "pause.mission")
             y += height
         }
         y += 10 * s
@@ -91,8 +168,16 @@ import UIKit
         let top = rect.minY + (rect.height - block) / 2
         let title = text(L10n.text("Car wrecked"), .display, CGRect(x: rect.minX, y: top, width: width, height: titleLine), id: "wreck.title")
         title.accessibilityTraits = .header
-        text(L10n.text(race.hasRecovered ? "Recovery already used in this race." : race.mode == .drift ? "Repair once and carry on from here, five seconds less on the clock." : "Repair once and carry on from here, five seconds down."), .body,
-             CGRect(x: rect.minX, y: top + titleLine + 4, width: width, height: small * 2), color: RaceUI.secondary, lines: 2)
+        let detail: String
+        if race.hasRecovered {
+            detail = L10n.text("Recovery already used in this race.")
+        } else if race.mode == .drift {
+            let seconds = race.penaltyCost.formatted(.number.precision(.fractionLength(0...2)))
+            detail = race.penaltyCost > 0 ? L10n.text("Repair and continue with %@s less.", seconds) : L10n.text("Repair and continue without a time penalty.")
+        } else {
+            detail = L10n.text("Repair once and carry on from here, five seconds down.")
+        }
+        text(detail, .body, CGRect(x: rect.minX, y: top + titleLine + 4, width: width, height: small * 2), color: RaceUI.secondary, lines: 2)
         let y = top + titleLine + small * 2 + 26 * s
         let affordable = game.career.save.coins >= race.recoverCost
         let ready = !race.hasRecovered && affordable
@@ -110,7 +195,11 @@ import UIKit
 }
 
 @MainActor final class RaceResultScreen: RaceScreenView {
-    override var backdrop: RaceBackdrop.Look { .result }
+    override var backdrop: RaceBackdrop.Look {
+        var look = RaceBackdrop.Look.result
+        look.left = 0.68
+        return look
+    }
     private var steps = [(delay: Double, run: (Bool) -> Void)]()
     private var cursor = 0
     private var clock: Timer?
@@ -121,8 +210,7 @@ import UIKit
 
     static func earnings(_ result: RaceResult, paid: Int) -> [(title: String, coins: Int)] {
         guard paid > 0 else { return [] }
-        let road = min(300, max(0, result.coinsCollected)), skills = result.skillCoins
-        return [("Coins on the road", road), ("Driving skills", skills), ("Event reward", paid - road - skills)].filter { $0.1 > 0 }
+        return [("Mission bonus", result.missionReward), ("Victory bonus", result.winReward), ("New stars", paid - result.reward)].filter { $0.1 > 0 }
     }
 
     override func build() {
@@ -142,11 +230,30 @@ import UIKit
         let footHeight = max(50, 56 * s)
         let footY = rect.maxY - footHeight
         let right = rect.width * 0.45, x = rect.maxX - right
-        let headLine = line(.title)
-        let head = text(L10n.text(status), .title, CGRect(x: rect.minX, y: rect.minY, width: rect.width - right - 24 * s, height: headLine), color: tone, id: "result.status")
+        let left = rect.width - right - 24 * s
+        let head = text(L10n.text(status), .title, CGRect(x: rect.minX, y: rect.minY, width: left, height: line(.title)), color: tone, id: "result.status")
         head.accessibilityTraits = .header
-        text("\(L10n.text(RaceTrack.with(id: result.trackID).name)) · \(L10n.text(result.mode.title))", .caption,
-             CGRect(x: rect.minX, y: rect.minY + headLine, width: rect.width - right - 24 * s, height: line(.caption)), color: RaceUI.secondary)
+        let track = text("\(L10n.text(RaceTrack.with(id: result.trackID).name)) · \(L10n.text(result.elite ? "Elite rematch" : result.mode.title))", .caption,
+                         CGRect(x: rect.minX, y: head.frame.maxY, width: left, height: line(.caption)), color: RaceUI.secondary)
+        var detailY = track.frame.maxY + 14 * s
+        if let mission = result.mission {
+            let met = mission.isMet(by: result)
+            let outcome = text(L10n.text(met ? "Mission complete" : "Mission missed"), .strong,
+                               CGRect(x: rect.minX, y: detailY, width: left, height: line(.strong)), color: met ? RaceUI.positive : RaceUI.gold, id: "result.missionStatus")
+            let target = text(mission.title, .body, CGRect(x: rect.minX, y: outcome.frame.maxY + 2 * s, width: left, height: line(.body)), id: "result.mission")
+            RaceUI.shade(outcome)
+            RaceUI.shade(target)
+            detailY = target.frame.maxY + 8 * s
+        }
+        let skills = result.skills.filter { $0.value > 0 }.sorted {
+            $0.value == $1.value ? $0.key.rawValue < $1.key.rawValue : $0.value > $1.value
+        }
+        if !skills.isEmpty {
+            let parts = skills.prefix(3).map { "\(L10n.text($0.key.title)) ×\($0.value)" }
+            let summary = text(parts.joined(separator: "  ·  "), .caption, CGRect(x: rect.minX, y: detailY, width: left, height: line(.caption)), id: "result.skills")
+            summary.accessibilityLabel = L10n.text("Driving skills") + ", " + parts.joined(separator: ", ")
+            RaceUI.shade(summary)
+        }
 
         let main: String, unit: String, spoken: String
         switch result.mode {
@@ -171,7 +278,6 @@ import UIKit
             rows.append(("Blue lanes", "\(result.checkpoint?.precision ?? 0)"))
         }
         if result.mode == .circuit, result.driftScore > 0 { rows.append(("Drift points", RaceUI.grouped(result.driftScore))) }
-        let skills = result.skills.filter { $0.value > 0 }.sorted { $0.key.coins * $0.value > $1.key.coins * $1.value }
         rows += Self.earnings(result, paid: game.reward).map { ($0.title, "+\($0.coins)") }
 
         let room = footY - 14 * s - rect.minY
@@ -195,8 +301,10 @@ import UIKit
         let shortfall = RaceObjectives.shortfall(for: result).map {
             L10n.text(result.mode == .drift ? "NEED %ld MORE POINTS FOR ONE STAR" : "NEED %ld MORE GATES FOR ONE STAR", $0)
         }
-        let note = text(shortfall ?? (next.isEmpty ? L10n.text("All three stars earned") : L10n.text("Next star: %@", next)), .body,
-                        CGRect(x: x, y: top + heroHeight + 2 * s, width: right, height: noteLine), color: RaceUI.secondary, id: "result.shortfall")
+        let unlockedElite = result.winReward > 0 && !result.elite && game.reward > 0 && game.career.record(trackID: result.trackID, mode: .circuit)?.wins == 1
+        let milestone = unlockedElite ? L10n.text("Elite rematch unlocked") : L10n.text("All three stars earned")
+        let note = text(shortfall ?? (next.isEmpty ? milestone : L10n.text("Next star: %@", next)), .body,
+                        CGRect(x: x, y: top + heroHeight + 2 * s, width: right, height: noteLine), color: unlockedElite ? RaceUI.gold : RaceUI.secondary, id: "result.shortfall")
 
         var y = note.frame.maxY + 12 * s
         var rowViews = [UIView]()
@@ -204,20 +312,13 @@ import UIKit
             let host = put(UIView(), CGRect(x: x, y: y, width: right, height: rowHeight))
             let value = RaceUI.number(row.1, size: 18 * s, weight: .bold)
             value.textAlignment = .right
+            if row.0 == "Time" { value.accessibilityIdentifier = "result.time" }
             let valueWidth = min(right * 0.5, ceil(value.intrinsicContentSize.width) + 2)
             put(value, CGRect(x: right - valueWidth, y: 0, width: valueWidth, height: rowHeight), in: host)
-            let name = text(L10n.text(row.0), .body, .zero, color: RaceUI.secondary, in: host)
-            let nameWidth = min(right - valueWidth - 10 * s, ceil(name.intrinsicContentSize.width) + 2)
-            name.frame = CGRect(x: 0, y: 0, width: nameWidth, height: rowHeight)
-            if row.0 == "Driving skills" {
-                let start = nameWidth + 14 * s, span = right - valueWidth - 12 * s - start
-                var parts = skills.prefix(3).map { "\(L10n.text($0.key.title)) ×\($0.value)" }
-                func fits() -> Bool { (parts.joined(separator: "   ") as NSString).size(withAttributes: [.font: RaceUI.font(.micro)]).width <= span }
-                while !parts.isEmpty, !fits() { parts.removeLast() }
-                if !parts.isEmpty {
-                    text(parts.joined(separator: "   "), .micro, CGRect(x: start, y: 0, width: span, height: rowHeight), color: RaceUI.secondary, align: .right, in: host)
-                }
-            }
+            let showPenalty = row.0 == "Time" && result.mode == .circuit && race.penalty > 0
+            let title = showPenalty ? L10n.text("Time (incl. +%@s)", race.penalty.formatted(.number)) : L10n.text(row.0)
+            text(title, .body, CGRect(x: 0, y: 0, width: right - valueWidth - 10 * s, height: rowHeight),
+                 color: RaceUI.secondary, id: showPenalty ? "result.penalty" : nil, in: host)
             rowViews.append(host)
             y += rowHeight
         }
@@ -230,7 +331,9 @@ import UIKit
         coins.textAlignment = .right
         coins.accessibilityIdentifier = "result.coins"
         put(coins, CGRect(x: right * 0.5, y: 0, width: right * 0.5, height: rewardHeight), in: total)
-        let career = careerLine(below: total.frame.maxY + 6 * s, x: x, width: right, limit: footY - 8 * s)
+        let fits = total.frame.maxY + ticketHeight <= footY - 8 * s
+        let career = careerLine(below: fits ? total.frame.maxY + 6 * s : footY - ticketHeight - 8 * s,
+                                x: fits ? x : rect.minX, width: fits ? right : left, limit: footY - 8 * s)
 
         let foot = buildFoot(result, earned: earned, frame: CGRect(x: rect.minX, y: footY, width: rect.width, height: footHeight))
         let hidden: [UIView] = [hero, tail, note, rule, total] + rowViews + career + foot
@@ -282,21 +385,25 @@ import UIKit
     private func buildFoot(_ result: RaceResult, earned: Int, frame: CGRect) -> [UIView] {
         let gap = 10 * s, icon = frame.height
         let onward = earned >= 2 || game.didSetRecord && earned > 0
-        let wide = (frame.width - icon - gap * 3) / 3
+        let wide = (frame.width - gap * 2 - (result.canShare ? icon + gap : 0)) / 3
         let retry = RaceButton(L10n.text("Race Again"), icon: "rotate-cw", kind: onward ? .secondary : .primary, face: .strong, id: "result.retry") { [weak game] in game?.queueRaceStart() }
         let next = RaceButton(L10n.text("Next event"), icon: "chevrons-right", kind: onward ? .primary : .secondary, trailing: true, face: .strong, id: "result.next") { [weak game] in game?.goToNextEvent(after: result) }
         let home = RaceButton(L10n.text("Back to garage"), icon: "car", id: "result.home") { [weak game] in game?.leaveRace(destination: .garage) }
-        weak var anchor: UIView?
-        let share = RaceButton("", icon: "share", id: "result.share") { [weak game] in game?.shareResult(from: anchor) }
-        anchor = share
-        share.accessibilityLabel = L10n.text("Share Score")
+        var row: [(UIView, CGFloat)] = [(onward ? next : retry, wide), (onward ? retry : next, wide), (home, wide)]
+        if result.canShare {
+            weak var anchor: UIView?
+            let share = RaceButton("", icon: "share", id: "result.share") { [weak game] in game?.shareResult(from: anchor) }
+            anchor = share
+            share.accessibilityLabel = L10n.text("Share Score")
+            row.append((share, icon))
+        }
         var x = frame.minX
-        for (view, width) in [(onward ? next : retry, wide), (onward ? retry : next, wide), (home, wide), (share, icon)] {
+        for (view, width) in row {
             put(view, CGRect(x: x, y: frame.minY, width: width, height: frame.height))
             x += width + gap
         }
         RaceButton.level([retry, next, home])
-        return [retry, next, home, share]
+        return row.map { $0.0 }
     }
 
     override func arrived() {

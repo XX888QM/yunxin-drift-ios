@@ -130,7 +130,12 @@ final class RaceSoundTests: XCTestCase {
 
     func testEveryEventAndCueCanBePlayedInOneFrame() {
         let controller = FeedbackController()
-        controller.play([.coin, .coin, .gate, .crash, .record, .revive, .perfect(combo: 2), .perfect(combo: 5)] + RaceSkill.allCases.map(GameEvent.skill))
+        XCTAssertNil(FeedbackController.Cue(rawValue: "coin"))
+        controller.play([.gate, .crash, .record, .revive, .perfect(combo: 2), .perfect(combo: 5)] + RaceSkill.allCases.map(GameEvent.skill))
+        XCTAssertNotNil(controller.lastPlayed[.gate])
+        XCTAssertEqual(FeedbackController.haptic(for: .gate), .gate)
+        XCTAssertEqual(FeedbackController.haptic(for: .purchase), .reward)
+        XCTAssertEqual(FeedbackController.haptic(for: .unlock), .reward)
         for cue in FeedbackController.Cue.allCases { controller.play(cue) }
         drive(controller, movingCar())
         XCTAssertTrue(controller.isDriving)
@@ -162,6 +167,25 @@ final class RaceSoundTests: XCTestCase {
         controller.updateRacing(car: race.player, input: RaceInput(throttle: 1), driving: false, active: true, dt: 1.0 / 60, race: race)
         XCTAssertFalse(controller.isDriving)
         controller.setActive(false)
+    }
+
+    func testGuidedStopsDoNotRepeatTheSameCountdownWarning() throws {
+        let feedback = FeedbackController()
+        defer { feedback.setActive(false) }
+        for _ in 0..<2 {
+            let race = RaceSimulation(trackID: 0, mode: .drift, vehicleID: 0, upgrades: UpgradeState())
+            for _ in 0..<885 { race.step(0.1, input: RaceInput()) }
+            let previous = feedback.lastPlayed[.countdownBeep]
+            func update() {
+                feedback.updateRacing(car: race.player, input: RaceInput(), driving: true, active: true, dt: 1.0 / 60, race: race)
+            }
+            update()
+            let first = try XCTUnwrap(feedback.lastPlayed[.countdownBeep])
+            XCTAssertNotEqual(first, previous)
+            feedback.stopRaceAudio()
+            update()
+            XCTAssertEqual(feedback.lastPlayed[.countdownBeep], first)
+        }
     }
 
     func testFullThrottleRunClimbsThroughEveryGearWithARevDropAtEachShift() {
@@ -480,7 +504,7 @@ final class RaceSoundTests: XCTestCase {
     }
 
     func testHapticsAreShortAndNeverBuzz() {
-        let moments: [RaceHaptics.Moment] = [.tap, .coin, .gate, .skill(step: 9), .impact(strength: 0.1), .impact(strength: 1), .nitro, .drift,
+        let moments: [RaceHaptics.Moment] = [.tap, .gate, .skill(step: 9), .impact(strength: 0.1), .impact(strength: 1), .nitro, .drift,
                                              .countdown, .go, .reward, .win, .lose]
         for moment in moments {
             let events = RaceHaptics.events(for: moment)

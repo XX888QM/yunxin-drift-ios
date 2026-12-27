@@ -19,6 +19,96 @@ final class RaceHandlingTests: XCTestCase {
         XCTAssertGreaterThan(yaw(0.7, frames: 10), yaw(0.7, frames: 40) * 0.8)
     }
 
+    @MainActor
+    func testSteeringButtonKeepsTapsSmallAndTurnsTravelFurtherWhenHeld() {
+        for fps in [30, 60, 120] {
+            for side in [-1.0, 1.0] {
+                let race = straight(speed: 120 / 3.6)
+                let start = race.player.heading
+                for frame in 1...(fps / 2) {
+                    let steer = side * RaceControls.touchSteeringScale(for: race.player.speed)
+                    race.step(1 / Double(fps), input: RaceInput(steering: steer, throttle: 1, automaticThrottle: true, steeringButton: true))
+                    let travel = atan2(race.player.velocity.x, race.player.velocity.y)
+                    let degrees = raceAngle(travel - start) * side * 180 / .pi
+                    if frame == fps / 10 { XCTAssertEqual(degrees, 0.45, accuracy: 0.18) }
+                    if frame == fps / 2 { XCTAssertGreaterThan(degrees, 12) }
+                }
+                XCTAssertFalse(race.player.tailLoose)
+                XCTAssertEqual(race.collisionCount, 0)
+                XCTAssertGreaterThan(abs(race.player.steeringHold), 0)
+                race.step(step, input: RaceInput(throttle: 1, automaticThrottle: true))
+                XCTAssertEqual(race.player.steeringHold, 0)
+            }
+        }
+    }
+
+    func testChangingSidesOrStartingADriftDropsThePreviousButtonHold() {
+        let race = straight(speed: 120 / 3.6)
+        let held = RaceInput(steering: 0.71, throttle: 1, automaticThrottle: true, steeringButton: true)
+        for _ in 0..<24 { race.step(step, input: held) }
+        XCTAssertGreaterThan(abs(race.player.steeringHold), step)
+        let handling = RaceHandling(track: race.track, mode: .drift)
+        var reversed = race.player
+        var opposite = held
+        opposite.steering.negate()
+        _ = handling.advance(&reversed, input: opposite, canReverse: true, playerControlled: true, dt: step)
+        XCTAssertLessThanOrEqual(abs(reversed.steeringHold), step)
+        var gentle = race.player
+        opposite.steering = -0.58
+        _ = handling.advance(&gentle, input: opposite, canReverse: true, playerControlled: true, dt: step)
+        XCTAssertFalse(gentle.tailLoose)
+        XCTAssertEqual(gentle.steeringHold, -step, accuracy: 0.0001)
+        func drift(button: Bool) -> RaceCar {
+            var car = race.player
+            if !button { car.steeringHold = 0 }
+            let input = RaceInput(steering: held.steering, throttle: 1, drift: true, automaticThrottle: true, steeringButton: button)
+            for _ in 0..<24 { _ = handling.advance(&car, input: input, canReverse: true, playerControlled: true, dt: step / 2) }
+            return car
+        }
+        let slide = drift(button: true), reference = drift(button: false)
+        XCTAssertEqual(slide.steeringHold, 0)
+        XCTAssertGreaterThan(slide.slip, 0.3)
+        XCTAssertEqual(simd_distance(slide.velocity, reference.velocity), 0, accuracy: 0.001)
+        race.pause()
+        XCTAssertEqual(race.player.steeringHold, 0)
+        race.resume()
+        race.step(step, input: held)
+        XCTAssertLessThanOrEqual(abs(race.player.steeringHold), step)
+        race.resetCar()
+        XCTAssertEqual(race.player.steeringHold, 0)
+    }
+
+    @MainActor
+    func testOnlyAutomaticThrottleLiftsWhenHoldingIntoACorner() {
+        func press(_ steering: Steering, at distance: Double, manual: Bool = false, nitro: Bool = false, assist: Bool = true) -> RaceCar {
+            let race = RaceSimulation(trackID: 0, mode: .drift, vehicleID: 0, upgrades: UpgradeState())
+            for _ in 0...180 { race.step(step, input: RaceInput()) }
+            race.place(along: distance, lateral: 0, speed: 120 / 3.6)
+            let side = race.track.curvature(at: 573) > 0 ? 1.0 : -1.0
+            let controls = RaceControls()
+            controls.automaticThrottle = !manual
+            holdDirection(side, using: steering, on: controls)
+            controls.set(.gas, pressed: manual)
+            controls.set(.nitro, pressed: nitro)
+            for _ in 0..<24 {
+                controls.forwardSpeed = race.player.speed
+                var input = controls.consumeInput()
+                if !assist { input.steeringButton = false }
+                race.step(step, input: input)
+            }
+            return race.player
+        }
+        for steering in Steering.allCases {
+            let entry = press(steering, at: 543)
+            XCTAssertLessThan(entry.speed, press(steering, at: 543, manual: true).speed - 0.5)
+            XCTAssertFalse(entry.tailLoose)
+            XCTAssertFalse(entry.braking)
+            XCTAssertEqual(press(steering, at: 45).speed, press(steering, at: 45, manual: true).speed, accuracy: 0.0001)
+            XCTAssertEqual(press(steering, at: 543, nitro: true).speed, press(steering, at: 543, manual: true, nitro: true).speed, accuracy: 0.0001)
+            XCTAssertEqual(press(steering, at: 543, assist: false).speed, press(steering, at: 543, manual: true, assist: false).speed, accuracy: 0.0001)
+        }
+    }
+
     func testHandbrakeTapBreaksTheRearLooseAndSteeringHoldsTheSlide() {
         let race = straight(speed: 26, mode: .free)
         for _ in 0..<9 { race.step(step, input: RaceInput(steering: 0.72, throttle: 1, drift: true)) }
@@ -37,6 +127,31 @@ final class RaceHandlingTests: XCTestCase {
         XCTAssertFalse(race.player.tailLoose)
         XCTAssertGreaterThan(overshoot, -0.04)
         XCTAssertTrue((1...20).contains(straightened), "\(straightened) frames to straighten")
+    }
+
+    @MainActor
+    func testDriftTapBetweenFramesStartsOneSlideAndReleasesNormally() {
+        for fps in [30, 60, 120] {
+            let race = straight(speed: 26, mode: .free)
+            let dt = 1 / Double(fps)
+            let controls = RaceControls()
+            controls.forwardSpeed = race.player.speed
+            controls.set(.left, pressed: true)
+            controls.set(.drift, pressed: true)
+            controls.set(.drift, pressed: false)
+            race.step(dt, input: controls.consumeInput())
+            XCTAssertTrue(race.player.tailLoose)
+            for _ in 0..<(fps / 3) {
+                let input = controls.consumeInput()
+                XCTAssertFalse(input.drift)
+                race.step(dt, input: input)
+            }
+            XCTAssertGreaterThan(race.player.slip, 0.2)
+            controls.set(.left, pressed: false)
+            for _ in 0..<(fps / 2) { race.step(dt, input: controls.consumeInput()) }
+            XCTAssertFalse(race.player.tailLoose)
+            XCTAssertLessThan(abs(race.player.slip), 0.05)
+        }
     }
 
     func testFlickOverALoadedCarStepsTheRearOutButATapDoesNot() {
@@ -238,6 +353,37 @@ final class RaceHandlingTests: XCTestCase {
         }
     }
 
+    func testEliteRacesKeepTheSameGridAndOnlyTuneTheRivals() {
+        let upgrades = UpgradeState(steer: 3, magnet: 3, revive: 3)
+        for track in RaceTrack.catalog {
+            let standard = RaceSimulation(trackID: track.id, mode: .circuit, vehicleID: 11, upgrades: upgrades, seed: .max)
+            let elite = RaceSimulation(trackID: track.id, mode: .circuit, vehicleID: 11, upgrades: upgrades, seed: .max, elite: true)
+            let rivals = RaceRival.forRace(on: track, elite: true, seed: .max)
+            XCTAssertEqual(rivals.map(\.name), track.rivals.map(\.name))
+            XCTAssertEqual(rivals.map(\.paint), track.rivals.map(\.paint))
+            XCTAssertEqual(rivals.map(\.temper), track.rivals.map(\.temper))
+            XCTAssertEqual(elite.opponents.map(\.vehicleID), track.rivals.map(\.vehicleID))
+            XCTAssertEqual(elite.player.tuning, standard.player.tuning)
+            XCTAssertEqual(standard.opponents.map(\.tuning), track.rivals.map(\.tuning))
+            XCTAssertEqual(elite.opponents.map(\.tuning), rivals.map(\.tuning))
+            XCTAssertNotEqual(rivals.map(\.tuning), RaceRival.forRace(on: track, elite: true, seed: 1).map(\.tuning))
+            for (before, after) in zip(standard.opponents, elite.opponents) {
+                XCTAssertEqual(before.position, after.position)
+                XCTAssertGreaterThan(after.maximumSpeed, before.maximumSpeed)
+                XCTAssertLessThanOrEqual(after.maximumSpeed, elite.player.maximumSpeed)
+            }
+        }
+    }
+
+    func testRivalsAvoidTheParkedPlayerWhilePassingOneAnother() {
+        for (trackID, seed, elite) in [(1, UInt64(2), false), (2, 11, true)] {
+            let race = RaceSimulation(trackID: trackID, mode: .circuit, vehicleID: 0, upgrades: UpgradeState(), seed: seed, elite: elite)
+            for _ in 0..<(163 * 60) { race.step(step, input: RaceInput()) }
+            XCTAssertEqual(race.playerContactCount, 0, race.track.name)
+            XCTAssertTrue(race.opponents.allSatisfy { $0.finishTime != nil && $0.integrity > 0.85 }, race.track.name)
+        }
+    }
+
     func testStandingsAgreeWithTheRankingAndNameEveryRival() {
         for track in RaceTrack.catalog {
             XCTAssertEqual(Set(track.rivals.map(\.name)).count, 3)
@@ -326,6 +472,144 @@ final class RaceHandlingTests: XCTestCase {
             for frame in 0..<36 { race.step(step, input: RaceInput(steering: 0.72, throttle: 1, drift: frame == 0)) }
             XCTAssertGreaterThan(race.player.slip, 0.28, "\(speed)")
             XCTAssertTrue(race.player.tailLoose)
+        }
+    }
+
+    @MainActor
+    func testAutomaticThrottleDriftClearsBothTightCoastBendsAtTouchRates() {
+        checkCoastBends(drifting: true)
+    }
+
+    @MainActor
+    func testHoldingDirectionWithoutDriftingClearsBothTightCoastBends() {
+        for steering in Steering.allCases { checkCoastBends(drifting: false, steering: steering) }
+    }
+
+    private enum Steering: CaseIterable { case button, slider, keyboard }
+
+    @MainActor
+    private func holdDirection(_ sign: Double, using steering: Steering, on controls: RaceControls) {
+        if steering == .slider {
+            controls.setup.method = .slider
+            controls.steer(to: -CGFloat(sign) * controls.sliderReach)
+        } else {
+            controls.set(sign > 0 ? .left : .right, pressed: true, keyboard: steering == .keyboard)
+        }
+    }
+
+    @MainActor
+    private func checkCoastBends(drifting: Bool, steering: Steering = .button) {
+        let controls = RaceControls(frame: CGRect(x: 0, y: 0, width: 792, height: 406))
+        if steering == .slider { controls.setup.method = .slider }
+        controls.layoutIfNeeded()
+        for (start, end) in [(548.0, 598.0), (1_248.0, 1_302.0)] {
+            for speed in [90.0, 120.0] {
+                for fps in [30, 60, 120] {
+                    let race = RaceSimulation(trackID: 0, mode: .drift, vehicleID: 0, upgrades: UpgradeState())
+                    let dt = 1 / Double(fps)
+                    for _ in 0...3 * fps { race.step(dt, input: RaceInput()) }
+                    race.place(along: start - 5, lateral: 0, speed: speed / 3.6)
+                    let sign = race.track.curvature(at: (start + end) / 2) > 0 ? 1.0 : -1.0
+                    let exit = race.track.sample(at: end + 3).forward
+                    let target = atan2(exit.x, exit.y)
+                    holdDirection(sign, using: steering, on: controls)
+                    if drifting { controls.set(.drift, pressed: true) }
+                    var turning = true
+                    var peakSlip = 0.0
+                    for _ in 0..<(8 * fps) {
+                        let car = race.player
+                        let travel = atan2(car.velocity.x, car.velocity.y)
+                        if turning && (raceAngle(target - travel) * sign < 0.035 || car.lastAlong >= end - 1) {
+                            turning = false
+                            controls.releaseAll()
+                        }
+                        controls.forwardSpeed = car.speed
+                        race.step(dt, input: controls.consumeInput())
+                        peakSlip = max(peakSlip, race.player.slip * sign)
+                        if race.player.touchingWall || race.collisionCount > 0 || race.player.lastAlong >= end + 12 { break }
+                    }
+                    controls.releaseAll()
+                    let run = "\(steering), \(start) m, \(speed) km/h, \(fps) Hz"
+                    if drifting { XCTAssertGreaterThan(peakSlip, 0.2, run) }
+                    else { XCTAssertLessThan(peakSlip, 0.12, run) }
+                    XCTAssertFalse(race.player.touchingWall, run)
+                    XCTAssertEqual(race.collisionCount, 0, run)
+                    XCTAssertGreaterThanOrEqual(race.player.lastAlong, end + 12, run)
+                }
+            }
+        }
+    }
+
+    @MainActor
+    func testDriftEasesOnlyAutomaticThrottleWhenTurningIntoATightBend() {
+        let race = RaceSimulation(trackID: 0, mode: .drift, vehicleID: 0, upgrades: UpgradeState())
+        let handling = RaceHandling(track: race.track, mode: .drift)
+        func slide(_ from: RaceCar, toward side: Double, automatic: Bool) -> RaceCar {
+            var car = from
+            for _ in 0..<36 {
+                let steer = side * RaceControls.touchSteeringScale(for: car.speed)
+                let input = RaceInput(steering: steer, throttle: 1, drift: true, automaticThrottle: automatic)
+                _ = handling.advance(&car, input: input, canReverse: true, playerControlled: true, dt: 1.0 / 120)
+            }
+            return car
+        }
+        race.place(along: 543, lateral: 0, speed: 120 / 3.6)
+        let side = race.track.curvature(at: 573) > 0 ? 1.0 : -1.0
+        let entry = slide(race.player, toward: side, automatic: true)
+        let travel = atan2(entry.velocity.x, entry.velocity.y)
+        XCTAssertGreaterThan(raceAngle(travel - race.player.heading) * side, 9 * .pi / 180)
+        XCTAssertGreaterThan(entry.slip * side, 0.3)
+        XCTAssertLessThan(entry.speed, slide(race.player, toward: side, automatic: false).speed - 0.5)
+        race.place(along: 45, lateral: 0, speed: 120 / 3.6)
+        for (car, direction) in [(entry, -side), (race.player, side)] {
+            XCTAssertEqual(slide(car, toward: direction, automatic: true).speed,
+                           slide(car, toward: direction, automatic: false).speed, accuracy: 0.0001)
+        }
+    }
+
+    func testCleanExitAddsThrustUntilBrakingOrDriftingAgain() {
+        let race = straight(speed: 26, mode: .free)
+        for _ in 0..<75 { race.step(step, input: RaceInput(steering: 0.72, throttle: 1, drift: true)) }
+        for _ in 0..<30 where race.player.exitBoost == 0 { race.step(step, input: RaceInput(throttle: 1)) }
+        XCTAssertGreaterThan(race.player.exitBoost, 0)
+        let handling = RaceHandling(track: race.track, mode: .free)
+        func next(_ input: RaceInput, from car: RaceCar) -> RaceCar {
+            var result = car
+            _ = handling.advance(&result, input: input, canReverse: true, playerControlled: true, dt: step)
+            return result
+        }
+        var plain = race.player
+        plain.exitBoost = 0
+        let throttle = RaceInput(throttle: 1)
+        let gain = next(throttle, from: race.player).speed - next(throttle, from: plain).speed
+        XCTAssertGreaterThan(gain / step, 9)
+        XCTAssertEqual(next(RaceInput(brake: 1), from: race.player).exitBoost, 0)
+        XCTAssertEqual(next(RaceInput(steering: 0.72, throttle: 1, drift: true), from: race.player).exitBoost, 0)
+        race.resetCar()
+        XCTAssertEqual(race.player.exitBoost, 0)
+        XCTAssertEqual(race.player.driftCharge, 0)
+    }
+
+    func testResetAndGrazingTheRailCancelABankedExit() {
+        let drift = RaceInput(steering: 0.72, throttle: 1, drift: true)
+        for reset in [true, false] {
+            let race = straight(speed: 20)
+            race.place(along: 20, lateral: -1, speed: 20, angle: -0.65)
+            for _ in 0..<60 where race.player.driftCharge <= RaceHandling.exitCharge { race.step(step, input: drift) }
+            XCTAssertGreaterThan(race.player.driftCharge, RaceHandling.exitCharge)
+            if reset {
+                race.resetCar()
+            } else {
+                for _ in 0..<30 where !race.player.touchingWall { race.step(step, input: drift) }
+                XCTAssertTrue(race.player.touchingWall)
+                XCTAssertEqual(race.collisionCount, 0)
+            }
+            XCTAssertEqual(race.player.driftCharge, 0)
+            XCTAssertEqual(race.player.exitBoost, 0)
+            for _ in 0..<36 {
+                race.step(step, input: RaceInput(throttle: 1))
+                XCTAssertEqual(race.player.exitBoost, 0)
+            }
         }
     }
 
@@ -461,6 +745,64 @@ final class RaceHandlingTests: XCTestCase {
         XCTAssertTrue(RacePaint.alike(0, 2))
         XCTAssertFalse(RacePaint.alike(0, 9))
         XCTAssertFalse(RacePaint.alike(4, 12))
+    }
+
+    func testLeaningIntoRailOnlyRaisesThresholdForRecentScrapes() {
+        let track = RaceTrack.with(id: 2)
+        let handling = RaceHandling(track: track, mode: .checkpoint)
+        let sample = track.sample(at: 60)
+        let heading = atan2(sample.forward.x, sample.forward.y) + asin(4.0 / 30)
+        let edge = handling.railLimit(heading: heading, road: sample.forward) - 0.003
+        for gap in [nil, 0.1, 3.0] {
+            for turn in [0.0, 0.8] {
+                var car = RaceCar(vehicleID: 0, position: sample.position + sample.right * edge,
+                                  heading: heading, progress: 60, lastAlong: 60, lateral: edge)
+                car.velocity = car.forward * 30
+                if let gap { car.railTime = gap }
+                let hit = handling.advance(&car, input: RaceInput(steering: turn, throttle: 1), canReverse: true, dt: step / 2)
+                XCTAssertTrue(hit.touching)
+                XCTAssertEqual(hit.counted, gap != 0.1 || turn == 0)
+                XCTAssertEqual(car.integrity < 1, hit.counted)
+            }
+        }
+    }
+
+    func testContactClearsBrushSpeedSoTheNextSlowPassIsNotANearMiss() {
+        let race = straight(speed: 30)
+        let car = race.player
+        let side = SIMD2(car.forward.y, -car.forward.x)
+        var tracker = RaceSkillTracker(player: car, opponents: [car], track: race.track)
+        func pass(_ lateral: Double, closing: Double) -> [RaceSkill] {
+            var rival = car
+            rival.position += side * lateral
+            rival.velocity -= car.forward * closing
+            return tracker.update(player: car, opponents: [rival], track: race.track, lap: 1, hitRail: false, dt: step)
+        }
+        _ = pass(3, closing: 8)
+        tracker.touched(0)
+        for _ in 0..<90 { _ = pass(7, closing: 2) }
+        _ = pass(3, closing: 2)
+        XCTAssertFalse(pass(7, closing: 2).contains(.nearMiss))
+        _ = pass(3, closing: 8)
+        XCTAssertTrue(pass(7, closing: 8).contains(.nearMiss))
+    }
+
+    func testShallowDriftScrapeDoesNotDependOnSteeringDirection() {
+        let track = RaceTrack.with(id: 2)
+        let handling = RaceHandling(track: track, mode: .drift)
+        let sample = track.sample(at: 60)
+        let heading = atan2(sample.forward.x, sample.forward.y) + 0.4
+        let limit = handling.railLimit(heading: heading, road: sample.forward)
+        for turn in [-0.8, 0.8] {
+            for closing in [2.3, 4.0] {
+                var car = RaceCar(vehicleID: 0, position: sample.position + sample.right * limit, velocity: sample.forward * 32 + sample.right * closing,
+                                  heading: heading, slip: 0.32, progress: 60, lastAlong: 60, lateral: limit)
+                car.railTime = 3
+                let hit = handling.advance(&car, input: RaceInput(steering: turn, throttle: 1, drift: true), canReverse: true, dt: step / 2)
+                XCTAssertTrue(hit.touching)
+                XCTAssertEqual(hit.counted, closing == 4)
+            }
+        }
     }
 
     private func straight(speed: Double, mode: RaceMode = .drift) -> RaceSimulation {

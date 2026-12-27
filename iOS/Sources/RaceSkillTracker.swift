@@ -46,11 +46,14 @@ struct RaceSkillTracker {
         guard rivals.indices.contains(index) else { return }
         rivals[index].contact = 0
         rivals[index].brush = false
+        rivals[index].brushSpeed = 0
     }
 
     mutating func update(player: RaceCar, opponents: [RaceCar], track: RaceTrack, lap: Int, hitRail: Bool, dt: Double) -> [RaceSkill] {
         var earned = [RaceSkill]()
         for index in opponents.indices where index < rivals.count {
+            rivals[index].contact = min(10, rivals[index].contact + dt)
+            guard opponents[index].finishTime == nil else { continue }
             follow(&rivals[index], player: player, rival: opponents[index], lap: lap, dt: dt, earned: &earned)
         }
         draftCooldown = max(0, draftCooldown - dt)
@@ -69,7 +72,7 @@ struct RaceSkillTracker {
         var pull = 0.0
         if car.speed > 18 {
             let forward = car.forward
-            for index in others.indices where index != skipped {
+            for index in others.indices where index != skipped && others[index].finishTime == nil {
                 let delta = others[index].position - car.position
                 let gap = simd_dot(delta, forward)
                 guard gap > draftNear, gap < draftFar, others[index].speed > 12 else { continue }
@@ -83,7 +86,6 @@ struct RaceSkillTracker {
 
     private func follow(_ state: inout Rival, player: RaceCar, rival: RaceCar, lap: Int, dt: Double, earned: inout [RaceSkill]) {
         state.ahead = rival.progress - player.progress
-        state.contact = min(10, state.contact + dt)
         state.missCooldown = max(0, state.missCooldown - dt)
 
         if state.ahead > 7 { state.armed = true }

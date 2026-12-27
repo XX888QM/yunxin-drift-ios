@@ -27,8 +27,9 @@ struct RaceRival {
     let acceleration: Double
     let grip: Double
     let pace: Double
+    let elite: Bool
 
-    init(name: String = "", temper: RaceTemper = .machine, vehicleID: Int, paint: Int = 2, topSpeed: Double, acceleration: Double, grip: Double, pace: Double) {
+    init(name: String = "", temper: RaceTemper = .machine, vehicleID: Int, paint: Int = 2, topSpeed: Double, acceleration: Double, grip: Double, pace: Double, elite: Bool = false) {
         self.name = name
         self.temper = temper
         self.vehicleID = vehicleID
@@ -37,6 +38,7 @@ struct RaceRival {
         self.acceleration = acceleration
         self.grip = grip
         self.pace = pace
+        self.elite = elite
     }
 
     var tuning: RaceCarTuning {
@@ -62,6 +64,29 @@ extension RacePaint {
 }
 
 extension RaceRival {
+    static func forRace(on track: RaceTrack, elite: Bool, seed: UInt64) -> [RaceRival] {
+        guard elite, !track.rivals.isEmpty else { return track.rivals }
+        let favorite = Int(seed % UInt64(track.rivals.count))
+        let pace: Double
+        switch track.theme {
+        case .alpine, .desert: pace = 0.86
+        case .harbor: pace = 0.825
+        default: pace = 0.85
+        }
+        return track.rivals.enumerated().map { index, rival in
+            let defending = rival.temper == .guardian
+            if index == favorite, !defending || track.theme == .harbor {
+                return RaceRival(name: rival.name, temper: rival.temper, vehicleID: rival.vehicleID, paint: rival.paint,
+                                 topSpeed: 54.3, acceleration: 1.36, grip: 22.15,
+                                 pace: defending || track.theme == .desert ? 0.96 : 1.09, elite: true)
+            }
+            let form = Double(index) + (index == favorite ? 1 : 0)
+            return RaceRival(name: rival.name, temper: rival.temper, vehicleID: rival.vehicleID, paint: rival.paint,
+                             topSpeed: 51 + form, acceleration: 1.25 + form * 0.03,
+                             grip: 20.4 + form * 0.45, pace: pace + form * 0.015, elite: true)
+        }
+    }
+
     static func paints(for rivals: [RaceRival], avoiding player: Int) -> [Int] {
         var taken = [player] + rivals.map(\.paint)
         return rivals.map { rival in
@@ -89,6 +114,7 @@ struct RaceDriver {
     private let speedLimits: [Double]
     private let trackLength: Double
     private let nitroDelay: Double
+    private let sprintDistance: Double
     private let temper: RaceTemper
     private var shift: Double
     private var usingNitro = false
@@ -109,11 +135,13 @@ struct RaceDriver {
 
     init(rival: RaceRival, gridIndex: Int, track: RaceTrack, startLateral: Double, seed: UInt64 = 0) {
         line = RaceLine.through(track)
+        let braking = rival.elite && rival.pace > 1 ? 14.0 : 12.0
         speedLimits = line.speeds(lateralGrip: rival.grip * rival.pace * rival.pace,
-                                  topSpeed: rival.topSpeed, braking: 12 * rival.pace)
+                                  topSpeed: rival.topSpeed, braking: braking * rival.pace)
         trackLength = track.length
         temper = rival.temper
-        nitroDelay = 4 + Double(gridIndex) * 2 + (1 - rival.temper.attack) * 3
+        nitroDelay = (rival.elite ? 1 : 4) + Double(gridIndex) * 2 + (1 - rival.temper.attack) * 3
+        sprintDistance = rival.elite || track.id >= 2 ? 200 : 0
         shift = startLateral - line.offset(at: 0)
         dice = seed &* 0x9E37_79B9_7F4A_7C15 &+ UInt64(truncatingIfNeeded: gridIndex &* 7_919 &+ track.id &* 104_729) &+ 0x2545_F491_4F6C_DD1D
         untilSlip = 0
@@ -175,6 +203,7 @@ struct RaceDriver {
         }
         var beside = false
         func consider(_ other: RaceCar) {
+            guard other.finishTime == nil else { return }
             let gap = gap(to: other)
             let closing = max(0, car.speed - other.speed)
             let across = abs(car.lateral - other.lateral)
@@ -204,8 +233,10 @@ struct RaceDriver {
             }
         }
         protect(car: car, player: player, others: others, selfIndex: selfIndex, calm: calm, dt: dt, gap: gap, wanted: &wanted)
-        if let player { consider(player) }
+        let parked = elapsed > 3 && (player?.speed ?? .infinity) < 1
+        if let player, !parked { consider(player) }
         for index in others.indices where index != selfIndex { consider(others[index]) }
+        if let player, parked { consider(player) }
         shift += (max(-edge, min(edge, wanted)) - ideal - shift) * min(1, dt * (beside ? 6 : 2.4))
 
         let reach = 5.5 + car.speed * 0.3
@@ -224,7 +255,10 @@ struct RaceDriver {
             usingNitro = straightAhead && car.nitro > 0.05
             if !usingNitro { nitroRest = 1.5 }
         } else {
-            usingNitro = straightAhead && nitroRest == 0 && elapsed > nitroDelay && lead < 30 && car.nitro > 0.62 - 0.25 * temper.attack && car.speed > 20
+            let remaining = track.line(afterLaps: RaceSimulation.lapCount) - car.progress
+            let sprint = selfIndex != nil && remaining > 0 && remaining < sprintDistance
+            let reserve = sprint ? RaceHandling.nitroRefill : 0.62 - 0.25 * temper.attack
+            usingNitro = straightAhead && nitroRest == 0 && elapsed > nitroDelay && (sprint || lead < 30) && car.nitro > reserve && car.speed > 20
         }
 
         let blocked = car.speed > trafficSpeed + 1.5
@@ -275,6 +309,7 @@ struct RaceDriver {
         var chaser: RaceCar?
         var nearest = -16.0
         func weigh(_ other: RaceCar) {
+            guard other.finishTime == nil else { return }
             let behind = gap(other)
             if behind < -6.5, behind > nearest, other.speed > car.speed + 0.3 { nearest = behind; chaser = other }
         }
@@ -331,4 +366,53 @@ struct RaceDriver {
     }
 
     private func limit(at distance: Double) -> Double { line.value(speedLimits, at: distance) }
+}
+
+extension RaceInput {
+    static func touchSteeringScale(for speed: Double) -> Double {
+        let speed = speed.isFinite ? min(60, max(0, speed)) : 0
+        return 0.64 + 0.36 / (1 + speed * 0.125)
+    }
+}
+
+struct DriftLessonDriver {
+    private var pilot: RaceDriver
+    private var time = 0.0
+    private var direction = 0.0
+    private var holdUntil = 0.0
+    private var brakeUntil = 0.0
+
+    init(race: RaceSimulation) {
+        let car = race.player
+        let rival = RaceRival(vehicleID: car.vehicleID, topSpeed: car.maximumSpeed,
+                              acceleration: car.skin.raceAccelerationMultiplier * car.tuning.power,
+                              grip: car.lateralGrip, pace: 0.82)
+        pilot = RaceDriver(rival: rival, gridIndex: 0, track: race.track, startLateral: car.lateral)
+    }
+
+    mutating func input(_ race: RaceSimulation, dt: Double = 1.0 / 60) -> RaceInput {
+        guard race.phase == .countdown || race.phase == .racing else { return RaceInput() }
+        defer { time += dt }
+        let car = race.player
+        let grip = pilot.input(for: car, player: nil, others: race.opponents, selfIndex: nil,
+                               track: race.track, elapsed: race.elapsed, dt: dt)
+        if time >= holdUntil && time >= brakeUntil {
+            let bend = race.track.curvature(at: car.lastAlong + 3)
+            let sign = bend > 0 ? 1.0 : -1.0
+            let target = race.track.sample(at: car.lastAlong + 10 + car.speed * 0.45).position - car.position
+            let error = raceAngle(atan2(target.x, target.y) - atan2(car.velocity.x, car.velocity.y))
+            if abs(bend) > 0.009, car.speed > 12, car.lateral * sign < 4, abs(error) < 0.78, error * sign > -0.1 {
+                holdUntil = time + 0.1
+                direction = sign
+            } else if grip.drift || grip.brake > 0.15 || grip.throttle <= 0.2 {
+                brakeUntil = time + 0.18
+            }
+        }
+        let drifting = time < holdUntil
+        let brake = time < brakeUntil
+        let turn = drifting ? direction : grip.steering
+        let steer = abs(turn) > 0.22 ? (turn > 0 ? 1 : -1) * RaceInput.touchSteeringScale(for: car.speed) : 0
+        return RaceInput(steering: steer, throttle: brake ? 0 : 1, brake: brake ? 1 : 0, drift: drifting,
+                         automaticThrottle: !brake, steeringButton: steer != 0)
+    }
 }

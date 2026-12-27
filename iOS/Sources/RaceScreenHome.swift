@@ -17,7 +17,14 @@ import UIKit
         let gear = put(RaceButton("", icon: "settings", kind: .round, id: "menu.settings") { [weak game] in game?.openSettings() },
                        CGRect(x: rect.maxX - 44, y: rect.minY, width: 44, height: 44))
         gear.accessibilityLabel = L10n.text("Settings")
-        wallet(endingAt: rect.maxX - 44 - 22 * s)
+        let walletX = wallet(endingAt: rect.maxX - 44 - 22 * s)
+        let lessonWidth = 152 * s
+        let limit = walletX - 16 * s - lessonWidth
+        let fits = limit >= logo.frame.maxX + 12 * s
+        let lessonX = fits ? min(limit, max(logo.frame.maxX + 12 * s, rect.midX - lessonWidth / 2)) : rect.maxX - lessonWidth
+        let lesson = put(RaceButton(L10n.text("Drift lesson"), icon: "play", id: "menu.driftLesson") { [weak game] in game?.startDriftLesson() },
+                         CGRect(x: lessonX, y: fits ? rect.minY : rect.minY + 54, width: lessonWidth, height: 44))
+        lesson.iconTone = RaceUI.accentLight
 
         let dockHeight = max(50, 54 * s)
         let gap = 10 * s
@@ -46,7 +53,7 @@ import UIKit
         put(RaceButton(L10n.text(goal == nil ? "Choose an event" : started ? "Continue" : "Start race"), icon: "chevrons-right", kind: .primary,
                        trailing: true, id: "menu.continue") { [weak game] in game?.continueCareer() },
             CGRect(x: rect.minX, y: primaryY, width: width, height: primaryHeight))
-        frameCar(left: rect.minX + width + 14 * s, top: rect.minY + 54 * s, bottom: rect.maxY - dockHeight / 2 - line(.heading) - 10 * s)
+        frameCar(left: rect.minX + width + 14 * s, top: max(rect.minY + 54 * s, lesson.frame.maxY + 4), bottom: rect.maxY - dockHeight / 2 - line(.heading) - 10 * s)
 
         let bodyLine = line(.body), titleLine = line(.display)
         let detailY = primaryY - 18 * s - bodyLine

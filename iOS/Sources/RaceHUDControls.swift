@@ -28,6 +28,7 @@ struct RaceSteeringSetup: Equatable {
 
 @MainActor final class RaceControls: UIView {
     enum Action: Hashable { case left, right, gas, brake, drift, nitro }
+    fileprivate enum DriftPress: Hashable { case keyboard, button, finger(ObjectIdentifier) }
 
     var automaticThrottle = true { didSet { if automaticThrottle != oldValue { setNeedsLayout() } } }
     var setup = RaceSteeringSetup() {
@@ -39,9 +40,15 @@ struct RaceSteeringSetup: Equatable {
     }
     var forwardSpeed = 0.0
     var onUserInteraction: (() -> Void)?
+    var onLessonMatch: (() -> Void)?
     private var touchHeld = Set<Action>()
     private var gestureHeld = Set<Action>()
     private var keyboardHeld = Set<Action>()
+    private var showingLesson = false
+    private var lessonTarget = Set<Action>()
+    private var lessonMatched = false
+    fileprivate var waitingForLesson: Bool { !lessonTarget.isEmpty }
+    fileprivate var pendingDrift = Set<DriftPress>()
     private var pads = [Action: RacePad]()
     private var frames = [Action: CGRect]()
     private let slider = RaceSteeringSlider()
@@ -50,20 +57,34 @@ struct RaceSteeringSetup: Equatable {
     private lazy var padGesture = RacePadGestureRecognizer(controls: self)
 
     static func touchSteeringScale(for speed: Double) -> Double {
-        let speed = speed.isFinite ? min(60, max(0, speed)) : 0
-        return 0.64 + 0.36 / (1 + speed * 0.125)
+        RaceInput.touchSteeringScale(for: speed)
     }
 
     var input: RaceInput {
+        guard !showingLesson else { return RaceInput() }
         let touchAxis = (touchHeld.contains(.left) || gestureHeld.contains(.left) ? 1.0 : 0)
             - (touchHeld.contains(.right) || gestureHeld.contains(.right) ? 1.0 : 0)
-        let keyboardAxis = (keyboardHeld.contains(.left) ? 1.0 : 0) - (keyboardHeld.contains(.right) ? 1.0 : 0)
+        let keyLeft = keyboardHeld.contains(.left), keyRight = keyboardHeld.contains(.right)
+        let keyboardAxis = (keyLeft ? 1.0 : 0) - (keyRight ? 1.0 : 0)
         let reach = Self.touchSteeringScale(for: forwardSpeed)
         let touch = setup.method == .slider ? sliderValue * min(1, reach * 1.2) : touchAxis * min(1, reach * setup.feel.gain)
         let braking = isPressed(.brake)
+        let gas = isPressed(.gas)
+        let assisted = (keyLeft || keyRight) ? keyboardAxis != 0 && touch == 0 : abs(touch) > 0.45
         return RaceInput(steering: min(1, max(-1, touch + keyboardAxis)),
-                         throttle: !braking && (automaticThrottle || isPressed(.gas)) ? 1 : 0,
-                         brake: braking ? 1 : 0, drift: isPressed(.drift), nitro: isPressed(.nitro))
+                         throttle: !braking && (automaticThrottle || gas) ? 1 : 0,
+                         brake: braking ? 1 : 0, drift: isPressed(.drift), nitro: isPressed(.nitro),
+                         automaticThrottle: automaticThrottle && !gas && !braking,
+                         steeringButton: assisted)
+    }
+
+    func consumeInput() -> RaceInput {
+        var next = input
+        if !pendingDrift.isEmpty {
+            if next.brake == 0 { next.drift = true }
+            pendingDrift.removeAll(keepingCapacity: true)
+        }
+        return next
     }
 
     override init(frame: CGRect) {
@@ -74,6 +95,7 @@ struct RaceSteeringSetup: Equatable {
                                     (.brake, "Brake", "drive.brake"), (.gas, "Gas", "drive.gas"),
                                     (.drift, "Drift", "drive.drift"), (.nitro, "Nitro", "drive.nitro")] {
             let pad = RacePad(action)
+            pad.isAccessibilityElement = true
             pad.accessibilityIdentifier = id
             pad.accessibilityLabel = L10n.text(title)
             pad.reduceMotion = reduceMotion
@@ -87,6 +109,47 @@ struct RaceSteeringSetup: Equatable {
 
     func frame(of action: Action) -> CGRect { action == .gas && automaticThrottle ? .zero : frames[action] ?? .zero }
 
+    func isLessonLit(_ action: Action) -> Bool { showingLesson && pads[action]?.isSelected == true }
+
+    func showLessonInput(_ input: RaceInput?, waiting: Bool = false) {
+        var target = Set<Action>()
+        if waiting, let input {
+            if input.steering > 0 { target.insert(.left) }
+            if input.steering < 0 { target.insert(.right) }
+            if input.brake > 0 { target.insert(.brake) }
+            if input.drift { target.insert(.drift) }
+        }
+        if showingLesson != (input != nil) || lessonTarget != target {
+            releaseAll()
+            showingLesson = input != nil
+            lessonTarget = target
+            padGesture.isEnabled = !showingLesson || waitingForLesson
+            for pad in pads.values where pad.isLesson != showingLesson { pad.isLesson = showingLesson }
+        }
+        guard let input else { return }
+        func light(_ action: Action, _ pressed: Bool) {
+            guard let pad = pads[action], pad.isSelected != pressed else { return }
+            pad.isSelected = pressed
+        }
+        light(.left, input.steering > 0)
+        light(.right, input.steering < 0)
+        light(.brake, input.brake > 0)
+        light(.drift, input.drift)
+    }
+
+    private func matchLesson() {
+        guard waitingForLesson, !lessonMatched,
+              touchHeld.union(keyboardHeld).union(gestureHeld) == lessonTarget else { return }
+        lessonMatched = true
+        onLessonMatch?()
+    }
+
+    fileprivate func activateLessonPad(_ action: Action) -> Bool {
+        guard lessonTarget.contains(action), !lessonMatched else { return false }
+        set(action, pressed: !touchHeld.contains(action))
+        return true
+    }
+
     func refreshReduceMotion(_ enabled: Bool = UIAccessibility.isReduceMotionEnabled) {
         guard enabled != reduceMotion else { return }
         reduceMotion = enabled
@@ -95,6 +158,12 @@ struct RaceSteeringSetup: Equatable {
     }
 
     func set(_ action: Action, pressed: Bool, keyboard: Bool = false) {
+        guard !showingLesson || waitingForLesson else { return }
+        let newPress = pressed && !(keyboard ? keyboardHeld : touchHeld).contains(action)
+        if !showingLesson, newPress, action == .drift, !isPressed(.brake) {
+            pendingDrift.insert(keyboard ? .keyboard : .button)
+        }
+        if pressed, action == .brake { pendingDrift.removeAll(keepingCapacity: true) }
         if keyboard {
             if pressed { keyboardHeld.insert(action) } else { keyboardHeld.remove(action) }
         } else if pressed {
@@ -103,6 +172,19 @@ struct RaceSteeringSetup: Equatable {
             touchHeld.remove(action)
         }
         updatePad(action)
+        if newPress { matchLesson() }
+    }
+
+    func pressKeys(_ actions: Set<Action>) {
+        guard waitingForLesson else {
+            for action in actions { set(action, pressed: true, keyboard: true) }
+            return
+        }
+        let fresh = actions.subtracting(keyboardHeld)
+        guard !fresh.isEmpty else { return }
+        keyboardHeld.formUnion(fresh)
+        fresh.forEach(updatePad)
+        matchLesson()
     }
 
     func setNitroState(charge: Double, boosting: Bool) {
@@ -110,12 +192,20 @@ struct RaceSteeringSetup: Equatable {
     }
 
     func releaseKeyboard() {
+        pendingDrift.remove(.keyboard)
         let held = keyboardHeld
         keyboardHeld.removeAll()
         held.forEach(updatePad)
     }
 
     func releaseAll() {
+        if showingLesson {
+            lessonTarget.removeAll()
+            lessonMatched = false
+            padGesture.isEnabled = false
+            for pad in pads.values { pad.isSelected = false }
+        }
+        pendingDrift.removeAll(keepingCapacity: true)
         let held = touchHeld.union(gestureHeld).union(keyboardHeld)
         touchHeld.removeAll()
         gestureHeld.removeAll()
@@ -129,7 +219,9 @@ struct RaceSteeringSetup: Equatable {
         if beganNewTouch { onUserInteraction?() }
         let changed = gestureHeld.symmetricDifference(actions)
         gestureHeld = actions
+        if showingLesson || isPressed(.brake) { pendingDrift.removeAll(keepingCapacity: true) }
         changed.forEach(updatePad)
+        if waitingForLesson, !changed.isDisjoint(with: actions) { matchLesson() }
     }
 
     var sliderReach: CGFloat { slider.travel / CGFloat(setup.feel.gain) }
@@ -145,11 +237,10 @@ struct RaceSteeringSetup: Equatable {
         return left.union(right).insetBy(dx: -16, dy: -22).contains(point)
     }
 
-    func action(at point: CGPoint, preferSteering: Bool = false) -> Action? {
+    func action(at point: CGPoint) -> Action? {
         if isSteering(at: point), let left = frames[.left], let right = frames[.right] {
             return point.x <= (left.maxX + right.minX) * 0.5 ? .left : .right
         }
-        guard !preferSteering else { return nil }
         let order: [Action] = [.nitro, .drift, .brake, .gas]
         for action in order {
             guard pads[action]?.isHidden == false, let rect = frames[action] else { continue }
@@ -168,7 +259,10 @@ struct RaceSteeringSetup: Equatable {
         touchHeld.contains(action) || gestureHeld.contains(action) || keyboardHeld.contains(action)
     }
 
-    private func updatePad(_ action: Action) { pads[action]?.isSelected = isPressed(action) }
+    private func updatePad(_ action: Action) {
+        if showingLesson { pads[action]?.lessonHeld = isPressed(action) }
+        else { pads[action]?.isSelected = isPressed(action) }
+    }
 
     override func layoutSubviews() {
         super.layoutSubviews()
@@ -210,6 +304,7 @@ struct RaceSteeringSetup: Equatable {
     }
 
     override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
+        guard !showingLesson || waitingForLesson else { return nil }
         if let hit = super.hitTest(point, with: event), hit !== self { return hit }
         return action(at: point) != nil ? self : nil
     }
@@ -226,6 +321,16 @@ struct RaceSteeringSetup: Equatable {
     private var drawnSize = CGSize.zero
     private var charge = 1.0
     private var boosting = false
+    fileprivate var lessonHeld = false {
+        didSet { if lessonHeld != oldValue { settle(animated: false) } }
+    }
+    fileprivate var isLesson = false {
+        didSet {
+            layer.removeAnimation(forKey: "transform")
+            transform = .identity
+            if drawnSize != .zero && action != .nitro && action != .gas { pressed = draw(pressed: true) }
+        }
+    }
     var reduceMotion = false { didSet { if reduceMotion != oldValue { settle(animated: false) } } }
     static let margin: CGFloat = 14
 
@@ -254,19 +359,34 @@ struct RaceSteeringSetup: Equatable {
         set {}
     }
 
+    override var accessibilityTraits: UIAccessibilityTraits {
+        get {
+            var traits = super.accessibilityTraits.subtracting([.button, .staticText, .selected])
+            traits.insert(isLesson && (superview as? RaceControls)?.waitingForLesson != true ? .staticText : .button)
+            if isSelected { traits.insert(.selected) }
+            return traits
+        }
+        set { super.accessibilityTraits = newValue }
+    }
+
+    override func accessibilityActivate() -> Bool {
+        if isLesson { return (superview as? RaceControls)?.activateLessonPad(action) ?? false }
+        return super.accessibilityActivate()
+    }
+
     override var isSelected: Bool {
         didSet {
             guard isSelected != oldValue else { return }
             face.contents = lit ? pressed : calm
             recolor()
-            settle(animated: true)
+            settle(animated: !isLesson)
         }
     }
 
     private var lit: Bool { action == .nitro ? boosting : isSelected }
 
     private func settle(animated: Bool) {
-        let target = isSelected && !reduceMotion ? CGAffineTransform(scaleX: 0.93, y: 0.93) : .identity
+        let target = (isLesson ? lessonHeld : isSelected) && !reduceMotion ? CGAffineTransform(scaleX: 0.93, y: 0.93) : .identity
         guard animated, !reduceMotion else { transform = target; return }
         UIView.animate(withDuration: isSelected ? 0.07 : 0.20, delay: 0, options: [.allowUserInteraction, .beginFromCurrentState, .curveEaseOut]) {
             self.transform = target
@@ -358,6 +478,7 @@ struct RaceSteeringSetup: Equatable {
 
     private func palette(pressed: Bool) -> (top: UIColor, bottom: UIColor, rim: UIColor) {
         let white = UIColor.white
+        if isLesson && pressed && action != .nitro { return (UIColor(red: 1, green: 0.92, blue: 0.56, alpha: 1), RaceUI.gold, white) }
         switch action {
         case .drift:
             return pressed ? (RaceUI.accentLight, RaceUI.accent, white)
@@ -385,6 +506,7 @@ struct RaceSteeringSetup: Equatable {
         let canvas = CGSize(width: bounds.width + margin * 2, height: bounds.height + margin * 2)
         let shape = outline
         let tones = palette(pressed: pressed)
+        let highlight = isLesson && pressed && action != .nitro
         let box = bounds
         return UIGraphicsImageRenderer(size: canvas).image { [self] renderer in
             let context = renderer.cgContext
@@ -393,7 +515,7 @@ struct RaceSteeringSetup: Equatable {
             context.addRect(box.insetBy(dx: -margin, dy: -margin))
             context.addPath(shape.cgPath)
             context.clip(using: .evenOdd)
-            context.setShadow(offset: CGSize(width: 0, height: 4), blur: 11, color: UIColor.black.withAlphaComponent(0.42).cgColor)
+            context.setShadow(offset: CGSize(width: 0, height: 4), blur: 11, color: highlight ? RaceUI.gold.cgColor : UIColor.black.withAlphaComponent(0.42).cgColor)
             context.setFillColor(UIColor.black.cgColor)
             context.addPath(shape.cgPath)
             context.fillPath()
@@ -405,11 +527,16 @@ struct RaceSteeringSetup: Equatable {
             context.fill(box)
             gradient(context, [tones.top, tones.bottom], in: box)
             if action == .brake || action == .gas { drawTread(context, pressed: pressed) }
-            context.setLineWidth(3)
+            context.setLineWidth(highlight ? 7 : 3)
             context.addPath(shape.cgPath)
             context.replacePathWithStrokedPath()
             context.clip()
-            gradient(context, [tones.rim.withAlphaComponent(pressed ? 0.95 : 0.72), tones.rim.withAlphaComponent(action == .drift || action == .nitro ? 0.48 : 0.10)], in: box)
+            if highlight {
+                context.setFillColor(UIColor.white.cgColor)
+                context.fill(box)
+            } else {
+                gradient(context, [tones.rim.withAlphaComponent(pressed ? 0.95 : 0.72), tones.rim.withAlphaComponent(action == .drift || action == .nitro ? 0.48 : 0.10)], in: box)
+            }
             context.restoreGState()
             if action == .left || action == .right { drawChevron(context, pressed: pressed) }
         }.cgImage
@@ -425,7 +552,7 @@ struct RaceSteeringSetup: Equatable {
             context.setFillColor(UIColor.black.withAlphaComponent(0.30).cgColor)
             context.addPath(UIBezierPath(roundedRect: bar.offsetBy(dx: 0, dy: 1.6), cornerRadius: 3).cgPath)
             context.fillPath()
-            context.setFillColor(UIColor.white.withAlphaComponent(pressed ? 0.62 : 0.34).cgColor)
+            context.setFillColor(isLesson && pressed ? RaceUI.ink.cgColor : UIColor.white.withAlphaComponent(pressed ? 0.62 : 0.34).cgColor)
             context.addPath(UIBezierPath(roundedRect: bar, cornerRadius: 3).cgPath)
             context.fillPath()
         }
@@ -478,6 +605,16 @@ struct RaceSteeringSetup: Equatable {
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
 
     var travel: CGFloat { max(1, (bounds.width - bounds.height) / 2) }
+
+    override func accessibilityIncrement() { nudge(0.2) }
+
+    override func accessibilityDecrement() { nudge(-0.2) }
+
+    private func nudge(_ delta: Double) {
+        guard let controls = superview as? RaceControls else { return }
+        let next = min(1, max(-1, share + delta))
+        controls.steer(to: controls.sliderReach * CGFloat(next))
+    }
 
     func show(_ next: Double, held: Bool) {
         guard next != share || !held else { return }
@@ -545,10 +682,9 @@ struct RaceSteeringSetup: Equatable {
 }
 
 @MainActor
-private final class RacePadGestureRecognizer: UIGestureRecognizer {
+final class RacePadGestureRecognizer: UIGestureRecognizer {
     private weak var controls: RaceControls?
-    private var activeTouches = [UITouch: RaceControls.Action]()
-    private var steeringTouches = Set<UITouch>()
+    private var contacts = [ObjectIdentifier: (steering: Bool, action: RaceControls.Action?)]()
     private var origin: CGFloat = 0
 
     init(controls: RaceControls) {
@@ -563,56 +699,73 @@ private final class RacePadGestureRecognizer: UIGestureRecognizer {
     private var sliding: Bool { controls?.setup.method == .slider }
 
     func clearAllTouches() {
-        activeTouches.removeAll()
-        steeringTouches.removeAll()
+        contacts.removeAll()
         if state == .began || state == .changed { state = .cancelled }
+    }
+
+    private func refresh(began: Bool = false) {
+        controls?.updateGestureActions(Set(contacts.values.compactMap { $0.action }), beganNewTouch: began)
+    }
+
+    func begin(_ id: ObjectIdentifier, at point: CGPoint, refreshImmediately: Bool = true) -> Bool {
+        guard isEnabled, let controls else { return false }
+        if sliding, controls.isSteering(at: point) {
+            guard !contacts.values.contains(where: { $0.steering }) else { return false }
+            contacts[id] = (true, nil)
+            origin = point.x
+            controls.steer(to: 0)
+        } else if let action = controls.action(at: point) {
+            contacts[id] = (action == .left || action == .right, action)
+            if action == .drift { controls.pendingDrift.insert(.finger(id)) }
+        } else {
+            return false
+        }
+        if refreshImmediately { refresh(began: true) }
+        return true
+    }
+
+    func move(_ id: ObjectIdentifier, to point: CGPoint, refreshImmediately: Bool = true) {
+        guard let controls, let contact = contacts[id] else { return }
+        if contact.steering, sliding {
+            let reach = controls.sliderReach
+            origin = min(point.x + reach, max(point.x - reach, origin))
+            controls.steer(to: point.x - origin)
+            return
+        }
+        let next = contact.steering == controls.isSteering(at: point) ? controls.action(at: point) : nil
+        guard contact.action != next else { return }
+        contacts[id]?.action = next
+        if next == .drift { controls.pendingDrift.insert(.finger(id)) }
+        else { controls.pendingDrift.remove(.finger(id)) }
+        if refreshImmediately { refresh() }
+    }
+
+    func finish(_ id: ObjectIdentifier, cancelled: Bool) {
+        guard let contact = contacts.removeValue(forKey: id) else { return }
+        if cancelled { controls?.pendingDrift.remove(.finger(id)) }
+        if contact.steering, sliding { controls?.steer(to: nil) }
+        refresh()
     }
 
     override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent) {
         guard let controls else { return }
         var matched = false
         for touch in touches {
-            let point = touch.location(in: controls)
-            if sliding, controls.isSteering(at: point) {
-                guard steeringTouches.isEmpty else { continue }
-                steeringTouches.insert(touch)
-                origin = point.x
-                controls.steer(to: 0)
-                matched = true
-            } else if let action = controls.action(at: point) {
-                activeTouches[touch] = action
-                if action == .left || action == .right { steeringTouches.insert(touch) }
-                matched = true
-            }
+            if begin(ObjectIdentifier(touch), at: touch.location(in: controls), refreshImmediately: false) { matched = true }
         }
         guard matched else {
-            if activeTouches.isEmpty && steeringTouches.isEmpty && state == .possible { state = .failed }
+            if contacts.isEmpty && state == .possible { state = .failed }
             return
         }
-        controls.updateGestureActions(Set(activeTouches.values), beganNewTouch: true)
         state = state == .possible ? .began : .changed
+        refresh(began: true)
     }
 
     override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent) {
         guard let controls else { return }
-        var changed = false
-        for touch in touches where activeTouches[touch] != nil || steeringTouches.contains(touch) {
-            let point = touch.location(in: controls)
-            let steering = steeringTouches.contains(touch)
-            if steering, sliding {
-                let reach = controls.sliderReach
-                origin = min(point.x + reach, max(point.x - reach, origin))
-                controls.steer(to: point.x - origin)
-                continue
-            }
-            let next = controls.action(at: point, preferSteering: steering)
-            if activeTouches[touch] != next {
-                if let next { activeTouches[touch] = next } else { activeTouches.removeValue(forKey: touch) }
-                changed = true
-            }
-        }
-        if changed { controls.updateGestureActions(Set(activeTouches.values), beganNewTouch: false) }
-        if changed, state == .began || state == .changed { state = .changed }
+        for touch in touches { move(ObjectIdentifier(touch), to: touch.location(in: controls), refreshImmediately: false) }
+        if state == .began || state == .changed { state = .changed }
+        refresh()
     }
 
     override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent) { end(touches, cancelled: false) }
@@ -621,19 +774,13 @@ private final class RacePadGestureRecognizer: UIGestureRecognizer {
 
     override func reset() {
         super.reset()
-        activeTouches.removeAll()
-        steeringTouches.removeAll()
+        for id in Array(contacts.keys) { finish(id, cancelled: true) }
     }
 
     private func end(_ touches: Set<UITouch>, cancelled: Bool) {
-        guard let controls else { return }
-        for touch in touches {
-            activeTouches.removeValue(forKey: touch)
-            if steeringTouches.remove(touch) != nil, sliding { controls.steer(to: nil) }
-        }
-        controls.updateGestureActions(Set(activeTouches.values), beganNewTouch: false)
+        for touch in touches { finish(ObjectIdentifier(touch), cancelled: cancelled) }
         guard state == .began || state == .changed else { return }
-        if activeTouches.isEmpty && steeringTouches.isEmpty {
+        if contacts.isEmpty {
             state = cancelled ? .cancelled : .ended
         } else {
             state = .changed

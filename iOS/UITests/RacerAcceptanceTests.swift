@@ -26,6 +26,175 @@ import XCTest
         XCTAssertTrue(app.buttons["menu.race"].waitForExistence(timeout: 10))
     }
 
+    func testGuidedDriftStopsUntilTheLitControlsArePressed() {
+        launch(chinese: true, firstRun: true, seedCoins: true)
+        let balance = coins()
+        tap("menu.driftLesson")
+        let follow = app.buttons["lesson.follow"]
+        XCTAssertTrue(follow.waitForExistence(timeout: 30))
+        capture("zh-lesson-follow-entry")
+        tap("lesson.follow")
+        let cue = app.staticTexts["lesson.cue"]
+        let wait = app.staticTexts["lesson.wait"]
+        XCTAssertTrue(wait.waitForExistence(timeout: 25))
+        XCTAssertEqual(cue.label, "按右转")
+        XCTAssertTrue(app.buttons["drive.right"].isSelected)
+        capture("zh-lesson-follow-turn")
+        let speed = app.staticTexts["race.speed"].label
+        tap("drive.left")
+        XCTAssertEqual(cue.label, "按右转")
+        XCTAssertEqual(app.staticTexts["race.speed"].label, speed)
+        tap("drive.right")
+        XCTAssertTrue(cue.wait(for: \.label, toEqual: "右转＋漂移", timeout: 15))
+        XCTAssertTrue(app.buttons["drive.right"].isSelected)
+        XCTAssertTrue(app.buttons["drive.drift"].isSelected)
+        capture("zh-lesson-follow-pair")
+        tap("drive.drift")
+        tap("drive.right")
+        XCTAssertEqual(cue.label, "右转＋漂移")
+        tap("race.pause")
+        XCTAssertTrue(app.buttons["lesson.replay"].waitForExistence(timeout: 5))
+        capture("zh-lesson-follow-pause")
+        tap("pause.resume")
+        XCTAssertTrue(wait.waitForExistence(timeout: 5))
+        XCTAssertEqual(cue.label, "右转＋漂移")
+        tap("lesson.follow")
+        XCTAssertTrue(wait.waitForNonExistence(timeout: 5))
+        tap("race.pause")
+        tap("lesson.exit")
+        XCTAssertTrue(app.buttons["menu.driftLesson"].waitForExistence(timeout: 10))
+        XCTAssertEqual(coins(), balance)
+    }
+
+    func testChineseDriftLessonPlaysAndReturnsHome() {
+        launch(chinese: true, firstRun: true, seedCoins: true)
+        let balance = coins()
+        capture("zh-lesson-home")
+        tap("menu.driftLesson")
+        let speed = app.buttons["lesson.speed"]
+        XCTAssertTrue(speed.waitForExistence(timeout: 25))
+        XCTAssertEqual(speed.value as? String, "1×")
+        XCTAssertTrue(app.staticTexts["lesson.cue"].waitForExistence(timeout: 5))
+        capture("zh-lesson-driving")
+        tap("lesson.speed")
+        XCTAssertEqual(speed.value as? String, "0.5×")
+        let drift = app.descendants(matching: .any)["drive.drift"]
+        XCTAssertTrue(drift.waitForExistence(timeout: 5))
+        let deadline = Date().addingTimeInterval(24)
+        while Date() < deadline && !drift.isSelected {
+            RunLoop.current.run(until: Date().addingTimeInterval(0.05))
+        }
+        capture("zh-lesson-action")
+        XCTAssertTrue(app.staticTexts["race.checkpoints"].wait(for: \.label, toEqual: "漂移 1,934 / 2,700", timeout: 45))
+        capture("zh-lesson-banked")
+        tap("race.pause")
+        XCTAssertTrue(app.buttons["lesson.replay"].waitForExistence(timeout: 5))
+        capture("zh-lesson-pause")
+        tap("lesson.exit")
+        XCTAssertTrue(app.buttons["menu.driftLesson"].waitForExistence(timeout: 10))
+        XCTAssertEqual(coins(), balance)
+    }
+
+    func testCompleteDriftLessonThenDriveTheCoast() {
+        launch(chinese: true, firstRun: true, seedCoins: true)
+        let balance = coins()
+        tap("menu.driftLesson")
+        XCTAssertTrue(app.buttons["lesson.speed"].waitForExistence(timeout: 30))
+        XCTAssertTrue(app.buttons["lesson.practice"].waitForExistence(timeout: 240))
+        XCTAssertEqual(app.staticTexts["lesson.score"].label, "漂移 14,367")
+        XCTAssertFalse(app.buttons["result.share"].exists)
+        capture("zh-lesson-finish")
+        tap("lesson.practice")
+        XCTAssertTrue(app.buttons["drive.drift"].waitForExistence(timeout: 30))
+        XCTAssertFalse(app.buttons["lesson.speed"].exists)
+        app.buttons["drive.left"].press(forDuration: 4)
+        capture("zh-lesson-practice")
+        tap("race.pause")
+        tap("pause.leave")
+        tap("dialog.confirm")
+        XCTAssertTrue(app.buttons["menu.driftLesson"].waitForExistence(timeout: 10))
+        XCTAssertEqual(coins(), balance)
+    }
+
+    func testWinUnlocksEliteAndShowsTheNextMission() {
+        continueAfterFailure = false
+        XCUIDevice.shared.orientation = .landscapeLeft
+        app.launchArguments = ["-AppleLanguages", "(zh-Hans)", "-AppleLocale", "zh_CN",
+                               "-raceUITestProfile", "952F576F-CE2C-4789-A208-EE69EF68ABAC", "-raceUITestFresh", "YES",
+                               "-race.guideSeen", "YES", "-raceScreen", "result", "-raceMode", "0",
+                               "-raceVehicle", "11", "-racePace", "0.88", "-raceSkip", "240"]
+        app.launch()
+        XCTAssertTrue(app.buttons["result.next"].waitForExistence(timeout: 30))
+        XCTAssertEqual(app.staticTexts["result.missionStatus"].label, "任务完成")
+        XCTAssertEqual(app.staticTexts["result.shortfall"].label, "已解锁本赛道的精英重赛")
+        XCTAssertTrue(app.staticTexts["result.coins"].wait(for: \.label, toEqual: "+515", timeout: 3))
+        XCTAssertTrue(app.buttons["result.share"].exists)
+        capture("mission-win")
+        tap("result.next")
+        tap("event.mode.0")
+        let elite = app.buttons["event.elite"]
+        XCTAssertTrue(elite.isEnabled)
+        tap("event.elite")
+        XCTAssertTrue(elite.isSelected)
+        XCTAssertTrue(app.staticTexts["event.mission"].label.contains("190"))
+        capture("elite-mission")
+        tap("event.start")
+        XCTAssertTrue(app.staticTexts["race.elite"].waitForExistence(timeout: 20))
+        capture("elite-race")
+        tap("race.pause")
+        XCTAssertTrue(app.staticTexts["pause.mission"].exists)
+        capture("elite-pause")
+        tap("pause.leave")
+        tap("dialog.confirm")
+        tap("menu.race")
+        tap("event.mode.1")
+        XCTAssertFalse(elite.exists)
+        capture("drift-mission")
+        tap("event.mode.0")
+        XCTAssertFalse(elite.isSelected)
+        tap("menu.back")
+    }
+
+    func testDriftResetShowsOnlyTheTimeAtRisk() {
+        continueAfterFailure = false
+        XCUIDevice.shared.orientation = .landscapeLeft
+        app.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US",
+                               "-raceUITestProfile", "952F576F-CE2C-4789-A208-EE69EF68ABAC", "-raceUITestFresh", "YES",
+                               "-race.guideSeen", "YES", "-raceScreen", "pause", "-raceMode", "1",
+                               "-racePilot", "idle", "-raceSkip", "86"]
+        app.launch()
+        let reset = app.buttons["pause.reset"]
+        XCTAssertTrue(reset.waitForExistence(timeout: 25))
+        XCTAssertTrue(app.staticTexts["00:07.00"].exists)
+        XCTAssertEqual(reset.label, "Reset car (−2s)")
+        capture("drift-seven-seconds")
+        tap("pause.reset")
+        tap("race.pause")
+        XCTAssertEqual(reset.label, "Back on track")
+        tap("pause.leave")
+        tap("dialog.confirm")
+        XCTAssertTrue(app.buttons["menu.race"].waitForExistence(timeout: 10))
+    }
+
+    func testTimedOutCircuitReturnsToGarageWithoutFinishShare() {
+        continueAfterFailure = false
+        XCUIDevice.shared.orientation = .landscapeLeft
+        app.launchArguments = ["-AppleLanguages", "(zh-Hans)", "-AppleLocale", "zh_CN",
+                               "-raceUITestProfile", "952F576F-CE2C-4789-A208-EE69EF68ABAC", "-raceUITestFresh", "YES",
+                               "-race.guideSeen", "YES", "-raceScreen", "result", "-raceMode", "0",
+                               "-racePilot", "idle", "-raceSkip", "240"]
+        app.launch()
+        XCTAssertTrue(app.buttons["result.home"].waitForExistence(timeout: 25))
+        XCTAssertEqual(app.staticTexts["result.status"].label, "时间耗尽")
+        XCTAssertTrue(app.staticTexts["result.coins"].wait(for: \.label, toEqual: "+0", timeout: 3))
+        capture("circuit-timeout")
+        XCTAssertFalse(app.buttons["result.share"].exists)
+        tap("result.home")
+        XCTAssertTrue(app.buttons["garage.equip"].waitForExistence(timeout: 10))
+        tap("menu.back")
+        XCTAssertTrue(app.buttons["menu.race"].waitForExistence(timeout: 10))
+    }
+
     func testFirstFreeDrivePreservesCircuitSelection() {
         launch(chinese: true, firstRun: true, unlockTracks: true)
         tap("menu.freedrive")
@@ -244,6 +413,7 @@ import XCTest
         tap("menu.back")
         tap("menu.race")
         capture("zh-events")
+        XCTAssertFalse(app.buttons["event.elite"].isEnabled)
         XCTAssertEqual(app.buttons["event.track.1"].value as? String, "未解锁")
         tap("event.track.1")
         XCTAssertEqual(app.buttons["event.track.0"].value as? String, "已选择")

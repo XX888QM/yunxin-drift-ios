@@ -27,7 +27,7 @@ import simd
         let free = RaceSimulation(trackID: 0, mode: .free, vehicleID: 3, upgrades: UpgradeState())
         try world.showTrack(free)
         XCTAssertNil(world.root.findEntity(named: "showroom.bay"))
-        XCTAssertTrue(free.tokens.isEmpty)
+        XCTAssertNil(world.root.findEntity(named: "coin"))
         XCTAssertNil(world.root.findEntity(named: "circuit.start"))
         try world.showGarage(vehicleID: 3)
         XCTAssertNotNil(world.root.findEntity(named: "showroom.bay"))
@@ -85,6 +85,82 @@ import simd
         XCTAssertLessThan(abs(simd_dot(offset, SIMD2(race.player.forward.y, -race.player.forward.x))), 0.01)
     }
 
+    func testChaseCameraFramesEveryCarBelowTheRoadPreview() throws {
+        let dt = 1.0 / 60
+        for id in VehicleSkin.catalog.indices {
+            let car = try RaceVehicleModel(id: id)
+            let model = try XCTUnwrap(car.entity.findEntity(named: "race.car"))
+            let body = model.visualBounds(relativeTo: car.entity)
+            let race = RaceSimulation(trackID: 0, mode: .free, vehicleID: id, upgrades: UpgradeState())
+            let rig = RaceChaseCamera(camera: PerspectiveCamera())
+            for _ in 0..<180 { race.step(dt, input: RaceInput()) }
+            rig.update(race, terrain: nil, dt: 0)
+            for (frames, boosting) in [(0, false), (150, false), (30, true)] {
+                for _ in 0..<frames {
+                    race.step(dt, input: RaceInput(throttle: 1, nitro: boosting))
+                    rig.update(race, terrain: nil, dt: dt)
+                }
+                XCTAssertEqual(race.player.boosting, boosting, car.assetName)
+                let eye = rig.pose.eye
+                let center = SIMD3<Float>(Float(race.player.position.x), 0.025, Float(race.player.position.y))
+                let yaw = simd_quatf(angle: Float(race.player.heading), axis: [0, 1, 0])
+                let forward = simd_normalize(rig.pose.target - eye)
+                let pitch = asin(-forward.y) * 180 / Float.pi
+                let back = yaw.inverse.act(eye - center)
+                XCTAssertTrue((14...18).contains(pitch), "\(car.assetName) pitch \(pitch)")
+                if frames == 0 {
+                    XCTAssertEqual(eye.y, 3.2, accuracy: 0.55, car.assetName)
+                    XCTAssertEqual(-back.z, 6.6, accuracy: 0.95, car.assetName)
+                }
+                let span = 2 * tan(rig.pose.fieldOfView * .pi / 360)
+                func project(_ point: SIMD3<Float>) -> SIMD2<Float> {
+                    let view = rig.camera.orientation.inverse.act(center + yaw.act(point) - eye)
+                    XCTAssertLessThan(view.z, -0.1)
+                    return SIMD2(view.x, -view.y) / (-view.z * span)
+                }
+                let roof = project([0, body.max.y, 0]).y + 0.5
+                let tail = project([0, body.min.y, body.min.z]).y + 0.5
+                let road = project([0, -0.025, 20]).y + 0.5
+                let width = project([body.max.x, body.center.y, body.min.z]).x - project([body.min.x, body.center.y, body.min.z]).x
+                let context = "\(car.assetName), \(frames) frames, roof \(roof), tail \(tail), road \(road)"
+                XCTAssertTrue((0.43...0.60).contains(roof), context)
+                XCTAssertTrue((0.73...0.96).contains(tail), context)
+                XCTAssertGreaterThan(roof - road, 0.10, context)
+                XCTAssertGreaterThan(road, 0.20, context)
+                for screen in [SIMD2<Float>(667, 375), SIMD2<Float>(852, 393)] {
+                    let share = abs(width) * screen.y / screen.x
+                    XCTAssertTrue((0.11...0.39).contains(share), "\(context), width \(share)")
+                }
+            }
+        }
+    }
+
+    func testTallBoostingCarClearsStartLightsWithoutAJump() throws {
+        let car = try RaceVehicleModel(id: 14)
+        XCTAssertGreaterThan(car.size.y, 1.8)
+        let race = RaceSimulation(trackID: 0, mode: .drift, vehicleID: 14, upgrades: UpgradeState())
+        let rig = RaceChaseCamera(camera: PerspectiveCamera())
+        let dt = 1.0 / 60
+        var passed = false
+        var previousHeight: Float?
+        for _ in 0..<400 {
+            race.step(dt, input: RaceInput(throttle: 1, nitro: race.phase == .racing))
+            rig.update(race, terrain: nil, dt: dt)
+            let eye = rig.pose.eye
+            let near = race.track.nearest(to: [Double(eye.x), Double(eye.z)], nearAlong: race.player.lastAlong)
+            let height = eye.y - Float(race.track.height(at: near.along))
+            if let previousHeight { XCTAssertLessThan(abs(height - previousHeight), 0.08) }
+            previousHeight = height
+            if abs(near.along - 9) < 1.5 {
+                XCTAssertTrue(race.player.boosting)
+                XCTAssertLessThanOrEqual(height, 4.01)
+                passed = true
+            }
+            if passed && near.along > 18 { break }
+        }
+        XCTAssertTrue(passed)
+    }
+
     func testChaseCameraWidensForNitroAndSettlesAfterRelease() throws {
         let world = RaceWorld(view: ARView(frame: .zero, cameraMode: .nonAR, automaticallyConfigureSession: false))
         let race = RaceSimulation(trackID: 0, mode: .drift, vehicleID: 0, upgrades: UpgradeState())
@@ -98,6 +174,7 @@ import simd
         let cruising = camera.camera.fieldOfViewInDegrees
         let beforeBoost = camera.position
         let player = race.player.position
+        let beforeDistance = simd_length(SIMD2(Double(beforeBoost.x), Double(beforeBoost.z)) - player)
 
         for frame in 0..<24 {
             race.step(dt, input: RaceInput(throttle: 1, nitro: true))
@@ -111,6 +188,9 @@ import simd
         XCTAssertTrue(race.player.boosting)
         let boosted = camera.camera.fieldOfViewInDegrees
         XCTAssertGreaterThan(boosted - cruising, 4)
+        let boostDistance = simd_length(SIMD2(Double(camera.position.x), Double(camera.position.z)) - race.player.position)
+        XCTAssertGreaterThan(boostDistance, beforeDistance + 0.25)
+        XCTAssertGreaterThan(camera.position.y, beforeBoost.y + 0.16)
 
         race.step(dt, input: RaceInput(throttle: 1))
         world.update(simulation: race, dt: dt)
@@ -144,6 +224,7 @@ import simd
             let race = RaceSimulation(trackID: trackID, mode: .circuit, vehicleID: 0, upgrades: UpgradeState())
             try world.showTrack(race)
             XCTAssertEqual(world.activeTrackID, trackID)
+            XCTAssertNil(world.root.findEntity(named: "coin"))
             XCTAssertNotNil(world.root.findEntity(named: "circuit.start"))
             for name in ["road.asphalt", "road.verge", "terrain", "curb.accent", "kit.paint", "circuit.barrier", "circuit.reflectors", "circuit.lights", "kit.crowd"] {
                 XCTAssertNotNil(world.root.findEntity(named: name), "track \(trackID), \(name)")
@@ -175,7 +256,7 @@ import simd
     }
 
     func testNothingSolidStandsWhereTheCarCanDrive() throws {
-        let airy: Set = ["terrain", "water", "city.rain", "city.beam", "city.steam", "city.trees", "gate.beams", "coin"]
+        let airy: Set = ["terrain", "water", "city.rain", "city.beam", "city.steam", "city.trees", "gate.beams"]
         for track in RaceTrack.catalog + [RaceTrack.arena] {
             let stage = try RaceStage(track: track)
             let arena = track.id == RaceTrack.arena.id
@@ -364,73 +445,30 @@ import simd
         }
     }
 
-    func testCoinsVanishBeforeTheyReachTheCar() throws {
-        for (id, mode) in [(1, RaceMode.circuit), (0, .drift)] {
-            let race = RaceSimulation(trackID: id, mode: mode, vehicleID: 0, upgrades: UpgradeState()), pickups = try RacePickups(race: race)
-            let coins = pickups.root.children.flatMap { line in line.children.filter { $0.name == "coin" } }
-            var pilot = RaceAutopilot(race), flying = 0
-            for _ in 0..<1_800 {
-                race.step(1.0 / 60, input: pilot.input(race))
-                pickups.update(race, dt: 1.0 / 60)
-                let car = race.player, road = Float(race.track.height(at: car.lastAlong)), across = SIMD2(car.forward.y, -car.forward.x)
-                for coin in coins where coin.isEnabled && coin.parent?.isEnabled == true {
-                    let gap = SIMD2(Double(coin.position.x), Double(coin.position.z)) - car.position, size = Double(coin.scale.x) * 0.34
-                    let ahead = simd_dot(gap, car.forward), side = abs(simd_dot(gap, across)), foot = Double(coin.position.y - road) - size
-                    guard side < 1.05 + size, abs(ahead) < 2.35 + size else { continue }
-                    flying += 1
-                    XCTAssertGreaterThan(foot, ahead > 1.3 + size ? 0.95 : 1.33, "track \(id): \(ahead) m ahead, size \(coin.scale.x)")
+    func testEveryTrackOnlyPlacesCheckpointGatesAndNeverSpawnsRoadCoins() throws {
+        for track in RaceTrack.catalog {
+            for mode in RaceMode.events {
+                let race = RaceSimulation(trackID: track.id, mode: mode, vehicleID: 0, upgrades: UpgradeState())
+                let pickups = try RacePickups(race: race)
+                let expected = mode == .checkpoint ? RaceSimulation.checkpointCount : 0
+                let context = "track \(track.id), \(mode)"
+                XCTAssertEqual(pickups.root.children.count, expected, context)
+                XCTAssertNil(pickups.root.findEntity(named: "coin"), context)
+                var pilot = RaceAutopilot(race)
+                for _ in 0..<600 {
+                    race.step(1.0 / 60, input: pilot.input(race))
+                    pickups.update(race, dt: 1.0 / 60)
+                }
+                XCTAssertGreaterThan(race.player.progress, 35, context)
+                XCTAssertEqual(pickups.root.children.count, expected, context)
+                XCTAssertNil(pickups.root.findEntity(named: "coin"), context)
+                for index in 0..<expected {
+                    let gate = try XCTUnwrap(pickups.root.findEntity(named: "checkpoint.gate.\(index)"), context)
+                    XCTAssertEqual(gate.isEnabled, index == race.checkpointsPassed, context)
+                    XCTAssertNotNil(gate.findEntity(named: "precision.arrows"), context)
                 }
             }
-            XCTAssertGreaterThan(race.collectedTokens.count, 3)
-            XCTAssertGreaterThan(flying, 0)
         }
-    }
-
-    func testEveryTokenShowsALineOfFiveCoinsThatLeavesOnceCollected() throws {
-        let race = RaceSimulation(trackID: 0, mode: .circuit, vehicleID: 0, upgrades: UpgradeState())
-        let pickups = try RacePickups(race: race)
-        pickups.update(race, dt: 1 / 60)
-        let lines = pickups.root.children.filter { line in line.children.contains { $0.name == "coin" } }
-        func coins(_ line: Entity) -> [Entity] { line.children.filter { $0.name == "coin" } }
-        XCTAssertEqual(lines.count, race.tokens.count)
-        XCTAssertTrue(lines.allSatisfy { coins($0).count == 5 })
-        for coin in lines.filter(\.isEnabled).flatMap(coins) where coin.isEnabled {
-            let spot = SIMD2(Double(coin.position.x), Double(coin.position.z)), grid = race.opponents.map(\.position) + [race.player.position]
-            XCTAssertGreaterThan(grid.map { simd_distance($0, spot) }.min() ?? 0, 40, "The grid stays clear until the start")
-        }
-        XCTAssertFalse(lines[lines.count / 2].isEnabled)
-        var pilot = RaceAutopilot(race), showed = false
-        for _ in 0..<900 where !race.collectedTokens.contains(0) {
-            race.step(1.0 / 60, input: pilot.input(race))
-            pickups.update(race, dt: 1 / 60)
-            showed = showed || race.elapsed > 0.6 && lines[0].isEnabled && coins(lines[0]).allSatisfy { $0.isEnabled }
-        }
-        XCTAssertTrue(showed)
-        XCTAssertTrue(race.collectedTokens.contains(0))
-        for _ in 0..<120 { pickups.update(race, dt: 1 / 60) }
-        XCTAssertFalse(lines[0].isEnabled)
-    }
-
-    func testCoinsNeverFillTheLens() throws {
-        let world = RaceWorld(view: ARView(frame: .zero, cameraMode: .nonAR, automaticallyConfigureSession: false))
-        let race = RaceSimulation(trackID: 0, mode: .drift, vehicleID: 0, upgrades: UpgradeState())
-        try world.showTrack(race)
-        let camera = try XCTUnwrap(world.root.children.first { $0 is PerspectiveCamera }), pickups = try XCTUnwrap(world.root.findEntity(named: "pickups"))
-        let coins = pickups.children.flatMap { line in line.children.filter { $0.name == "coin" } }
-        var largest: Float = 0, sizes = [ObjectIdentifier: Float](), jump: Float = 0
-        for _ in 0..<900 {
-            race.step(1.0 / 60, input: flatOutInput(race))
-            world.update(simulation: race, dt: 1.0 / 60)
-            for coin in coins {
-                let size = coin.isEnabled && coin.parent?.isEnabled == true ? coin.scale.x : 0, id = ObjectIdentifier(coin)
-                if size > 0 { largest = max(largest, 0.34 * size / simd_distance(coin.position(relativeTo: nil), camera.position)) }
-                jump = max(jump, abs(size - (sizes[id] ?? size)))
-                sizes[id] = size
-            }
-        }
-        XCTAssertGreaterThan(largest, 0.02)
-        XCTAssertLessThan(largest, 0.075)
-        XCTAssertLessThan(jump, 0.5)
     }
 
     func testDistantSceneryIsSwitchedOffAndComesBack() throws {

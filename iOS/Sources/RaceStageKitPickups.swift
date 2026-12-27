@@ -3,45 +3,19 @@ import UIKit
 import simd
 
 @MainActor final class RacePickups {
-    private struct Coin {
-        let entity: Entity
-        let base: SIMD3<Float>
-        let along: Double
-        let phase: Float
-        var leaving: Double?
-        var start = SIMD3<Float>.zero
-    }
-    private struct Line {
-        let root: Entity
-        var coins: [Coin]
-        var shown = false
-        var taken: Double?
-    }
-
     let root = Entity()
-    private var lines = [Line]()
-    private var nextRefresh = 0.0
     private var gates = [Entity]()
     private var visibleGate: Int?
-    private var clock = 0.0
-    private var opened: Double?
-    private lazy var camera = root.parent?.children.first { $0 is PerspectiveCamera }
-    private static let range = 150.0
-    private static let clearGrid = 60.0
-    private static let flight = 0.12
 
     init(race: RaceSimulation) throws {
         root.name = "pickups"
+        guard !race.checkpointGates.isEmpty else { return }
         let lane = RaceStage.live.flatMap { $0.track.id == race.track.id ? $0.lane : nil } ?? RaceLane(track: race.track)
         try makeGates(race, lane)
-        try makeCoins(race, lane)
         RaceStage.silenceSceneryShadows(root)
     }
 
-    func refresh() { nextRefresh = 0 }
-
     func update(_ race: RaceSimulation, dt: Double) {
-        clock += dt
         RaceStage.live?.update(race, dt: dt)
         let passed = race.checkpointsPassed
         let next = race.phase != .finished && gates.indices.contains(passed) ? passed : nil
@@ -49,124 +23,6 @@ import simd
             if let visibleGate { gates[visibleGate].isEnabled = false }
             if let next { gates[next].isEnabled = true }
             visibleGate = next
-        }
-        updateCoins(race)
-    }
-
-    private func updateCoins(_ race: RaceSimulation) {
-        guard !lines.isEmpty else { return }
-        if race.elapsed == 0 { opened = nil } else if opened == nil { opened = clock }
-        if clock >= nextRefresh {
-            nextRefresh = clock + 0.15
-            for (index, distance) in race.tokens.enumerated() where index < lines.count {
-                let collected = race.collectedTokens.contains(index), ahead = gap(to: distance, race)
-                if !collected, lines[index].taken != nil || ahead > 30 {
-                    lines[index].taken = nil
-                    for coin in lines[index].coins.indices { lines[index].coins[coin].leaving = nil }
-                }
-                let shown = ahead > -16 && ahead < Self.range && (!collected || lines[index].taken.map { clock - $0 < 1.4 } ?? false)
-                if shown != lines[index].shown {
-                    lines[index].shown = shown
-                    lines[index].root.isEnabled = shown
-                }
-            }
-        }
-        let car = race.player, ground = SIMD3<Float>(Float(car.position.x), Float(race.track.height(at: car.lastAlong)), Float(car.position.y))
-        let above = SIMD3<Float>(0, RaceVehicleModel.size(of: car.vehicleID).y + 0.5, 0), reach = 2.9 + max(0, car.speed) * Self.flight
-        let eye = camera?.position
-        let grown = Self.eased(Float((opened.map { clock - $0 } ?? 0) / 0.5)), under = Self.eased(Float((race.player.progress - 40) / 30))
-        for index in lines.indices where lines[index].shown {
-            if lines[index].taken == nil, race.collectedTokens.contains(index) { lines[index].taken = clock }
-            for slot in lines[index].coins.indices {
-                let coin = lines[index].coins[slot], ahead = gap(to: coin.along, race)
-                var place = coin.base + [0, sin(Float(clock * 2.1) + coin.phase * 2) * 0.05, 0]
-                if coin.leaving == nil, lines[index].taken.map({ ahead < reach || clock - $0 > 1 }) ?? (abs(car.lateral) < 3 && ahead < reach && ahead > 0) {
-                    lines[index].coins[slot].leaving = clock
-                    lines[index].coins[slot].start = place - ground
-                }
-                let t = min(1, lines[index].coins[slot].leaving.map { Float((clock - $0) / Self.flight) } ?? 0)
-                if t > 0 {
-                    let start = lines[index].coins[slot].start, lift = 1 - (1 - t) * (1 - t)
-                    place = ground + start + (above - start) * SIMD3(t * t, lift, t * t)
-                }
-                var size = (1 - t * t) * Self.eased(Float((Self.range - ahead) / 22))
-                if t == 0 { size *= Self.eased(Float((ahead + 3.2) / 3.2)) }
-                if let eye { size *= Self.eased((simd_distance(eye, place) - 3.4) / 3.4) }
-                if coin.along < Self.clearGrid { size *= grown } else if coin.along > race.track.length - Self.clearGrid { size *= under }
-                let shown = size > 0.02
-                if coin.entity.isEnabled != shown { coin.entity.isEnabled = shown }
-                if shown {
-                    coin.entity.transform = Transform(scale: SIMD3(repeating: size), rotation: simd_quatf(angle: Float(clock * 2.6) + coin.phase, axis: [0, 1, 0]), translation: place)
-                }
-            }
-        }
-    }
-
-    private static func eased(_ value: Float) -> Float {
-        let t = max(0, min(1, value))
-        return t * t * (3 - 2 * t)
-    }
-
-    private func gap(to along: Double, _ race: RaceSimulation) -> Double {
-        let ahead = along - race.player.lastAlong
-        return ahead - (ahead / race.track.length).rounded() * race.track.length
-    }
-
-    private static func coinMeshes() -> (body: RaceKitMesh, emblem: RaceKitMesh) {
-        var body = RaceKitMesh(), emblem = RaceKitMesh()
-        let lying = RaceFrame(origin: .zero, right: [1, 0, 0], up: [0, 0, 1], forward: [0, -1, 0])
-        let profile: [SIMD2<Float>] = [[0.0, -0.019], [0.255, -0.019], [0.270, -0.039], [0.316, -0.043], [0.340, -0.022], [0.340, 0.022], [0.316, 0.043], [0.270, 0.039], [0.255, 0.019], [0.0, 0.019]]
-        body.lathe(lying, profile: profile, sides: 28)
-        func bolt(_ facing: Float) {
-            let outline: [SIMD2<Float>] = [[-0.140, -0.128], [-0.047, -0.128], [0.064, 0.128], [-0.030, 0.128]]
-            for shift: Float in [-0.025, 0.098] {
-                let z: Float = 0.037 * facing
-                let p = outline.map { SIMD3<Float>(($0.x + shift) * facing, $0.y, z) }
-                let center = p.reduce(.zero, +) / 4
-                let q = p.map { center + ($0 - center) * 0.82 + SIMD3<Float>(0, 0, 0.012 * facing) }
-                emblem.quad(q[0], q[1], q[2], q[3])
-                for index in 0..<4 { emblem.quad(p[index], p[(index + 1) % 4], q[(index + 1) % 4], q[index]) }
-            }
-        }
-        bolt(1)
-        bolt(-1)
-        return (body, emblem)
-    }
-
-    private func makeCoins(_ race: RaceSimulation, _ lane: RaceLane) throws {
-        guard !race.tokens.isEmpty else { return }
-        let night = RaceStage.live?.atmosphere.night ?? false
-        var (coinage, emblem) = Self.coinMeshes()
-        coinage.uvs = Array(repeating: [0.25, 0.5], count: coinage.uvs.count)
-        emblem.uvs = Array(repeating: [0.75, 0.5], count: emblem.uvs.count)
-        coinage.join(emblem)
-        let mesh = try coinage.resource(name: "coin")
-        var gold = RaceSurfaces.solid(UIColor(red: 1, green: 0.66, blue: 0.16, alpha: 1), metallic: 1, roughness: 0.24)
-        gold.emissiveColor = .init(color: UIColor(red: 0.98, green: 0.52, blue: 0.06, alpha: 1))
-        gold.emissiveIntensity = night ? 1.5 : 0.85
-        var mark = RaceSurfaces.solid(UIColor(red: 1, green: 0.90, blue: 0.62, alpha: 1), metallic: 0.6, roughness: 0.2)
-        mark.emissiveColor = .init(color: UIColor(red: 1, green: 0.80, blue: 0.42, alpha: 1))
-        mark.emissiveIntensity = night ? 2.4 : 1.7
-        var metal = RaceSurfaces.palette([gold, mark], name: "kit.coin.\(night)")
-        metal.clearcoat = .init(floatLiteral: 1)
-        metal.clearcoatRoughness = .init(floatLiteral: 0.15)
-        for distance in race.tokens {
-            let line = Entity()
-            line.isEnabled = false
-            root.addChild(line)
-            var coins = [Coin]()
-            for index in 0..<5 {
-                let along = distance - 2.4 + Double(index) * 2.9
-                let frame = lane.frame(at: along)
-                let lateral = max(-0.9, min(0.9, lane.racing(at: along) * 0.35))
-                let coin = ModelEntity(mesh: mesh, materials: [metal])
-                coin.name = "coin"
-                let base = frame.point(lateral, 0.80)
-                coin.position = base
-                line.addChild(coin)
-                coins.append(Coin(entity: coin, base: base, along: along, phase: Float(index) * 0.5))
-            }
-            lines.append(Line(root: line, coins: coins))
         }
     }
 
@@ -203,7 +59,6 @@ import simd
     }
 
     private func makeGates(_ race: RaceSimulation, _ lane: RaceLane) throws {
-        guard !race.checkpointGates.isEmpty else { return }
         let shell = RaceSurfaces.solid(UIColor(red: 0.07, green: 0.08, blue: 0.10, alpha: 1), metallic: 0.55, roughness: 0.32, clearcoat: 1)
         let accent = RaceSurfaces.light(UIColor(red: 1, green: 0.40, blue: 0.10, alpha: 1), intensity: 2.6)
         let cyan = RaceSurfaces.light(UIColor(red: 0.16, green: 0.78, blue: 1, alpha: 1), intensity: 3.4)

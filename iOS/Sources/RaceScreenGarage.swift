@@ -233,7 +233,6 @@ struct RaceCarStats {
         board = put(RaceStatBoard(), CGRect(x: rect.minX, y: top + titleLine + small + 10 * s, width: column, height: boardHeight))
         frameCar(left: rect.minX + column + 10 * s, top: rect.minY + 44, bottom: rowTop - 6 * s)
 
-
         let types = VehicleSkin.bodyTypes
         let filter = game.selectedBodyFilter.flatMap { types.firstIndex(of: $0) }.map { $0 + 1 } ?? 0
         let tabs = RaceTabs([L10n.text("All")] + types.map { L10n.text($0) }, selected: filter, id: "garage.type", face: .caption) { [weak self] in self?.choose(type: $0) }
@@ -343,7 +342,9 @@ struct RaceCarStats {
         }
         game.ask(title: L10n.text("Unlock %@?", skin.title),
                  message: L10n.text("Costs %1$@ coins. You will have %2$@ left.", RaceUI.grouped(skin.price), RaceUI.grouped(save.coins - skin.price)),
-                 confirm: L10n.text("Unlock"), icon: "coins", cancel: L10n.text("Cancel")) { [weak self] in self?.equip(skin, cue: .unlock) }
+                 confirm: L10n.text("Unlock"), icon: "coins", cancel: L10n.text("Cancel")) { [weak game] in
+            (game?.page as? RaceGarageScreen)?.equip(skin, cue: .unlock)
+        }
     }
 
     private func equip(_ skin: VehicleSkin, cue: FeedbackController.Cue) {

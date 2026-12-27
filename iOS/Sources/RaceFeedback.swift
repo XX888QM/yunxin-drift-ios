@@ -7,7 +7,7 @@ final class FeedbackController: NSObject {
     enum Cue: String, CaseIterable {
         case click = "ui-click", confirm = "ui-confirm", purchase = "ui-purchase", unlock, paint = "paint-change"
         case countdownBeep = "countdown-beep", countdownGo = "countdown-go", finalLap = "final-lap"
-        case coin, chime, gate = "gate-pass"
+        case chime, gate = "gate-pass"
         case nitro, nitroThump = "nitro-thump", nitroRelease = "nitro-release"
         case impactHeavy = "impact-heavy", impactBody = "impact-body"
         case gearShift = "gear-shift", exhaustPop = "exhaust-pop", passBy = "pass-by"
@@ -22,7 +22,6 @@ final class FeedbackController: NSObject {
             case .paint, .passBy: 0.50
             case .finalLap: 0.84
             case .gate: 0.64
-            case .coin: 0.36
             case .chime: 0.40
             case .nitro: 0.70
             case .nitroThump, .impactHeavy, .finishWin: 0.88
@@ -34,7 +33,6 @@ final class FeedbackController: NSObject {
 
         var spacing: Double {
             switch self {
-            case .coin: 0.075
             case .impactHeavy: 0.12
             case .finalLap, .finishWin, .finishLose: 3
             default: 0
@@ -71,7 +69,6 @@ final class FeedbackController: NSObject {
     private var interrupted = false
     private var audioSuspended = false
     private(set) var lastPlayed = [Cue: Double]()
-    private var coinStreak = 0
     private var skillStreak = 0
     private var lastSkill = -Double.infinity
     private var pendingImpact = false
@@ -118,7 +115,6 @@ final class FeedbackController: NSObject {
         guard active, effectsEnabled else { return }
         for event in events {
             switch event {
-            case .coin: playCoin()
             case .gate: play(Cue.gate)
             case .crash: pendingImpact = true
             case .record: play(.finishWin)
@@ -229,7 +225,6 @@ final class FeedbackController: NSObject {
         switch cue {
         case .countdownBeep: .countdown
         case .countdownGo: .go
-        case .coin: .coin
         case .gate, .finalLap: .gate
         case .nitro, .nitroThump: .nitro
         case .impactHeavy, .impactBody: .impact(strength: 0.8)
@@ -261,14 +256,6 @@ final class FeedbackController: NSObject {
     private func shoot(_ cue: Cue, gain: Float = 1, rate: Float = 1, pan: Float = 0, delay: Double = 0) {
         guard let index = Cue.allCases.firstIndex(of: cue) else { return }
         mixer.play(RaceSoundMixer.Shot(clip: index, gain: cue.volume * gain, rate: rate, pan: pan, delay: delay))
-    }
-
-    private func playCoin() {
-        let streaking = ProcessInfo.processInfo.systemUptime - (lastPlayed[.coin] ?? -.infinity) < 2.2
-        guard claim(.coin) else { return }
-        coinStreak = streaking ? min(5, coinStreak + 1) : 0
-        shoot(.coin, rate: 1 + 0.045 * Float(coinStreak))
-        haptics.play(.coin)
     }
 
     private func playSkill(_ skill: RaceSkill) {
@@ -313,13 +300,14 @@ final class FeedbackController: NSObject {
         if race.id != announced {
             announced = race.id
             lastLap = 0
+            lastWarning = 0
         }
         let lap = race.mode == .circuit ? race.lap : 0
         if lap == RaceSimulation.lapCount, lastLap == lap - 1 { play(.finalLap) }
         lastLap = max(lap, lastLap)
         guard race.phase == .racing, race.mode == .checkpoint || race.mode == .drift else { return }
         let left = Int((race.mode == .drift ? race.remaining : race.checkpointTimeRemaining).rounded(.up))
-        if left != lastWarning, (1...5).contains(left) {
+        if left != lastWarning, (1...5).contains(left), claim(.countdownBeep) {
             shoot(.countdownBeep, gain: 0.6, rate: left == 1 ? 1.335 : 1)
             haptics.play(.tap)
         }
@@ -331,7 +319,6 @@ final class FeedbackController: NSObject {
         driving = false
         mixer.endDrive(release: release)
         model.reset()
-        lastWarning = 0
     }
 
     private func settle() {

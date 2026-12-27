@@ -2,6 +2,18 @@ import Foundation
 import simd
 
 struct RaceTrack {
+    static let startLine = 4.6
+    static let gridHalfLength = 3.1
+    static let gridHalfWidth = 1.55
+
+    static func gridSlot(_ index: Int) -> (along: Double, lateral: Double) {
+        (-Double(index) * 7, index.isMultiple(of: 2) ? 2.2 : -2.2)
+    }
+
+    func line(afterLaps laps: Int) -> Double {
+        Self.startLine + length * Double(laps)
+    }
+
     enum Theme { case coast, alpine, city, desert, harbor }
 
     struct Sample {

@@ -63,6 +63,9 @@ import UIKit
 
     func testTimeFormattingRejectsOutOfRangeValues() {
         XCTAssertEqual(RaceUI.time(85.25), "01:25.25")
+        XCTAssertEqual(RaceUI.time(7.0.nextDown), "00:07.00")
+        XCTAssertEqual(RaceUI.time(6.984), "00:06.98")
+        XCTAssertEqual(RaceUI.time(59.999), "01:00.00")
         for value in [Double.nan, .infinity, -1, 1e300, Double(Int.max) / 100] {
             XCTAssertEqual(RaceUI.time(value), "--:--.--")
         }
@@ -76,10 +79,320 @@ import UIKit
         XCTAssertEqual(controls.input.steering, 1)
         XCTAssertEqual(controls.input.throttle, 1)
         XCTAssertTrue(controls.input.drift)
+        XCTAssertTrue(controls.input.sanitized.steeringButton)
         controls.releaseAll()
+        XCTAssertFalse(controls.input.steeringButton)
         XCTAssertEqual(controls.input.steering, 0)
         XCTAssertEqual(controls.input.throttle, 0)
         XCTAssertFalse(controls.input.drift)
+        XCTAssertFalse(controls.consumeInput().drift)
+    }
+
+    func testLessonLightsFollowTheDriverWithoutMovingThePads() throws {
+        for leftHanded in [false, true] {
+            let controls = RaceControls(frame: CGRect(x: 0, y: 0, width: 540, height: 312))
+            controls.setup.leftHanded = leftHanded
+            controls.refreshReduceMotion(leftHanded)
+            controls.layoutIfNeeded()
+            let left: RacePad = try XCTUnwrap(find("drive.left", in: controls))
+            let right: RacePad = try XCTUnwrap(find("drive.right", in: controls))
+            let brake: RacePad = try XCTUnwrap(find("drive.brake", in: controls))
+            let drift: RacePad = try XCTUnwrap(find("drive.drift", in: controls))
+            let keys = [left, right, brake, drift]
+            let frames = keys.map(\.frame)
+            let traits = keys.map(\.accessibilityTraits)
+            XCTAssertTrue(keys.allSatisfy { $0.isAccessibilityElement && $0.accessibilityTraits.contains(.button) })
+            XCTAssertTrue(controls.hitTest(brake.center, with: nil) === brake)
+            controls.showLessonInput(RaceInput(steering: -0.72, brake: 1))
+            XCTAssertEqual(keys.map(\.isSelected), [false, true, true, false])
+            XCTAssertEqual(keys.map(\.frame), frames)
+            XCTAssertEqual(brake.accessibilityLabel, L10n.text("Brake"))
+            XCTAssertTrue(brake.accessibilityTraits.contains([.staticText, .selected]))
+            XCTAssertFalse(brake.accessibilityTraits.contains(.button))
+            controls.showLessonInput(RaceInput(steering: -0.7, throttle: 1, drift: true))
+            XCTAssertEqual(keys.map(\.isSelected), [false, true, false, true])
+            XCTAssertFalse(brake.accessibilityTraits.contains(.selected))
+            XCTAssertTrue(drift.accessibilityTraits.contains(.selected))
+            controls.showLessonInput(RaceInput(steering: 0.7, throttle: 1))
+            XCTAssertEqual(keys.map(\.isSelected), [true, false, false, false])
+            XCTAssertEqual(keys.map(\.frame), frames)
+            XCTAssertFalse(controls.isLessonLit(.gas))
+            XCTAssertFalse(controls.isLessonLit(.nitro))
+            controls.showLessonInput(RaceInput())
+            XCTAssertFalse(keys.contains(where: \.isSelected))
+            controls.showLessonInput(nil)
+            XCTAssertTrue(brake.accessibilityTraits.contains(.button))
+            XCTAssertEqual(keys.map(\.accessibilityTraits), traits)
+            XCTAssertTrue(controls.hitTest(brake.center, with: nil) === brake)
+        }
+    }
+
+    func testLessonIgnoresLiveDriversAndRestoresInputWithoutHeldKeys() throws {
+        let controls = RaceControls(frame: CGRect(x: 0, y: 0, width: 792, height: 406))
+        controls.layoutIfNeeded()
+        let gesture = try XCTUnwrap(controls.gestureRecognizers?.compactMap { $0 as? RacePadGestureRecognizer }.first)
+        let brake: RacePad = try XCTUnwrap(find("drive.brake", in: controls))
+        controls.set(.drift, pressed: true)
+        controls.set(.left, pressed: true, keyboard: true)
+        controls.showLessonInput(RaceInput(steering: -1, brake: 1))
+        XCTAssertTrue(controls.isLessonLit(.right))
+        XCTAssertTrue(controls.isLessonLit(.brake))
+        XCTAssertFalse(controls.isLessonLit(.left))
+        XCTAssertFalse(controls.isLessonLit(.drift))
+        XCTAssertNil(controls.hitTest(brake.center, with: nil))
+        XCTAssertFalse(gesture.begin(ObjectIdentifier(brake), at: brake.center))
+        controls.set(.left, pressed: true)
+        controls.set(.drift, pressed: true, keyboard: true)
+        XCTAssertEqual(controls.input.throttle, 0)
+        XCTAssertEqual(controls.input.steering, 0)
+        XCTAssertEqual(controls.input.brake, 0)
+        XCTAssertFalse(controls.consumeInput().drift)
+        controls.releaseAll()
+        XCTAssertFalse(controls.isLessonLit(.right))
+        XCTAssertFalse(brake.isSelected)
+        controls.showLessonInput(RaceInput(steering: 1, drift: true))
+        controls.showLessonInput(nil)
+        XCTAssertTrue(controls.hitTest(brake.center, with: nil) === brake)
+        XCTAssertEqual(controls.input.steering, 0)
+        XCTAssertEqual(controls.input.throttle, 1)
+        XCTAssertFalse(controls.consumeInput().drift)
+        XCTAssertTrue(gesture.begin(ObjectIdentifier(brake), at: brake.center))
+        XCTAssertEqual(controls.input.brake, 1)
+        XCTAssertTrue(brake.isSelected)
+        XCTAssertFalse(controls.isLessonLit(.brake))
+    }
+
+    func testGuidedLessonRequiresFreshSimultaneousTouchesAndKeepsTargetsLit() throws {
+        for leftHanded in [false, true] {
+            let controls = RaceControls(frame: CGRect(x: 0, y: 0, width: 540, height: 312))
+            controls.setup.leftHanded = leftHanded
+            controls.layoutIfNeeded()
+            let gesture = try XCTUnwrap(controls.gestureRecognizers?.compactMap { $0 as? RacePadGestureRecognizer }.first)
+            let right: RacePad = try XCTUnwrap(find("drive.right", in: controls))
+            let drift: RacePad = try XCTUnwrap(find("drive.drift", in: controls))
+            let first = ObjectIdentifier(right), second = ObjectIdentifier(drift)
+            let target = RaceInput(steering: -0.7, drift: true)
+            var matches = 0
+            controls.onLessonMatch = { matches += 1 }
+            controls.showLessonInput(target)
+            controls.set(.right, pressed: true)
+            controls.showLessonInput(target, waiting: true)
+            XCTAssertTrue(controls.hitTest(right.center, with: nil) === right)
+            XCTAssertTrue(right.accessibilityTraits.contains([.button, .selected]))
+            XCTAssertTrue(gesture.begin(first, at: drift.center))
+            gesture.move(first, to: right.center)
+            gesture.finish(first, cancelled: false)
+            XCTAssertTrue(gesture.begin(first, at: right.center))
+            gesture.finish(first, cancelled: true)
+            XCTAssertTrue(gesture.begin(second, at: drift.center))
+            XCTAssertEqual(matches, 0)
+            XCTAssertTrue(controls.isLessonLit(.right))
+            XCTAssertTrue(controls.isLessonLit(.drift))
+            controls.set(.nitro, pressed: true, keyboard: true)
+            XCTAssertTrue(gesture.begin(first, at: right.center))
+            controls.releaseKeyboard()
+            XCTAssertEqual(matches, 0)
+            gesture.finish(first, cancelled: false)
+            controls.showLessonInput(target, waiting: true)
+            XCTAssertTrue(gesture.begin(first, at: right.center))
+            XCTAssertEqual(matches, 1)
+            XCTAssertEqual(controls.input.steering, 0)
+            XCTAssertFalse(controls.consumeInput().drift)
+            gesture.finish(first, cancelled: false)
+            controls.showLessonInput(target, waiting: true)
+            XCTAssertTrue(gesture.begin(first, at: right.center))
+            XCTAssertEqual(matches, 1)
+            controls.releaseAll()
+            controls.showLessonInput(target, waiting: true)
+            gesture.move(first, to: right.center)
+            controls.set(.drift, pressed: true)
+            XCTAssertEqual(matches, 1)
+            controls.set(.right, pressed: true)
+            XCTAssertEqual(matches, 2)
+            controls.showLessonInput(RaceInput())
+            XCTAssertFalse(right.accessibilityActivate())
+            let left: RacePad = try XCTUnwrap(find("drive.left", in: controls))
+            let nitro: RacePad = try XCTUnwrap(find("drive.nitro", in: controls))
+            controls.showLessonInput(RaceInput(steering: -1), waiting: true)
+            XCTAssertFalse(left.accessibilityActivate())
+            XCTAssertEqual(matches, 2)
+            XCTAssertTrue(right.accessibilityActivate())
+            XCTAssertEqual(matches, 3)
+            controls.showLessonInput(target, waiting: true)
+            XCTAssertFalse(nitro.accessibilityActivate())
+            XCTAssertTrue(right.accessibilityActivate())
+            XCTAssertFalse(left.accessibilityActivate())
+            XCTAssertEqual(matches, 3)
+            XCTAssertTrue(drift.accessibilityActivate())
+            XCTAssertEqual(matches, 4)
+            controls.showLessonInput(nil)
+            XCTAssertFalse(controls.consumeInput().drift)
+            XCTAssertEqual(controls.input.steering, 0)
+            XCTAssertTrue(right.accessibilityTraits.contains(.button))
+            XCTAssertFalse(right.isSelected)
+        }
+    }
+
+    func testGuidedLessonRejectsExtraKeysAndRearmsOnlyAfterAChange() {
+        let controls = RaceControls()
+        var matches = 0
+        let turn = RaceInput(steering: 0.8, brake: 1)
+        controls.onLessonMatch = { [weak controls] in
+            matches += 1
+            controls?.showLessonInput(turn, waiting: true)
+        }
+        controls.showLessonInput(turn, waiting: true)
+        controls.pressKeys([.left, .right, .brake])
+        controls.set(.right, pressed: false, keyboard: true)
+        controls.releaseKeyboard()
+        controls.set(.left, pressed: true)
+        controls.set(.left, pressed: false)
+        controls.pressKeys([.brake, .nitro])
+        controls.set(.left, pressed: true)
+        controls.releaseKeyboard()
+        XCTAssertEqual(matches, 0)
+        controls.pressKeys([.brake])
+        XCTAssertEqual(matches, 1)
+        controls.releaseKeyboard()
+        controls.pressKeys([.brake])
+        XCTAssertEqual(matches, 1)
+        controls.showLessonInput(RaceInput(brake: 1), waiting: true)
+        XCTAssertEqual(matches, 1)
+        controls.onLessonMatch = { matches += 1 }
+        controls.set(.brake, pressed: true)
+        controls.set(.brake, pressed: false)
+        XCTAssertEqual(matches, 2)
+        XCTAssertEqual(controls.input.brake, 0)
+        controls.showLessonInput(RaceInput())
+        controls.pressKeys([.left, .brake])
+        controls.showLessonInput(turn, waiting: true)
+        controls.pressKeys([.brake])
+        XCTAssertEqual(matches, 2)
+        controls.pressKeys([.left])
+        XCTAssertEqual(matches, 3)
+    }
+
+    func testPedalFingerCanReturnAndChangePadsIndependentlyOfSteering() throws {
+        for leftHanded in [false, true] {
+            for method in RaceSteeringSetup.Method.allCases {
+                let controls = RaceControls(frame: CGRect(x: 0, y: 0, width: 792, height: 406))
+                controls.automaticThrottle = false
+                controls.setup.leftHanded = leftHanded
+                controls.setup.method = method
+                controls.layoutIfNeeded()
+                let gesture = try XCTUnwrap(controls.gestureRecognizers?.compactMap { $0 as? RacePadGestureRecognizer }.first)
+                let steering = ObjectIdentifier(controls), pedal = ObjectIdentifier(gesture), extra = ObjectIdentifier(controls.subviews[0])
+                func point(_ action: RaceControls.Action) -> CGPoint {
+                    let rect = controls.frame(of: action)
+                    return CGPoint(x: rect.midX, y: rect.midY)
+                }
+                let gap = CGPoint(x: controls.bounds.midX, y: controls.bounds.midY)
+                XCTAssertTrue(gesture.begin(steering, at: point(.right)))
+                gesture.move(steering, to: point(.left))
+                let held = controls.input.steering
+                XCTAssertGreaterThan(held, 0.8)
+                XCTAssertTrue(gesture.begin(pedal, at: point(.gas)))
+                XCTAssertEqual(controls.input.throttle, 1)
+                gesture.move(pedal, to: gap)
+                XCTAssertEqual(controls.input.throttle, 0)
+                gesture.move(pedal, to: point(.right))
+                XCTAssertEqual(controls.input.steering, held)
+                gesture.move(pedal, to: point(.gas))
+                XCTAssertEqual(controls.input.throttle, 1)
+                gesture.move(pedal, to: point(.brake))
+                XCTAssertEqual(controls.input.throttle, 0)
+                XCTAssertEqual(controls.input.brake, 1)
+                gesture.move(pedal, to: gap)
+                XCTAssertEqual(controls.input.brake, 0)
+                gesture.move(pedal, to: point(.drift))
+                XCTAssertTrue(controls.input.drift)
+                gesture.move(pedal, to: point(.nitro))
+                XCTAssertTrue(controls.input.nitro)
+                XCTAssertFalse(controls.consumeInput().drift)
+                XCTAssertTrue(gesture.begin(extra, at: point(.gas)))
+                gesture.move(pedal, to: point(.gas))
+                gesture.finish(pedal, cancelled: true)
+                XCTAssertFalse(controls.input.nitro)
+                XCTAssertEqual(controls.input.throttle, 1)
+                XCTAssertEqual(controls.input.steering, held)
+                controls.releaseAll()
+                gesture.move(extra, to: point(.gas))
+                gesture.move(steering, to: point(.left))
+                XCTAssertEqual(controls.input.throttle, 0)
+                XCTAssertEqual(controls.input.steering, 0)
+            }
+        }
+    }
+
+    func testShortDriftPressSurvivesOneSampleUnlessCancelledOrOverridden() throws {
+        let controls = RaceControls(frame: CGRect(x: 0, y: 0, width: 792, height: 406))
+        controls.automaticThrottle = false
+        controls.layoutIfNeeded()
+        let gesture = try XCTUnwrap(controls.gestureRecognizers?.compactMap { $0 as? RacePadGestureRecognizer }.first)
+        let finger = ObjectIdentifier(gesture)
+        func point(_ action: RaceControls.Action) -> CGPoint {
+            let rect = controls.frame(of: action)
+            return CGPoint(x: rect.midX, y: rect.midY)
+        }
+        func press(_ action: RaceControls.Action) {
+            XCTAssertTrue(gesture.begin(finger, at: point(action)))
+        }
+        for start in [RaceControls.Action.drift, .gas] {
+            press(start)
+            gesture.move(finger, to: .zero)
+            gesture.move(finger, to: point(.drift))
+            gesture.finish(finger, cancelled: false)
+            XCTAssertTrue(controls.consumeInput().drift)
+            XCTAssertFalse(controls.consumeInput().drift)
+        }
+        press(.gas)
+        gesture.move(finger, to: point(.drift))
+        gesture.finish(finger, cancelled: true)
+        XCTAssertFalse(controls.consumeInput().drift)
+        for next in [CGPoint.zero, point(.nitro)] {
+            press(.gas)
+            gesture.move(finger, to: point(.drift))
+            gesture.move(finger, to: next)
+            gesture.finish(finger, cancelled: false)
+            XCTAssertFalse(controls.consumeInput().drift)
+        }
+        press(.drift)
+        gesture.finish(finger, cancelled: false)
+        XCTAssertFalse(controls.input.drift)
+        XCTAssertTrue(controls.consumeInput().drift)
+        XCTAssertFalse(controls.consumeInput().drift)
+        press(.drift)
+        XCTAssertTrue(controls.consumeInput().drift)
+        XCTAssertTrue(controls.consumeInput().drift)
+        gesture.finish(finger, cancelled: false)
+        XCTAssertFalse(controls.consumeInput().drift)
+        press(.drift)
+        gesture.finish(finger, cancelled: true)
+        XCTAssertFalse(controls.consumeInput().drift)
+        press(.drift)
+        gesture.move(finger, to: .zero)
+        gesture.finish(finger, cancelled: false)
+        XCTAssertFalse(controls.consumeInput().drift)
+        press(.drift)
+        gesture.finish(finger, cancelled: false)
+        for action in [RaceControls.Action.brake, .gas, .nitro] {
+            press(action)
+            gesture.finish(finger, cancelled: false)
+        }
+        let idle = controls.consumeInput()
+        XCTAssertFalse(idle.drift)
+        XCTAssertFalse(idle.nitro)
+        XCTAssertEqual(idle.throttle, 0)
+        XCTAssertEqual(idle.brake, 0)
+        press(.drift)
+        controls.set(.drift, pressed: true, keyboard: true)
+        controls.set(.drift, pressed: false, keyboard: true)
+        gesture.finish(finger, cancelled: true)
+        XCTAssertTrue(controls.consumeInput().drift)
+        XCTAssertFalse(controls.consumeInput().drift)
+        controls.set(.drift, pressed: true, keyboard: true)
+        controls.releaseKeyboard()
+        XCTAssertFalse(controls.consumeInput().drift)
     }
 
     func testPedalsStayReachableAndClearTheHUDInBothThrottleModes() throws {
@@ -136,6 +449,30 @@ import UIKit
                 }
             }
         }
+    }
+
+    func testAutomaticThrottleYieldsToBrakeAndExplicitGas() {
+        let controls = RaceControls()
+        controls.set(.drift, pressed: true)
+        XCTAssertTrue(controls.input.sanitized.automaticThrottle)
+        XCTAssertEqual(controls.input.throttle, 1)
+        controls.set(.brake, pressed: true)
+        XCTAssertFalse(controls.input.automaticThrottle)
+        XCTAssertEqual(controls.input.throttle, 0)
+        controls.set(.brake, pressed: false)
+        for keyboard in [false, true] {
+            controls.set(.gas, pressed: true, keyboard: keyboard)
+            XCTAssertFalse(controls.input.sanitized.automaticThrottle)
+            XCTAssertEqual(controls.input.throttle, 1)
+            controls.set(.gas, pressed: false, keyboard: keyboard)
+            XCTAssertTrue(controls.input.automaticThrottle)
+        }
+        controls.automaticThrottle = false
+        XCTAssertFalse(controls.input.automaticThrottle)
+        XCTAssertEqual(controls.input.throttle, 0)
+        controls.set(.gas, pressed: true)
+        XCTAssertFalse(controls.input.automaticThrottle)
+        XCTAssertEqual(controls.input.throttle, 1)
     }
 
     func testManualBrakeTakesPriorityWithoutLosingHeldInputsOrMovingPedals() throws {
@@ -229,14 +566,25 @@ import UIKit
         let slider: RaceSteeringSlider = try XCTUnwrap(find("drive.slider", in: controls))
         XCTAssertTrue(left.isHidden)
         XCTAssertFalse(slider.isHidden)
+        slider.accessibilityIncrement()
+        XCTAssertLessThan(controls.input.steering, 0)
+        slider.accessibilityDecrement()
+        XCTAssertEqual(controls.input.steering, 0, accuracy: 0.001)
+        for _ in 0..<20 { slider.accessibilityDecrement() }
+        XCTAssertEqual(controls.input.steering, 1, accuracy: 0.001)
+        controls.releaseAll()
+        XCTAssertEqual(controls.input.steering, 0)
         controls.steer(to: controls.sliderReach * 0.5)
+        XCTAssertFalse(controls.input.steeringButton)
         let half = controls.input.steering
         XCTAssertLessThan(half, -0.2)
         controls.steer(to: controls.sliderReach * 3)
         XCTAssertEqual(controls.input.steering, -1, accuracy: 0.001)
+        XCTAssertTrue(controls.input.sanitized.steeringButton)
         XCTAssertLessThan(controls.input.steering, half)
         controls.steer(to: -controls.sliderReach)
         XCTAssertEqual(controls.input.steering, 1, accuracy: 0.001)
+        XCTAssertTrue(controls.input.sanitized.steeringButton)
         setup.feel = .sharp
         let reach = controls.sliderReach
         controls.setup = setup
@@ -338,8 +686,10 @@ import UIKit
         controls.set(.left, pressed: false)
         controls.set(.right, pressed: true)
         XCTAssertEqual(controls.input.steering, -1)
+        XCTAssertTrue(controls.input.steeringButton)
         controls.set(.left, pressed: true)
         XCTAssertEqual(controls.input.steering, 0)
+        XCTAssertFalse(controls.input.steeringButton)
         controls.set(.brake, pressed: true)
         XCTAssertEqual(controls.input.throttle, 0)
         XCTAssertEqual(controls.input.brake, 1)
@@ -375,11 +725,17 @@ import UIKit
         XCTAssertGreaterThan(touchSteering, 0)
         XCTAssertLessThan(touchSteering, 1)
         controls.set(.left, pressed: true, keyboard: true)
+        XCTAssertFalse(controls.input.steeringButton)
         XCTAssertEqual(controls.input.steering, 1, accuracy: 0.001)
+        controls.set(.right, pressed: true, keyboard: true)
+        XCTAssertFalse(controls.input.steeringButton)
+        controls.set(.right, pressed: false, keyboard: true)
         controls.set(.left, pressed: false, keyboard: true)
+        XCTAssertTrue(controls.input.steeringButton)
         XCTAssertEqual(controls.input.steering, touchSteering, accuracy: 0.001)
         controls.set(.left, pressed: true, keyboard: true)
         controls.set(.left, pressed: false)
+        XCTAssertTrue(controls.input.sanitized.steeringButton)
         XCTAssertEqual(controls.input.steering, 1, accuracy: 0.001)
         controls.set(.left, pressed: false, keyboard: true)
         XCTAssertEqual(controls.input.steering, 0, accuracy: 0.001)
@@ -393,6 +749,7 @@ import UIKit
         controls.set(.gas, pressed: true)
         controls.set(.nitro, pressed: true, keyboard: true)
         XCTAssertEqual(controls.input.steering, 0, accuracy: 0.001)
+        XCTAssertFalse(controls.input.steeringButton)
         XCTAssertEqual(controls.input.throttle, 1)
         XCTAssertTrue(controls.input.nitro)
         controls.releaseAll()
@@ -477,6 +834,82 @@ import UIKit
                     }
                 }
             }
+        }
+    }
+
+    func testResetFeedbackKeepsTheSignAndFractionalSeconds() throws {
+        let hud = RaceHUD(frame: CGRect(x: 0, y: 0, width: 631, height: 363), onPause: {}, onRescue: {})
+        let feedback: RaceReadout = try XCTUnwrap(find("race.timeFeedback", in: hud))
+        for mode in [RaceMode.circuit, .drift] {
+            let race = RaceSimulation(trackID: 0, mode: mode, vehicleID: 0, upgrades: UpgradeState())
+            hud.install(race, names: [])
+            for _ in 0..<(mode == .circuit ? 34 : 853) { race.step(0.1, input: RaceInput()) }
+            race.resetCar()
+            hud.update(race)
+            let expected = mode == .circuit ? "+5" : "−" + 2.7.formatted(.number)
+            XCTAssertEqual(feedback.accessibilityLabel, expected)
+            XCTAssertGreaterThan(feedback.alpha, 0)
+        }
+    }
+
+    func testMissionProgressAndEliteLabelStayClearOfTheDrivingHUD() throws {
+        for (width, height) in [(631, 363), (820, 428), (1144, 788)] {
+            let hud = RaceHUD(frame: CGRect(x: 0, y: 0, width: width, height: height), onPause: {}, onRescue: {})
+            let title: RaceTag = try XCTUnwrap(find("race.mission", in: hud))
+            let status: RaceTag = try XCTUnwrap(find("race.missionStatus", in: hud))
+            let elite: RaceTag = try XCTUnwrap(find("race.elite", in: hud))
+            let chain: RaceDriftReadout = try XCTUnwrap(find("race.chain", in: hud))
+            for mode in [RaceMode.circuit, .checkpoint, .drift, .free] {
+                let race = RaceSimulation(trackID: 0, mode: mode, vehicleID: 0, upgrades: UpgradeState(), elite: true)
+                hud.install(race, names: [])
+                XCTAssertEqual(elite.isHidden, mode != .circuit)
+                XCTAssertEqual(title.isHidden, mode == .free)
+                XCTAssertEqual(status.isHidden, mode == .free)
+                guard let mission = race.mission else { continue }
+                XCTAssertEqual(title.accessibilityLabel, mission.title)
+                XCTAssertEqual(status.text, mission.progress(in: race) ?? L10n.text("Finish to confirm"))
+                for tag in [title, status, elite] where !tag.isHidden {
+                    XCTAssertTrue(hud.bounds.contains(tag.frame))
+                    XCTAssertFalse(tag.frame.intersects(chain.frame))
+                    XCTAssertFalse(tag.frame.intersects(hud.lights.frame))
+                    for other in hud.fixtures where other != tag.frame { XCTAssertFalse(tag.frame.intersects(other)) }
+                }
+                if mode == .circuit {
+                    XCTAssertEqual(elite.text, L10n.text("Elite"))
+                    for _ in 0..<34 { race.step(0.1, input: RaceInput()) }
+                    race.place(along: 40, lateral: 0, speed: 20)
+                    race.step(0.1, input: RaceInput())
+                    hud.update(race)
+                    XCTAssertEqual(status.text, L10n.text("Target met"))
+                }
+            }
+        }
+    }
+
+    func testFinalLapDuelCallsOnlyOnceWhenTheLeaderIsClose() throws {
+        let race = RaceSimulation(trackID: 0, mode: .circuit, vehicleID: 0, upgrades: UpgradeState())
+        let length = race.track.length
+        for _ in 0..<1500 {
+            race.step(0.1, input: RaceInput())
+            if race.opponents.contains(where: { $0.progress > length * 1.2 }) { break }
+        }
+        let leader = try XCTUnwrap(race.opponents.map(\.progress).max())
+        XCTAssertGreaterThan(leader, length * 1.2)
+        for distance in [length * 0.4, length * 0.8, leader - 50] {
+            race.place(along: distance, lateral: 0, speed: 30)
+        }
+        let hud = RaceHUD(frame: CGRect(x: 0, y: 0, width: 631, height: 363), onPause: {}, onRescue: {})
+        hud.reduceMotion = true
+        hud.install(race, names: [])
+        XCTAssertTrue(hud.callouts.idle)
+        for gap in [-10.0, 10.0] {
+            for _ in 0..<3 { race.step(0.1, input: RaceInput()) }
+            let lead = try XCTUnwrap(race.opponents.map(\.progress).max())
+            race.place(along: lead + gap, lateral: 0, speed: 30)
+            race.step(1 / 60, input: RaceInput())
+            hud.update(race)
+            XCTAssertEqual(hud.callouts.idle, gap > 0)
+            hud.callouts.clear()
         }
     }
 

@@ -141,7 +141,12 @@ import simd
 
     func update(_ race: RaceSimulation, field: [RaceCar], vehicles: [RaceVehicleModel], dt: Double) {
         prepare(race.track, vehicles: vehicles)
-        guard let smoke, let dust, let skids, let glow, let detail else { return }
+        guard let smoke, let dust, let skids, let glow, let detail else {
+            for index in race.opponents.indices where index + 1 < vehicles.count {
+                vehicles[index + 1].show(race.rivalVisibility(at: index))
+            }
+            return
+        }
         clock += dt
         if dt > 0, warmUp > 0 { warmUp -= 1 }
         if heartbeat == nil, let scene = root.scene {
@@ -159,6 +164,18 @@ import simd
         smoke.step(step, wind: wind)
         dust.step(step, wind: wind)
         for (index, car) in field.enumerated() where index < vehicles.count && index < cars.count {
+            if index > 0, index <= race.opponents.count {
+                let visibility = race.rivalVisibility(at: index - 1)
+                if visibility < 1 {
+                    vehicles[index].show(visibility)
+                    if cars[index].sliding {
+                        for wheel in 0..<2 { skids.lift(index * 2 + wheel, clock: clock) }
+                        cars[index].sliding = false
+                    }
+                    cars[index].contacts = nil
+                    continue
+                }
+            }
             drive(index, car: car, vehicle: vehicles[index], race: race, view: view, live: live, step: step)
         }
         glow.stepSparks(step)
@@ -175,7 +192,7 @@ import simd
         detail.finish()
         screen.begin()
         shells.removeAll(keepingCapacity: true)
-        for (index, vehicle) in vehicles.enumerated() where index < cars.count { shelter(vehicle, view: view) }
+        for (index, vehicle) in vehicles.enumerated() where index < cars.count && vehicle.entity.isEnabled { shelter(vehicle, view: view) }
         smoke.draw(view, screen: &screen)
         dust.draw(view, screen: &screen, shells: shells)
         glow.finish()

@@ -17,7 +17,7 @@
 - **五条赛道**：落日海岸、高山公路、午夜街区、沙漠峡谷、港口码头。拿星解锁。
 - **四种玩法**：两圈四车竞速、90 秒漂移挑战、限时闯关、不计时的自由驾驶。
 - **十五辆车**：轿车、跑车、SUV、性能车，都是原创设计，十六种车漆可以随时换。
-- **成长**：跑比赛赚金币，买车、改装操控、引擎和车身。没有充值和广告。
+- **成长**：完成赛前任务或赢得竞速赚金币，买车、改装操控、引擎和车身。每条赛道首次夺冠后开放精英重赛。没有充值和广告。
 - **驾驶**：按住漂移甩尾入弯，边漂边攒氮气，直道上放氮气。撞墙掉车况，撞坏了可以花金币修一次。
 - **语言**：简体中文和英文，跟随系统。
 
@@ -75,7 +75,7 @@ The source code is public. **Commercial use is not allowed.**
 - **Five circuits**: Sunset Coast, Alpine Pass, Midnight District, Desert Canyon and Harbor Docks. Earn stars to unlock them.
 - **Four modes**: a two-lap race against three rivals, a 90-second drift challenge, a checkpoint rush, and untimed free drive.
 - **Fifteen cars**: sedans, sports cars, SUVs and performance cars, all original designs, with sixteen paints you can change at any time.
-- **Progress**: win coins in events, buy cars and upgrade handling, engine and armor. There are no purchases and no ads.
+- **Progress**: earn coins by completing missions or winning races. Spend them on cars, handling, engine and armor. Win on a circuit to unlock its elite rematch. There are no purchases and no ads.
 - **Driving**: hold drift to swing into a bend, fill the nitro while you slide, and spend it on the straights. Hitting the rail damages the car, and a wreck can be repaired once for coins.
 - **Languages**: Simplified Chinese and English, following the system language.
 

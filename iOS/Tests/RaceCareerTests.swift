@@ -76,10 +76,10 @@ final class RaceCareerTests: XCTestCase {
         store.save(SaveData(coins: 64))
         let career = RaceCareer(store: store, defaults: defaults)
         let result = RaceResult(id: UUID(), trackID: 0, mode: .circuit, completed: true, time: 85,
-                                position: 1, driftScore: 600, coinsCollected: 12, cleanLaps: 2)
-        XCTAssertEqual(career.settle(result), 417)
+                                position: 1, driftScore: 600, cleanLaps: 2)
+        XCTAssertEqual(career.settle(result), 515)
         XCTAssertEqual(career.settle(result), 0)
-        XCTAssertEqual(career.save.coins, 481)
+        XCTAssertEqual(career.save.coins, 579)
         let loaded = RaceCareer(store: store, defaults: defaults)
         XCTAssertEqual(loaded.record(trackID: 0, mode: .circuit)?.bestTime, 85)
         XCTAssertEqual(loaded.record(trackID: 0, mode: .circuit)?.wins, 1)
@@ -98,7 +98,7 @@ final class RaceCareerTests: XCTestCase {
         XCTAssertFalse(career.isUnlocked(trackID: RaceTrack.catalog.count))
         XCTAssertFalse(career.isUnlocked(trackID: -1))
         let win = RaceResult(id: UUID(), trackID: 0, mode: .circuit, completed: true, time: 85,
-                             position: 1, driftScore: 0, coinsCollected: 0, cleanLaps: 2)
+                             position: 1, driftScore: 0, cleanLaps: 2)
         career.settle(win)
         XCTAssertEqual(career.totalStars, 3)
         XCTAssertTrue(career.isUnlocked(trackID: 1))
@@ -106,13 +106,13 @@ final class RaceCareerTests: XCTestCase {
         XCTAssertTrue(RaceCareer(store: store, defaults: defaults).isUnlocked(trackID: 1), "Unlocks come from saved stars")
     }
 
-    func testAbandonedRacesKeepRoadCoinsAndInvalidResultsPayNothing() {
+    func testAbandonedRacesAndInvalidResultsPayNothing() {
         let career = RaceCareer(store: store, defaults: defaults)
         XCTAssertEqual(career.settle(RaceResult(id: UUID(), trackID: 0, mode: .circuit, completed: false,
-                                              time: 15, position: 1, driftScore: 900, coinsCollected: 12, cleanLaps: 0)), 12)
+                                              time: 15, position: 1, driftScore: 900, cleanLaps: 0)), 0)
         XCTAssertEqual(career.settle(RaceResult(id: UUID(), trackID: 0, mode: .circuit, completed: true,
-                                              time: .nan, position: 1, driftScore: 900, coinsCollected: 12, cleanLaps: 2)), 0)
-        XCTAssertEqual(career.save.coins, 12)
+                                              time: .nan, position: 1, driftScore: 900, cleanLaps: 2)), 0)
+        XCTAssertEqual(career.save.coins, 0)
         XCTAssertNil(career.record(trackID: 0, mode: .circuit))
     }
 
@@ -121,14 +121,14 @@ final class RaceCareerTests: XCTestCase {
         let lines = RaceObjectives.driftThresholds(trackID: 1)
         XCTAssertEqual(lines, lines.sorted())
         let first = RaceResult(id: UUID(), trackID: 1, mode: .drift, completed: true, time: 90,
-                               position: 1, driftScore: lines[1] + 1, coinsCollected: 0, cleanLaps: 0)
+                               position: 1, driftScore: lines[1] + 1, cleanLaps: 0)
         XCTAssertEqual(RaceObjectives.stars(for: first), 2)
-        XCTAssertEqual(first.reward, 130)
+        XCTAssertEqual(first.reward, 180)
         XCTAssertEqual(career.settle(first), first.reward + 150)
         XCTAssertEqual(career.stars(trackID: 1, mode: .drift), 2)
         let third = RaceResult(id: UUID(), trackID: 1, mode: .drift, completed: true, time: 90,
-                               position: 1, driftScore: lines[2], coinsCollected: 0, cleanLaps: 0)
-        XCTAssertEqual(third.reward, 175)
+                               position: 1, driftScore: lines[2], cleanLaps: 0)
+        XCTAssertEqual(third.reward, 180)
         XCTAssertEqual(career.settle(third), third.reward + 75)
         XCTAssertEqual(career.stars(trackID: 1, mode: .drift), 3)
         XCTAssertEqual(RaceCareer(store: store, defaults: defaults).totalStars, 3)
@@ -140,27 +140,27 @@ final class RaceCareerTests: XCTestCase {
             for mode in [RaceMode.circuit, .drift] {
                 let result = RaceResult(id: UUID(), trackID: trackID, mode: mode, completed: true, time: 80,
                                         position: 1, driftScore: RaceObjectives.driftThresholds(trackID: trackID)[2],
-                                        coinsCollected: 0, cleanLaps: 2)
+                                        cleanLaps: 2)
                 XCTAssertGreaterThan(career.settle(result), 0)
             }
         }
 
         let first = RaceResult(id: UUID(), trackID: 1, mode: .checkpoint, completed: true, time: 53,
-                               position: 1, driftScore: 0, coinsCollected: 0, cleanLaps: 0,
+                               position: 1, driftScore: 0, cleanLaps: 0,
                                checkpoint: .init(passed: RaceSimulation.checkpointCount, precision: 3))
         XCTAssertEqual(RaceObjectives.stars(for: first), 2)
         XCTAssertEqual(career.settle(first), first.reward + 150)
         XCTAssertEqual(career.settle(first), 0)
 
         let perfect = RaceResult(id: UUID(), trackID: 1, mode: .checkpoint, completed: true, time: 56,
-                                 position: 1, driftScore: 0, coinsCollected: 0, cleanLaps: 0,
+                                 position: 1, driftScore: 0, cleanLaps: 0,
                                  checkpoint: .init(passed: RaceSimulation.checkpointCount, precision: 5))
         XCTAssertEqual(career.settle(perfect), perfect.reward + 75)
 
         for trackID in RaceTrack.catalog.indices where trackID != 1 {
             let checkpoint = RaceResult(id: UUID(), trackID: trackID, mode: .checkpoint, completed: true,
                                         time: 54 + Double(trackID), position: 1, driftScore: 0,
-                                        coinsCollected: 0, cleanLaps: 0,
+                                        cleanLaps: 0,
                                         checkpoint: .init(passed: RaceSimulation.checkpointCount, precision: 5))
             XCTAssertGreaterThan(career.settle(checkpoint), 0)
         }
@@ -181,10 +181,29 @@ final class RaceCareerTests: XCTestCase {
     func testCheckpointResultMustContainAllValidGates() {
         let career = RaceCareer(store: store, defaults: defaults)
         let incomplete = RaceResult(id: UUID(), trackID: 0, mode: .checkpoint, completed: true, time: 60,
-                                    position: 1, driftScore: 0, coinsCollected: 0, cleanLaps: 0,
+                                    position: 1, driftScore: 0, cleanLaps: 0,
                                     checkpoint: .init(passed: RaceSimulation.checkpointCount - 1, precision: 4))
         XCTAssertEqual(career.settle(incomplete), 0)
         XCTAssertNil(career.record(trackID: 0, mode: .checkpoint))
+    }
+
+    func testGateMissionsRotatePerTrackAndPayOnlyAtTheRequiredPrecision() {
+        let career = RaceCareer(store: store, defaults: defaults)
+        for (index, attempt) in [(0, 225), (1, 0), (1, 175), (4, 325), (0, 150)].enumerated() {
+            let step = career.missionStep(trackID: 0, mode: .checkpoint)
+            XCTAssertEqual(step, index)
+            let result = RaceResult(id: UUID(), trackID: 0, mode: .checkpoint, completed: true, time: 60,
+                                    position: 1, driftScore: 0, cleanLaps: 0,
+                                    checkpoint: .init(passed: RaceSimulation.checkpointCount, precision: attempt.0),
+                                    missionStep: step)
+            XCTAssertEqual(career.settle(result), attempt.1)
+            XCTAssertEqual(career.settle(result), 0)
+        }
+        let loaded = RaceCareer(store: store, defaults: defaults)
+        XCTAssertEqual(loaded.save.coins, 875)
+        XCTAssertEqual(loaded.missionStep(trackID: 0, mode: .checkpoint), 5)
+        XCTAssertEqual(loaded.missionStep(trackID: 1, mode: .checkpoint), 0)
+        XCTAssertEqual(loaded.missionStep(trackID: 0, mode: .circuit), 0)
     }
 
     func testOldRecordDerivesMasteryWithoutChangingLegacySave() throws {
@@ -201,21 +220,17 @@ final class RaceCareerTests: XCTestCase {
         XCTAssertEqual(career.save.coins, 64)
     }
 
-    func testSeeingOutADriftChallengeWithoutAStarEarnsOnlyATokenReward() {
+    func testSeeingOutADriftChallengeWithoutAStarPaysNothing() {
         let career = RaceCareer(store: store, defaults: defaults)
         let idle = RaceResult(id: UUID(), trackID: 0, mode: .drift, completed: true, time: 90,
-                              position: 1, driftScore: 0, coinsCollected: 0, cleanLaps: 0)
+                              position: 1, driftScore: 0, cleanLaps: 0)
         XCTAssertEqual(RaceObjectives.stars(for: idle), 0)
         XCTAssertEqual(idle.reward, 0)
         XCTAssertEqual(career.settle(idle), 0)
         XCTAssertEqual(career.stars(trackID: 0, mode: .drift), 0)
         XCTAssertEqual(RaceObjectives.shortfall(for: idle), RaceObjectives.driftThresholds(trackID: 0)[0])
-        let picked = RaceResult(id: UUID(), trackID: 0, mode: .drift, completed: true, time: 90,
-                                position: 1, driftScore: 0, coinsCollected: 15, cleanLaps: 0)
-        XCTAssertEqual(picked.reward, 15)
-        XCTAssertEqual(career.settle(picked), 15)
-        XCTAssertEqual(career.save.coins, 15)
-        XCTAssertEqual(career.stars(trackID: 0, mode: .drift), 0)
+        XCTAssertEqual(career.save.coins, 0)
+        XCTAssertEqual(career.settle(idle), 0)
     }
 
     func testBestsFromOlderDrivingRulesAreReplacedWhileStarsAreKept() throws {
@@ -232,20 +247,20 @@ final class RaceCareerTests: XCTestCase {
         XCTAssertEqual(career.stars(trackID: 2, mode: .drift), 2, "A pre-mastery score keeps the stars it was worth when it was set")
 
         let slower = RaceResult(id: UUID(), trackID: 0, mode: .circuit, completed: true, time: 58,
-                                position: 3, driftScore: 0, coinsCollected: 0, cleanLaps: 2)
+                                position: 3, driftScore: 0, cleanLaps: 2)
         XCTAssertEqual(career.settle(slower), slower.reward, "No star is lost or re-awarded")
         XCTAssertEqual(career.currentBest(trackID: 0, mode: .circuit)?.bestTime, 58)
         XCTAssertEqual(career.stars(trackID: 0, mode: .circuit), 3)
         XCTAssertEqual(career.record(trackID: 0, mode: .circuit)?.completions, 5)
 
         let drift = RaceResult(id: UUID(), trackID: 1, mode: .drift, completed: true, time: 90,
-                               position: 1, driftScore: 12_000, coinsCollected: 0, cleanLaps: 0)
+                               position: 1, driftScore: 12_000, cleanLaps: 0)
         XCTAssertGreaterThan(career.settle(drift), 0)
         let reloaded = RaceCareer(store: store, defaults: defaults)
         XCTAssertEqual(reloaded.currentBest(trackID: 1, mode: .drift)?.bestScore, 12_000)
         XCTAssertEqual(reloaded.stars(trackID: 1, mode: .drift), 3)
         let better = RaceResult(id: UUID(), trackID: 0, mode: .circuit, completed: true, time: 55,
-                                position: 2, driftScore: 0, coinsCollected: 0, cleanLaps: 2)
+                                position: 2, driftScore: 0, cleanLaps: 2)
         XCTAssertGreaterThan(reloaded.settle(better), 0)
         XCTAssertEqual(reloaded.currentBest(trackID: 0, mode: .circuit)?.bestTime, 55)
     }
@@ -265,7 +280,7 @@ final class RaceCareerTests: XCTestCase {
         }
         let result = RaceResult(id: UUID(), trackID: 4, mode: .drift, completed: true, time: 90,
                                 position: 1, driftScore: RaceTrack.with(id: 4).driftStars[0],
-                                coinsCollected: 0, cleanLaps: 0)
+                                cleanLaps: 0)
         XCTAssertEqual(career.settle(result), result.reward)
         let restored = RaceCareer(store: store, defaults: defaults)
         XCTAssertEqual(restored.totalStars, 15)
@@ -291,12 +306,12 @@ final class RaceCareerTests: XCTestCase {
 
         for track in RaceTrack.catalog {
             let weak = RaceResult(id: UUID(), trackID: track.id, mode: .drift, completed: true, time: 90, position: 1,
-                                  driftScore: RaceObjectives.driftThresholds(trackID: track.id)[0], coinsCollected: 0, cleanLaps: 0)
+                                  driftScore: RaceObjectives.driftThresholds(trackID: track.id)[0], cleanLaps: 0)
             XCTAssertEqual(career.settle(weak), weak.reward, "A one-star run on new lines pays no mastery bonus and costs no star")
         }
         let reloaded = RaceCareer(store: store, defaults: defaults)
         XCTAssertEqual(reloaded.totalStars, RaceCareer.maximumStars)
-        XCTAssertEqual(reloaded.save.coins, 64 + RaceTrack.catalog.count * 85)
+        XCTAssertEqual(reloaded.save.coins, 64 + RaceTrack.catalog.count * 180)
         for track in RaceTrack.catalog {
             XCTAssertEqual(reloaded.stars(trackID: track.id, mode: .drift), 3)
             XCTAssertEqual(reloaded.record(trackID: track.id, mode: .drift)?.completions, 3)
@@ -319,12 +334,12 @@ final class RaceCareerTests: XCTestCase {
             for (index, line) in lines.enumerated() {
                 for (score, expected) in [(line - 1, index), (line, index + 1)] {
                     let result = RaceResult(id: UUID(), trackID: track.id, mode: .drift, completed: true, time: 90,
-                                            position: 1, driftScore: score, coinsCollected: 0, cleanLaps: 0)
+                                            position: 1, driftScore: score, cleanLaps: 0)
                     XCTAssertEqual(RaceObjectives.stars(for: result), expected, "\(track.name) at \(score)")
                 }
             }
             let idle = RaceResult(id: UUID(), trackID: track.id, mode: .drift, completed: true, time: 90,
-                                  position: 1, driftScore: 0, coinsCollected: 0, cleanLaps: 0)
+                                  position: 1, driftScore: 0, cleanLaps: 0)
             XCTAssertEqual(RaceObjectives.shortfall(for: idle), lines[0])
         }
     }
@@ -349,6 +364,7 @@ final class RaceCareerTests: XCTestCase {
         }
         for track in RaceTrack.catalog {
             XCTAssertEqual(RaceObjectives.driftThresholds(trackID: track.id, rules: RaceObjectives.rules), track.driftStars)
+            XCTAssertEqual(RaceObjectives.driftThresholds(trackID: track.id, rules: 8), track.driftStars)
         }
     }
 
@@ -368,14 +384,14 @@ final class RaceCareerTests: XCTestCase {
         XCTAssertEqual(career.totalStars, 10)
 
         let slowerLap = RaceResult(id: UUID(), trackID: 0, mode: .circuit, completed: true, time: 75,
-                                   position: 3, driftScore: 0, coinsCollected: 0, cleanLaps: 2)
+                                   position: 3, driftScore: 0, cleanLaps: 2)
         XCTAssertEqual(career.settle(slowerLap), slowerLap.reward)
         let sloppyRush = RaceResult(id: UUID(), trackID: 0, mode: .checkpoint, completed: true, time: 58,
-                                    position: 1, driftScore: 0, coinsCollected: 0, cleanLaps: 0,
+                                    position: 1, driftScore: 0, cleanLaps: 0,
                                     checkpoint: .init(passed: RaceSimulation.checkpointCount, precision: 3))
         XCTAssertEqual(career.settle(sloppyRush), sloppyRush.reward)
         let drift = RaceResult(id: UUID(), trackID: 0, mode: .drift, completed: true, time: 90, position: 1,
-                               driftScore: RaceObjectives.driftThresholds(trackID: 0)[0], coinsCollected: 0, cleanLaps: 0)
+                               driftScore: RaceObjectives.driftThresholds(trackID: 0)[0], cleanLaps: 0)
         XCTAssertEqual(career.settle(drift), drift.reward)
 
         let reloaded = RaceCareer(store: store, defaults: defaults)
@@ -391,7 +407,7 @@ final class RaceCareerTests: XCTestCase {
         store.save(SaveData(coins: Int.max - 5))
         let career = RaceCareer(store: store, defaults: defaults)
         XCTAssertEqual(career.settle(RaceResult(id: UUID(), trackID: 0, mode: .circuit, completed: true,
-                                              time: 80, position: 1, driftScore: 0, coinsCollected: 0, cleanLaps: 2)), 0)
+                                              time: 80, position: 1, driftScore: 0, cleanLaps: 2)), 0)
         XCTAssertEqual(career.save.coins, Int.max - 5)
     }
 
@@ -446,7 +462,7 @@ final class RaceCareerTests: XCTestCase {
         let backup = defaults.data(forKey: "com.yunxin.drift.career.v1.corrupt-backup")
         XCTAssertEqual(backup, defaults.data(forKey: "com.yunxin.drift.career.v1"))
         let result = RaceResult(id: UUID(), trackID: 0, mode: .circuit, completed: true, time: 85,
-                                position: 1, driftScore: 0, coinsCollected: 0, cleanLaps: 2)
+                                position: 1, driftScore: 0, cleanLaps: 2)
         XCTAssertGreaterThan(career.settle(result), 0)
         XCTAssertEqual(defaults.data(forKey: "com.yunxin.drift.career.v1.corrupt-backup"), backup)
     }
@@ -476,7 +492,7 @@ final class RaceCareerTests: XCTestCase {
         for track in RaceTrack.catalog {
             for mode in RaceMode.events {
                 let result = RaceResult(id: UUID(), trackID: track.id, mode: mode, completed: true, time: 80, position: 1,
-                                        driftScore: track.driftStars[2], coinsCollected: 0, cleanLaps: 2,
+                                        driftScore: track.driftStars[2], cleanLaps: 2,
                                         checkpoint: mode == .checkpoint ? .init(passed: RaceSimulation.checkpointCount, precision: 6) : nil)
                 XCTAssertGreaterThan(career.settle(result), 0)
             }
@@ -490,19 +506,83 @@ final class RaceCareerTests: XCTestCase {
         XCTAssertEqual(career.nextGoal.progress, 1)
     }
 
-    func testSkillCoinsAreCappedAndPaidOnlyForAStarredFinish() {
-        func result(completed: Bool = true, score: Int = 0, mode: RaceMode = .circuit, skills: [RaceSkill: Int]) -> RaceResult {
-            RaceResult(id: UUID(), trackID: 0, mode: mode, completed: completed, time: 80, position: 2, driftScore: score,
-                       coinsCollected: 6, cleanLaps: 2, skills: skills)
-        }
-        XCTAssertEqual(result(skills: [:]).reward, 136)
-        XCTAssertEqual(result(skills: [.overtake: 2, .perfectStart: 1]).reward, 136 + 22)
-        XCTAssertEqual(result(skills: [.cleanCorner: 5_000, .nearMiss: 5_000]).skillCoins, RaceResult.skillCoinLimit)
-        XCTAssertEqual(result(completed: false, skills: [.overtake: 3]).reward, 6)
-        XCTAssertEqual(result(score: 0, mode: .drift, skills: [.driftBanked: 9]).reward, 6)
+    func testOnlyCompletedTasksWinsAndNewStarsPayOnce() {
         let career = RaceCareer(store: store, defaults: defaults)
-        XCTAssertEqual(career.settle(result(score: 0, mode: .drift, skills: [.driftBanked: 9])), 6)
-        XCTAssertEqual(career.settle(result(skills: [.overtake: 3])), 136 + 18 + 150)
+        func finish(_ place: Int, elite: Bool = false, skills: [RaceSkill: Int] = [:]) -> RaceResult {
+            RaceResult(id: UUID(), trackID: 0, mode: .circuit, completed: true, time: 90,
+                       position: place, driftScore: 0, cleanLaps: 0, skills: skills, elite: elite,
+                       missionStep: career.missionStep(trackID: 0, mode: .circuit))
+        }
+        XCTAssertEqual(career.settle(finish(1, elite: true)), 0)
+        XCTAssertFalse(career.canRaceElite(trackID: 0))
+        let first = finish(4)
+        XCTAssertEqual(first.mission, .finish)
+        XCTAssertEqual(career.settle(first), 110 + 75)
+        let miss = finish(4, skills: [.nearMiss: 5_000, .overtake: 5_000])
+        XCTAssertEqual(miss.mission, .podium)
+        XCTAssertEqual(career.settle(miss), 0)
+        let victory = finish(1)
+        XCTAssertEqual(victory.mission, .corners)
+        XCTAssertEqual(victory.missionReward, 0)
+        XCTAssertEqual(career.settle(victory), 180 + 150)
+        XCTAssertTrue(career.canRaceElite(trackID: 0))
+        let rematch = finish(1, elite: true)
+        XCTAssertEqual(rematch.winReward, 330)
+        XCTAssertEqual(career.settle(rematch), 330 + rematch.missionReward)
+        XCTAssertEqual(career.settle(rematch), 0)
+        let loaded = RaceCareer(store: store, defaults: defaults)
+        XCTAssertEqual(loaded.eliteWins(trackID: 0), 1)
+        XCTAssertEqual(loaded.totalStars, 3)
+        XCTAssertEqual(loaded.settle(rematch), 0)
+        XCTAssertEqual(loaded.eliteWins(trackID: 0), 1)
+        XCTAssertFalse(loaded.canRaceElite(trackID: 1))
+    }
+
+    func testNewStarWithoutMissionOrWinSavesProgressButPaysNothing() {
+        let career = RaceCareer(store: store, defaults: defaults)
+        let idle = RaceResult(id: UUID(), trackID: 0, mode: .drift, completed: true, time: 90, position: 1,
+                              driftScore: 0, cleanLaps: 0)
+        XCTAssertEqual(career.settle(idle), 0)
+        let lines = RaceObjectives.driftThresholds(trackID: 0)
+        let miss = RaceResult(id: UUID(), trackID: 0, mode: .drift, completed: true, time: 90, position: 1,
+                              driftScore: lines[0], cleanLaps: 0, missionStep: career.missionStep(trackID: 0, mode: .drift))
+        XCTAssertEqual(miss.mission, .score(lines[1]))
+        XCTAssertEqual(career.settle(miss), 0)
+        XCTAssertEqual(career.save.coins, 0)
+        XCTAssertEqual(RaceCareer(store: store, defaults: defaults).totalStars, 1)
+    }
+
+    func testNoRewardsForUnfinishedEventsAndPractice() {
+        let career = RaceCareer(store: store, defaults: defaults)
+        for mode in RaceMode.allCases {
+            let failed = RaceResult(id: UUID(), trackID: 0, mode: mode, completed: mode == .free, time: 40,
+                                    position: 1, driftScore: 99_000, cleanLaps: 1, skills: [.cleanCorner: 6])
+            XCTAssertEqual(failed.reward, 0)
+            XCTAssertEqual(career.settle(failed), 0)
+            XCTAssertNil(career.record(trackID: 0, mode: mode))
+        }
+        XCTAssertEqual(career.save.coins, 0)
+        XCTAssertEqual(career.totalStars, 0)
+    }
+
+    func testUpdatedHandlingKeepsRulesSevenDriftBestsAndUnlocksAfterReplay() throws {
+        var records = [String: [String: Any]]()
+        for track in RaceTrack.catalog {
+            records["\(track.id).1"] = ["bestTime": 90, "bestScore": track.driftStars[2], "completions": 1, "wins": 0, "rules": 7]
+        }
+        defaults.set(try JSONSerialization.data(withJSONObject: ["records": records, "paidRaces": []]), forKey: "com.yunxin.drift.career.v1")
+        let career = RaceCareer(store: store, defaults: defaults)
+        for track in RaceTrack.catalog {
+            XCTAssertEqual(career.stars(trackID: track.id, mode: .drift), 3)
+            XCTAssertEqual(career.currentBest(trackID: track.id, mode: .drift)?.bestScore, track.driftStars[2])
+        }
+        let replay = RaceResult(id: UUID(), trackID: 0, mode: .drift, completed: true, time: 90,
+                                position: 1, driftScore: 0, cleanLaps: 0, missionStep: 1)
+        XCTAssertEqual(career.settle(replay), 0)
+        let loaded = RaceCareer(store: store, defaults: defaults)
+        XCTAssertEqual(loaded.totalStars, RaceTrack.catalog.count * 3)
+        XCTAssertTrue(loaded.isUnlocked(trackID: 3))
+        XCTAssertEqual(loaded.currentBest(trackID: 0, mode: .drift)?.bestScore, RaceTrack.catalog[0].driftStars[2])
     }
 
     func testRulesSixDriftScoresWithoutStarsKeepTheirLinesAndLapTimesStillCount() throws {
